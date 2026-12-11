@@ -6,7 +6,7 @@
 #   ... -File <path>                a scenario file from anywhere
 #   ... -Tune "effectors.hand.max_force_n=600"   tuning values for this session only
 #   ... -TuningDir <dir>            read the tuning files from this directory instead of Config\Tuning
-#   ... -CVars "a=1,b=2"            console variables for a person's session only (the renderer's, to try in the headset;
+#   ... -CVars "a=1,b=2"            console variables for a person's session or a rendered self-test (-Smoke -Shot) (the renderer's, to try in the headset;
 #                                   docs/testing.md, "The headset's frame taken apart")
 #   ... -Overlay all                start with the debug overlays on (all, or layers by name: "com,support,
 #                                   capture,joints,assist,contacts,state,hands"). In the session the V key switches
@@ -56,6 +56,11 @@
 #                                   the frames. The player stands at arm's length in front of the character; the
 #                                   window shows what the headset sees. With -Record the hands are recorded as on
 #                                   the desktop. Escape in the window ends the session. Not with -Smoke or -Demo
+#   ... -Insights                   a person's session with a trace of Unreal Insights (<Out>\trace.utrace: every thread's
+#                                   scopes, the GPU's passes, the frames) and its longest scopes of the render, RHI and game
+#                                   threads printed at its end; for the frame in the headset (docs/headset-performance.md)
+#   ... -Cooked                     in the cooked Development game (Tools\stage.ps1) instead of the editor's binary: the
+#                                   game as it would be played, its shaders compiled at the cook (docs/headset-performance.md)
 # Keys are listed on the screen and in Source\SandboxInteraction\Public\SandboxPawn.h. Escape quits.
 # Close the Unreal Editor first. Exit code: 0 the session ended (or the self-test passed), 1 a self-test
 # check failed, 2 the session could not run.
@@ -76,6 +81,8 @@ param(
     [switch]$Grab,
     [switch]$Perception,
     [switch]$VR,
+    [switch]$Cooked,
+    [switch]$Insights,
     [double]$Seconds = 0,
     [string]$Record,
     [switch]$Shot,
@@ -134,6 +141,13 @@ if ($Perception) {
     if ($Tune) { $Tune = "$seeing,$Tune" } else { $Tune = $seeing }
 }
 $arguments = "-game -Play=`"$scenarioFile`" -Out=`"$Out`" -UseFixedTimeStep -FPS=$fps"
+# -Cooked: the staged game with what is not cooked as it is now (Get-CookedGameForRun); every start below takes it (Invoke-Editor -Game).
+$game = ''
+if ($Cooked) {
+    $cookedGame = Get-CookedGameForRun
+    if (-not $cookedGame.Exe) { Stop-Play 2 "PLAY ERROR: $($cookedGame.Why)" }
+    $game = $cookedGame.Exe
+}
 if ($Perception) { $arguments += ' -PlayPerception' }
 if ($spec.map) { $arguments = "$($spec.map) $arguments" }
 if ($Tune) { $arguments += " -Tune=`"$Tune`"" }
@@ -186,7 +200,7 @@ if ($Record) {
 if ($Demo) {
     if ($Grab) { $arguments += ' -PlayDemoGrab -nullrhi' } elseif ($Takes) { $arguments += ' -PlayDemoTakes -nullrhi' } elseif ($Walk) { $arguments += ' -PlayDemoWalk -nullrhi'; if ($Room) { $arguments += ' -PlayWalkRoom' } } else { $arguments += ' -PlayDemo -nullrhi' }
     if ($TimeoutSec -le 0) { $TimeoutSec = 300 }
-    $run = Invoke-Editor -ArgumentString $arguments -LogFile $logFile -TimeoutSec $TimeoutSec -FastStart
+    $run = Invoke-Editor -ArgumentString $arguments -LogFile $logFile -TimeoutSec $TimeoutSec -FastStart -Game $game
     $result = Read-JsonFile $resultFile
     if ($run.TimedOut -or -not $result -or -not $result.ok) {
         $why = "it wrote no play.json (process exit code $($run.ExitCode))"
@@ -233,11 +247,13 @@ if ($Smoke) {
     $arguments += ' -PlaySmoke'
     if ($Shot) {
         $arguments += " -RenderOffscreen -windowed -ResX=1280 -ResY=720 -Shot=`"$(Join-Path $Out 'final.png')`""
+        # The renderer's values reach a rendered self-test too: a check that a step of the headset's plan runs, before a person's time.
+        if ($CVars) { $arguments += " -dpcvars=`"$CVars`"" }
     } else {
         $arguments += ' -nullrhi'
     }
     if ($TimeoutSec -le 0) { $TimeoutSec = 300 }
-    $run = Invoke-Editor -ArgumentString $arguments -LogFile $logFile -TimeoutSec $TimeoutSec -FastStart
+    $run = Invoke-Editor -ArgumentString $arguments -LogFile $logFile -TimeoutSec $TimeoutSec -FastStart -Game $game
     $result = Read-JsonFile $resultFile
     if ($run.TimedOut) {
         Stop-Play 2 "PLAY ERROR: the self-test timed out after $TimeoutSec s. Log: $logFile"
@@ -278,10 +294,12 @@ if ($Smoke) {
 $arguments += " -windowed -ResX=$ResX -ResY=$ResY"
 if ($VR) { $arguments += ' -vr' }
 if ($CVars) { $arguments += " -dpcvars=`"$CVars`"" }
+$insightsTrace = Join-Path $Out 'trace.utrace'
+if ($Insights) { Remove-Item $insightsTrace -Force -ErrorAction SilentlyContinue; $arguments += (Get-InsightsArguments -Trace $insightsTrace) }
 if ($Seconds -gt 0) { $arguments += (' -PlaySeconds={0}' -f $Seconds.ToString([System.Globalization.CultureInfo]::InvariantCulture)) }
 if ($TimeoutSec -le 0) { $TimeoutSec = 6 * 3600 }
 # Without the Zen server and the platform check (SP-2), but in the headset.
-$run = Invoke-Editor -ArgumentString $arguments -LogFile $logFile -TimeoutSec $TimeoutSec -VR:$VR -FastStart:(-not $VR)
+$run = Invoke-Editor -ArgumentString $arguments -LogFile $logFile -TimeoutSec $TimeoutSec -VR:$VR -FastStart:(-not $VR) -Game $game
 $errors = @(Get-LogErrors $logFile | Where-Object { $_ -match 'LogSandbox' })
 if ($errors.Count -gt 0) {
     Write-Output "PLAY ERROR: the session on '$Name' logged errors. Log: $logFile"
@@ -303,6 +321,7 @@ if (Test-Path $logFile) {
 }
 $where = 'session'
 if ($VR) { $where = 'session in the headset' }
+if ($Cooked) { $where += ' of the cooked game' }
 Write-Output "PLAY ENDED: $where on '$Name' (exit code $($run.ExitCode)). Log: $logFile"
 if ($Record -and (Test-Path $logFile)) {
     # Asked to record: say what was written, or that nothing was.
@@ -317,5 +336,21 @@ if ($VR -and (Test-Path $logFile)) {
     # how fast the session's 90 frames a second really went by.
     Select-String -Path $logFile -Pattern 'LogSandbox: (Display: )?(Headset:|The pawn is in a headset|Play session: in the headset|Play session: \d+ frames in)' |
         ForEach-Object { Write-Output ("  " + ($_.Line -replace '^.*LogSandbox: (Display: )?', '')) }
+}
+if ($Insights) {
+    # What the session's frames were made of: its longest scopes over the whole session, from its trace.
+    $timers = Join-Path $Out 'timers'
+    $insightsWhy = Export-InsightsTimers -Trace $insightsTrace -OutDir $timers -Region ''
+    if ($insightsWhy) { Write-Output "  Insights: $insightsWhy" }
+    # The session's frames as its log counts them, 900 at a time: the frames after the last report are not counted, so a figure a
+    # frame is a little high, by under 900 frames' share.
+    $frames = 0
+    foreach ($counted in @(Select-String -Path $logFile -Pattern 'Play session: (\d+) frames in' -ErrorAction SilentlyContinue)) { $frames += [double]$counted.Matches[0].Groups[1].Value }
+    if ($frames -gt 0) {
+        Write-Output "  the longest scopes, ms a frame inclusive / own over $frames frames (render, RHI and game threads together; trace $insightsTrace):"
+        foreach ($scope in @(Read-InsightsTop -Csv (Join-Path $timers 'all.csv') -Frames $frames -Top 20)) {
+            Write-Output ("    {0,-60} {1,7:N3} / {2,7:N3}, longest {3,7:N3}" -f $scope.Name, $scope.MsAFrame, $scope.OwnMsAFrame, $scope.MaxMs)
+        }
+    } else { Write-Output "  the trace is $insightsTrace (the session's count of frames is not in its log: open it in Unreal Insights)" }
 }
 exit 0

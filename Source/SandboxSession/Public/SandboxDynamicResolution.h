@@ -22,4 +22,10 @@ public:
 
 	/** The share of the full size, by its side, that the last frame was asked to render at; 1 when the state is not in. */
 	static float GetFraction();
+
+	/** Whether the state is in (InstallIfAsked gave it to the engine). */
+	static bool IsInstalled();
+
+	/** The smallest share asked for since the last call, and the largest; both the current share when nothing changed. Starts again. */
+	static void TakeRange(float& OutSmallest, float& OutLargest);
 };

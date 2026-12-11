@@ -35,7 +35,6 @@ param(
 . "$PSScriptRoot\common.ps1"
 
 $root = Join-Path $RepoRoot 'Saved\Pack'
-$staged = Join-Path $root 'Staged'
 $out = Join-Path $root $Label
 if (Test-Path $out) { Remove-Item -Recurse -Force $out }
 New-Item -ItemType Directory -Force $out | Out-Null
@@ -61,47 +60,14 @@ if ($Names) {
 }
 if ($files.Count -eq 0) { Stop-Pack 2 "PACK ERROR: no scenario in tier '$Tier'" }
 
-# 1. The Development game's executable (with the harness: a Development game has developer tools, Source\DictatorSandbox.Target.cs).
-$exe = Join-Path $RepoRoot 'Binaries\Win64\DictatorSandbox.exe'
-if (-not $SkipBuild) {
-    $lines = @(& powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'build.ps1') -Target DictatorSandbox -Configuration Development | ForEach-Object { "$_" })
-    $steps['build'] = @($lines | Where-Object { $_.Trim() })[0]
-    if ($LASTEXITCODE -ne 0) { Stop-Pack 2 "PACK ERROR: the Development game's build: $($steps['build'])" }
-}
-if (-not (Test-Path $exe)) { Stop-Pack 2 "PACK ERROR: no Development game at $exe (run without -SkipBuild)" }
-
-# 2. The content cooked and staged in a pak, as for Shipping (Tools\ship-check.ps1), into a stage of its own.
-if (-not $SkipCook) {
-    Wait-EngineRoom -NeedGB 4 -What 'the cook'
-    $uat = Join-Path (Get-EngineRoot) 'Engine\Build\BatchFiles\RunUAT.bat'
-    $uatLog = Join-Path $root 'uat.log'
-    $arguments = "BuildCookRun -project=`"$ProjectFile`" -noP4 -platform=Win64 -clientconfig=Development -skipbuild -cook -CookAll -stage -pak -stagingdirectory=`"$staged`" -unattended -utf8output -nocompileeditor"
-    $cookStarted = Get-Date
-    $run = Invoke-Process -FilePath $env:ComSpec -ArgumentString "/c `"`"$uat`" $arguments > `"$uatLog`" 2>&1`"" -TimeoutSec 10800
-    $steps['cook'] = "exit $($run.ExitCode) in $([math]::Round(((Get-Date) - $cookStarted).TotalMinutes, 1)) min"
-    if ($run.ExitCode -ne 0) {
-        $last = @(Get-Content $uatLog -Tail 400 | Where-Object { $_ -match 'Error|error:' } | Select-Object -Last 3)
-        Stop-Pack 2 "PACK ERROR: BuildCookRun (exit $($run.ExitCode)); see Saved\Pack\uat.log: $($last -join ' | ')"
-    }
-}
-# (Not the stage's launcher of the same name at its top, which starts this one.)
-$stagedExe = Get-ChildItem -Path $staged -Recurse -Filter 'DictatorSandbox.exe' -ErrorAction SilentlyContinue | Where-Object { $_.Directory.Name -eq 'Win64' } | Select-Object -First 1
-if (-not $stagedExe) { Stop-Pack 2 "PACK ERROR: no staged Development game under $staged (run without -SkipCook)" }
-$stagedProject = $stagedExe.Directory.Parent.Parent.FullName
-if ($stagedExe.LastWriteTimeUtc -ne (Get-Item $exe).LastWriteTimeUtc) { Copy-Item -Force $exe $stagedExe.FullName }
-# The game's own modules beside it, as built now (a Development game loads them from the executable's folder when not monolithic).
-foreach ($module in @(Get-ChildItem (Split-Path -Parent $exe) -Filter 'DictatorSandbox-*.dll' -ErrorAction SilentlyContinue)) {
-    Copy-Item -Force $module.FullName (Join-Path $stagedExe.Directory.FullName $module.Name)
-}
-
-# 3. The loose files the game reads, as they are now.
-foreach ($folder in 'Specs', 'Config\Tuning', 'Scenarios') {
-    $to = Join-Path $stagedProject $folder
-    if (Test-Path $to) { Remove-Item -Recurse -Force $to }
-    New-Item -ItemType Directory -Force (Split-Path -Parent $to) | Out-Null
-    Copy-Item -Recurse -Force (Join-Path $RepoRoot $folder) $to
-}
-$steps['loose_files'] = 'Specs, Config\Tuning, Scenarios copied'
+# 1 to 3. The Development game's executable (with the harness: a Development game has developer tools, Source\DictatorSandbox.Target.cs),
+# its content cooked and staged in a pak as for Shipping (Tools\ship-check.ps1) into a stage of its own, and the loose files the game
+# reads as they are now: Update-StagedGame (Tools\SandboxTools\Staged.ps1, which Tools\stage.ps1 calls as well).
+$stage = Update-StagedGame -SkipBuild:$SkipBuild -SkipCook:$SkipCook
+foreach ($entry in $stage.Steps.GetEnumerator()) { $steps[$entry.Key] = $entry.Value }
+if (-not $stage.Ok) { Stop-Pack 2 "PACK ERROR: $($stage.Line)" }
+$stagedExe = Get-Item $stage.Exe
+$stagedProject = $stage.Project
 
 # 4. The game's side: the staged scenarios through one queue, $Parallel processes of the staged game.
 $gameJobs = @($files | ForEach-Object { @{ File = (Join-Path $stagedProject "Scenarios\$($_.Name)"); Out = (Join-Path $out "game\$($_.BaseName)") } })

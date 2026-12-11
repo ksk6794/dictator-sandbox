@@ -17,6 +17,9 @@ namespace
 		TEXT("The GPU's time a frame that the rendered size is held under, ms."));
 	TAutoConsoleVariable<float> CVarMinPercent(TEXT("sandbox.DynamicResolution.MinPercent"), 75.0f,
 		TEXT("The smallest rendered size, per cent of the full size by its side."));
+	TAutoConsoleVariable<float> CVarMaxPercent(TEXT("sandbox.DynamicResolution.MaxPercent"), 100.0f,
+		TEXT("The largest rendered size, per cent of the full size by its side; where it starts. Under 100 with an upscaler such as DLSS, ")
+		TEXT("which at the full size is its anti-aliasing alone (DLAA) and costs more than the engine's TAA."));
 	TAutoConsoleVariable<float> CVarRisePercent(TEXT("sandbox.DynamicResolution.RiseUnderPercent"), 85.0f,
 		TEXT("The size goes back up only while the GPU's time is under this share of the budget, per cent."));
 
@@ -30,6 +33,9 @@ namespace
 	constexpr float AimShare = 0.95f;
 
 	float GCurrentFraction = 1.0f;
+	float GSmallestFraction = 1.0f;
+	float GLargestFraction = 1.0f;
+	bool bGInstalled = false;
 
 	class FSandboxDynamicResolutionState final : public IDynamicResolutionState
 	{
@@ -47,7 +53,9 @@ namespace
 		{
 			if (ViewFamily.EngineShowFlags.ScreenPercentage)
 			{
-				ViewFamily.SetScreenPercentageInterface(new FLegacyScreenPercentageDriver(ViewFamily, Fraction, /*UpperBound*/ 1.0f));
+				// The upper bound is the largest size this state asks for: an upscaler chooses its mode by it (DLSS: at 1 its
+				// anti-aliasing alone, which takes no smaller size).
+				ViewFamily.SetScreenPercentageInterface(new FLegacyScreenPercentageDriver(ViewFamily, Fraction, GetMaxFraction()));
 			}
 		}
 
@@ -66,6 +74,7 @@ namespace
 		{
 			DynamicRenderScaling::TMap<float> Fractions;
 			Fractions.SetAll(1.0f);
+			Fractions[GDynamicPrimaryResolutionFraction] = GetMaxFraction();
 			return Fractions;
 		}
 
@@ -102,7 +111,8 @@ namespace
 				return;
 			}
 			const float BudgetMs = FMath::Max(1.0f, CVarBudgetMs.GetValueOnGameThread());
-			const float MinFraction = FMath::Clamp(CVarMinPercent.GetValueOnGameThread() / 100.0f, 0.5f, 1.0f);
+			const float MaxFraction = GetMaxFraction();
+			const float MinFraction = FMath::Clamp(CVarMinPercent.GetValueOnGameThread() / 100.0f, 0.5f, MaxFraction);
 			float Wanted = Fraction;
 			if (MeanMs > BudgetMs)
 			{
@@ -114,17 +124,21 @@ namespace
 			{
 				Wanted = Fraction + ResolutionStepFraction;
 			}
-			Wanted = FMath::Clamp(Wanted, MinFraction, 1.0f);
+			Wanted = FMath::Clamp(Wanted, MinFraction, MaxFraction);
 			if (!FMath::IsNearlyEqual(Wanted, Fraction))
 			{
 				Fraction = Wanted;
 				GCurrentFraction = Wanted;
+				GSmallestFraction = FMath::Min(GSmallestFraction, Wanted);
+				GLargestFraction = FMath::Max(GLargestFraction, Wanted);
 				Hold = HoldFrames;
 			}
 		}
 
 	private:
-		float Fraction = 1.0f;
+		static float GetMaxFraction() { return FMath::Clamp(CVarMaxPercent.GetValueOnGameThread() / 100.0f, 0.5f, 1.0f); }
+
+		float Fraction = GetMaxFraction();
 		float SumMs = 0.0f;
 		int32 Count = 0;
 		int32 Hold = 0;
@@ -139,12 +153,30 @@ void FSandboxDynamicResolution::InstallIfAsked()
 		return;
 	}
 	bInstalled = true;
-	GEngine->ChangeDynamicResolutionStateAtNextFrame(MakeShared<FSandboxDynamicResolutionState>());
-	UE_LOG(LogSandbox, Display, TEXT("Dynamic resolution: the rendered size follows the GPU's time, budget %.1f ms, no smaller than %.0f%%"),
-		CVarBudgetMs.GetValueOnGameThread(), CVarMinPercent.GetValueOnGameThread());
+	TSharedRef<FSandboxDynamicResolutionState> State = MakeShared<FSandboxDynamicResolutionState>();
+	GCurrentFraction = FMath::Clamp(CVarMaxPercent.GetValueOnGameThread() / 100.0f, 0.5f, 1.0f);
+	GSmallestFraction = GCurrentFraction;
+	GLargestFraction = GCurrentFraction;
+	bGInstalled = true;
+	GEngine->ChangeDynamicResolutionStateAtNextFrame(State);
+	UE_LOG(LogSandbox, Display, TEXT("Dynamic resolution: the rendered size follows the GPU's time, budget %.1f ms, from %.0f%% to %.0f%%"),
+		CVarBudgetMs.GetValueOnGameThread(), CVarMinPercent.GetValueOnGameThread(), CVarMaxPercent.GetValueOnGameThread());
 }
 
 float FSandboxDynamicResolution::GetFraction()
 {
 	return GCurrentFraction;
+}
+
+bool FSandboxDynamicResolution::IsInstalled()
+{
+	return bGInstalled;
+}
+
+void FSandboxDynamicResolution::TakeRange(float& OutSmallest, float& OutLargest)
+{
+	OutSmallest = GSmallestFraction;
+	OutLargest = GLargestFraction;
+	GSmallestFraction = GCurrentFraction;
+	GLargestFraction = GCurrentFraction;
 }

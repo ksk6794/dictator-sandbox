@@ -102,16 +102,24 @@ function Invoke-Editor {
     # Pass -VR to leave the plugin on.
     # -FastStart: a run, a test or a session without the headset, which starts without the Zen server and the platform check
     # (Set-FastStartEnvironment; the cache graph is added unless the arguments name one). Never with -VR.
+    # -Game <exe>: the cooked game's executable in place of the editor (Get-CookedGameForRun): no project file, no cache graph (a
+    # cooked game reads no derived data), "-game" dropped, its Saved the repository's; the rest as for the editor, the headset's guard
+    # and values among it.
     param(
         [string]$ArgumentString,
         [string]$LogFile,
         [int]$TimeoutSec = 900,
         [switch]$VR,
-        [switch]$FastStart
+        [switch]$FastStart,
+        [string]$Game
     )
     if ($VR -and $FastStart) { throw 'A run in the headset starts as it always has: -FastStart is not for -VR.' }
     New-Item -ItemType Directory -Force (Split-Path -Parent $LogFile) | Out-Null
     if (Test-Path $LogFile) { Remove-Item $LogFile -Force }
+    if ($Game) {
+        $ArgumentString = ([regex]'(^|\s)-(game|ddc=\S+)(?=\s|$)').Replace($ArgumentString, '')
+        $FastStart = $false
+    }
     if ($FastStart -and $ArgumentString -notmatch '(^|\s)-ddc=') { $ArgumentString += " $script:FastStartDdc" }
     # Within the machine's room: nine engine processes at most, 1.5 GB left free (Test-EngineRoom).
     $need = 2.6
@@ -129,6 +137,12 @@ function Invoke-Editor {
         # children only, and the installation stays as it is.
         $env:DISABLE_XR_APILAYER_MBUCCHIA_toolkit = '1'
         $ArgumentString = Add-HeadsetCVars -ArgumentString $ArgumentString -Defaults (Get-HeadsetCVars)
+    }
+    if ($Game) {
+        # -UserDir: the game's Saved is the repository's, as the editor's is, so that what a session writes there (its recordings,
+        # its seed's counter, Saved\Play) is where the tools read it, not under the stage.
+        $all = "$ArgumentString $hmd -UserDir=`"$RepoRoot`" -unattended -nopause -nosplash -nosound -abslog=`"$LogFile`""
+        return (Invoke-Process -FilePath $Game -ArgumentString $all -TimeoutSec $TimeoutSec)
     }
     $all = "`"$ProjectFile`" $ArgumentString $hmd -unattended -nopause -nosplash -nosound -abslog=`"$LogFile`""
     return (Invoke-Process -FilePath (Get-EditorCmd) -ArgumentString $all -TimeoutSec $TimeoutSec -FastStart:$FastStart)

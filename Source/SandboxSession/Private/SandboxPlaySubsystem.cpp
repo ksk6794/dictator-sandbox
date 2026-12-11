@@ -1460,6 +1460,15 @@ void USandboxPlaySubsystem::HoldFrameRate(bool bWait)
 		UE_LOG(LogSandbox, Display, TEXT("Play session: %d frames in %.2f s, %.1f per second (the simulation's rate is %d); the solver's wait %.3f ms a frame (%s)"),
 			ReportFrames, Clock - PacedSinceS, ReportFrames / FMath::Max(Clock - PacedSinceS, 1.0e-6), Spec.FixedFps,
 			FPlatformTime::ToMilliseconds64(PacedWaitCycles) / ReportFrames, FScenarioStage::IsSolverInStep(GetWorldRef()) ? TEXT("on") : TEXT("off"));
+		if (FSandboxDynamicResolution::IsInstalled())
+		{
+			// The size the frames were rendered at (D3), by its side: what the GPU's budget cost the picture in these frames.
+			float Smallest = 1.0f;
+			float Largest = 1.0f;
+			FSandboxDynamicResolution::TakeRange(Smallest, Largest);
+			UE_LOG(LogSandbox, Display, TEXT("Play session: the rendered size %.0f%% to %.0f%% of the full size by its side, %.0f%% now"),
+				Smallest * 100.0f, Largest * 100.0f, FSandboxDynamicResolution::GetFraction() * 100.0f);
+		}
 		PacedFrames = 0;
 		PacedWaitCycles = 0;
 	}
@@ -1861,6 +1870,19 @@ void USandboxPlaySubsystem::FinishSmoke()
 	Root->SetNumberField(TEXT("frames"), SmokeFrame);
 	Root->SetArrayField(TEXT("checks"), SmokeChecks);
 	Root->SetObjectField(TEXT("solver_wait"), DescribeSolverWait());
+	if (FSandboxDynamicResolution::IsInstalled())
+	{
+		// The rendered size's range (D3) since the session's last report, by its side: whether the state moved the size at all.
+		float Smallest = 1.0f;
+		float Largest = 1.0f;
+		FSandboxDynamicResolution::TakeRange(Smallest, Largest);
+		const TSharedRef<FJsonObject> Size = MakeShared<FJsonObject>();
+		Size->SetNumberField(TEXT("smallest"), Smallest);
+		Size->SetNumberField(TEXT("largest"), Largest);
+		Size->SetNumberField(TEXT("now"), FSandboxDynamicResolution::GetFraction());
+		Root->SetObjectField(TEXT("dynamic_resolution"), Size);
+		UE_LOG(LogSandbox, Display, TEXT("Play self-test: the rendered size %.0f%% to %.0f%% of the full size by its side"), Smallest * 100.0f, Largest * 100.0f);
+	}
 	FString Error;
 	if (!SandboxJson::SaveObject(FPaths::Combine(OutDir, TEXT("play.json")), Root, Error))
 	{

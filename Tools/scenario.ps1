@@ -8,6 +8,9 @@
 #                        assist,contacts,state,hands". Rendered runs only; a run without a renderer ignores it
 #   ... -VR              run in the headset through OpenXR (headset on, runtime running); frames are paced by
 #                        the headset, so the run takes its simulated duration in real time
+#   ... -Insights        also a trace of Unreal Insights (<Out>\trace.utrace: every thread's scopes, the GPU's passes,
+#                        the frames) and the run's longest scopes of the render, RHI and game threads; never in a pool
+#   ... -Cooked          in the cooked Development game (Tools\stage.ps1) instead of the editor's binary; never in a pool
 #   ... -CVars "a=1,b=2" console variables for this run only (applied at start-up as device-profile overrides)
 #   ... -Tune "muscles.legs.stiffness_nm_per_rad=400,solver.position_iterations=32"
 #                        tuning values for this run only, on top of the files in Config\Tuning (active control);
@@ -25,6 +28,8 @@ param(
     [string]$File,
     [switch]$Rendered,
     [switch]$VR,
+    [switch]$Cooked,
+    [switch]$Insights,
     [string]$CVars,
     [string]$Tune,
     [string]$TuningDir,
@@ -90,13 +95,15 @@ if ($VR) {
 }
 if ($CVars) { $arguments += " -dpcvars=`"$CVars`"" }
 if ($Overlay) { $arguments += " -Overlay=`"$Overlay`"" }
+$insightsTrace = Join-Path $Out 'trace.utrace'
+if ($Insights) { Remove-Item $insightsTrace -Force -ErrorAction SilentlyContinue; $arguments += (Get-InsightsArguments -Trace $insightsTrace) }
 
 # A headless run goes to a pool (AQ-30): a running one takes it (Tools\pool.ps1; SP-4) with the same warm-up and the same hashes,
 # without the engine's start, or else the run gets a pool of its own (Invoke-ScenarioBatch). The pool's processes run at 90 frames
 # a second: a scenario at another rate keeps a process of its own, as do a renderer, console variables, overlays, the headset and
 # every job in a process of its own (SANDBOX_SEPARATE_PROCESSES=1, whose processes this script is).
 $poolDir = $null
-$toPool = -not $VR -and -not $Rendered -and -not $CVars -and -not $Overlay -and $fps -eq 90 -and $env:SANDBOX_SEPARATE_PROCESSES -ne '1'
+$toPool = -not $VR -and -not $Cooked -and -not $Insights -and -not $Rendered -and -not $CVars -and -not $Overlay -and $fps -eq 90 -and $env:SANDBOX_SEPARATE_PROCESSES -ne '1'
 if ($toPool) { $poolDir = Get-LivePool }
 if ($toPool) {
     Remove-Item $queue -Recurse -Force -ErrorAction SilentlyContinue
@@ -110,8 +117,14 @@ if ($toPool) {
     if ($timedOut) { Remove-Item $metricsFile -Force -ErrorAction SilentlyContinue }
     $run = [pscustomobject]@{ TimedOut = $timedOut; ExitCode = 0 }
 } else {
-    # Without the Zen server and the platform check (SP-2), but in the headset.
-    $run = Invoke-Editor -ArgumentString $arguments -LogFile $processLog -TimeoutSec $TimeoutSec -VR:$VR -FastStart:(-not $VR)
+    # Without the Zen server and the platform check (SP-2), but in the headset; or the cooked game's executable (-Cooked).
+    $game = ''
+    if ($Cooked) {
+        $cookedGame = Get-CookedGameForRun
+        if (-not $cookedGame.Exe) { Write-Output "SCENARIO ERROR: $($cookedGame.Why)"; exit 2 }
+        $game = $cookedGame.Exe
+    }
+    $run = Invoke-Editor -ArgumentString $arguments -LogFile $processLog -TimeoutSec $TimeoutSec -VR:$VR -FastStart:(-not $VR) -Game $game
 }
 $metrics = Read-JsonFile $metricsFile
 if (@(Get-ChildItem $queue -Filter '*.json' -File -ErrorAction SilentlyContinue).Count -eq 0) { Remove-Item $queue -Recurse -Force -ErrorAction SilentlyContinue }
@@ -182,10 +195,25 @@ if ($metrics.xr -and $metrics.xr.stereo) {
 }
 if ($metrics.performance -and $metrics.renderer) {
     $r = $metrics.renderer
-    Write-Output ("  renderer: forward={0} instanced_stereo={1} hmd_target_percent={2} aa={3} gi={4} reflections={5} vsm={6}" -f `
-        $r.'r.ForwardShading', $r.'vr.InstancedStereo', $r.'xr.SecondaryScreenPercentage.HMDRenderTarget', $r.'r.AntiAliasingMethod', $r.'r.DynamicGlobalIlluminationMethod', $r.'r.ReflectionMethod', $r.'r.Shadow.Virtual.Enable')
+    Write-Output ("  renderer: forward={0} instanced_stereo={1} hmd_target_percent={2} aa={3} gi={4} reflections={5} vsm={6} screen_percent={7} dlss={8} dlss_preset={9}" -f `
+        $r.'r.ForwardShading', $r.'vr.InstancedStereo', $r.'xr.SecondaryScreenPercentage.HMDRenderTarget', $r.'r.AntiAliasingMethod', $r.'r.DynamicGlobalIlluminationMethod', $r.'r.ReflectionMethod', $r.'r.Shadow.Virtual.Enable', `
+        $r.'r.ScreenPercentage', $(if ($null -ne $r.'r.NGX.DLSS.Enable') { $r.'r.NGX.DLSS.Enable' } else { 'no plugin' }), $r.'r.NGX.DLSS.Preset')
     Write-Output ("  the headset plan's values: hair_sky_ao={0} ao_max_quality={1} sss_half_res={2} hair_voxelization={3} per_object_shadows={4} character_shadow={6} hidden_area_mask={5}" -f `
         $r.'r.HairStrands.SkyAO', $r.'r.AmbientOcclusionMaxQuality', $r.'r.SSS.HalfRes', $r.'r.HairStrands.Voxelization', $r.'r.Shadow.PerObject', $r.'vr.HiddenAreaMask', $r.'sandbox.CharacterShadow')
+}
+if ($Insights) {
+    # What the frame's times are made of: the run's longest scopes of the render, RHI and game threads, from its trace.
+    $timers = Join-Path $Out 'timers'
+    $insightsWhy = Export-InsightsTimers -Trace $insightsTrace -OutDir $timers -Region "Scenario_$($metrics.scenario)"
+    if (-not $metrics.scenario) { $insightsWhy = Export-InsightsTimers -Trace $insightsTrace -OutDir $timers -Region 'Scenario_*' }
+    if ($insightsWhy) { Write-Output "  Insights: $insightsWhy" }
+    $csv = @(Get-ChildItem $timers -Filter 'Scenario_*.csv' -ErrorAction SilentlyContinue | Select-Object -First 1)
+    if ($csv.Count -gt 0) {
+        Write-Output "  the longest scopes, ms a frame inclusive / own (render, RHI and game threads together; trace $insightsTrace):"
+        foreach ($scope in @(Read-InsightsTop -Csv $csv[0].FullName -Frames ([double]$metrics.timing.frames) -Top 15)) {
+            Write-Output ("    {0,-60} {1,7:N3} / {2,7:N3}, longest {3,7:N3}" -f $scope.Name, $scope.MsAFrame, $scope.OwnMsAFrame, $scope.MaxMs)
+        }
+    }
 }
 if (-not $Quiet) {
     foreach ($check in $metrics.checks) {

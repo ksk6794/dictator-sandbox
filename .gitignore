@@ -7,6 +7,9 @@ Saved/
 DerivedDataCache/
 Plugins/**/Binaries/
 Plugins/**/Intermediate/
+# NVIDIA's DLSS plugin, put there from NVIDIA's zip by Tools/dlss.ps1 (third-party, about 2.4 GB)
+Plugins/DLSS/
+Plugins/StreamlineNGXCommon/
 
 # IDE files (regenerate with the engine's GenerateProjectFiles)
 .vs/

@@ -11,6 +11,9 @@
 #   ... -Shot                       keeps a picture of each view (final.png)
 #   ... -Spec <file.json>           another spec
 #   ... -NoLimits                   measures and judges nothing
+#   ... -Cooked                     in the cooked Development game (Tools\stage.ps1) instead of the editor's binary
+#   ... -Insights                   also a trace of Unreal Insights (<out>\trace.utrace) and each view's render thread, RHI thread
+#                                   and game thread by their longest scopes (<out>\timers\<region>.csv): what the times are made of
 #
 # A view is a scenario of the spec, with a camera of its own if the spec gives one; every view runs in one engine process,
 # so that the values hold from the process's start (a variable switched between the jobs of one process leaves the
@@ -29,6 +32,8 @@ param(
     [switch]$Shot,
     [string]$Spec,
     [switch]$NoLimits,
+    [switch]$Cooked,
+    [switch]$Insights,
     [int]$TimeoutSec = 300
 )
 . "$PSScriptRoot\common.ps1"
@@ -83,16 +88,29 @@ if ($smi) {
 }
 $others = @(Get-EngineProcesses).Count
 
+$game = ''
+if ($Cooked) {
+    $cookedGame = Get-CookedGameForRun
+    if (-not $cookedGame.Exe) { Write-Output "FRAME BUDGET ERROR: $($cookedGame.Why)"; exit 2 }
+    $game = $cookedGame.Exe
+}
+
 $queue = New-ScenarioQueue -Jobs $jobs
 $arguments = Get-QueueArguments -Queue $queue -Fps 90
 # -ForceRes: a -ResX wider than the desktop is dropped without a word otherwise, and the run draws a small window.
 $arguments += " -RenderOffscreen -windowed -ForceRes -ResX=$([int]$budget.width) -ResY=$([int]$budget.height) -emulatestereo"
 if ($list) { $arguments += " -dpcvars=`"$list`"" }
+$trace = Join-Path $out 'trace.utrace'
+if ($Insights) { $arguments += (Get-InsightsArguments -Trace $trace) }
 $log = Join-Path $out 'process.log'
-$run = Invoke-Editor -ArgumentString $arguments -LogFile $log -TimeoutSec $TimeoutSec -FastStart
+$run = Invoke-Editor -ArgumentString $arguments -LogFile $log -TimeoutSec $TimeoutSec -FastStart -Game $game
 Remove-Item $queue -Recurse -Force -ErrorAction SilentlyContinue
 # Another engine process that came while this one ran counts as well (this one has ended by now).
 $others = [math]::Max($others, @(Get-EngineProcesses).Count)
+
+# The threads' scopes of each view (-Insights), from the trace by Unreal Insights without a window.
+$insightsWhy = $null
+if ($Insights) { $insightsWhy = Export-InsightsTimers -Trace $trace -OutDir (Join-Path $out 'timers') -Region 'Scenario_frame_budget_*' }
 
 $memoryGB = $null
 if ($sampler) {
@@ -138,7 +156,7 @@ if ($list -and (Test-Path $log)) {
 }
 
 $result = [ordered]@{
-    label = $Label; cvars = $list; width = [int]$budget.width; height = [int]$budget.height
+    label = $Label; binary = $(if ($Cooked) { 'cooked Development game' } else { 'editor' }); cvars = $list; width = [int]$budget.width; height = [int]$budget.height
     views = $rows; memory_gb = $memoryGB; memory_limit_gb = $budget.memory_limit_gb
     other_engine_processes = $others; over = $over; missing = $missing; unknown_cvars = $unknownNames
 }
@@ -160,7 +178,19 @@ foreach ($row in $rows) {
     if ($parts.Count -gt 0) { $ours = " (of it $($parts -join ', '))" }
     $more += ("  {0,-8} gpu {1,6:N2} ms (p99 {2:N2}), render thread {3:N2} ms, game thread {4:N2} ms{5}, {6}; {7}" -f $row.view, $row.gpu_ms, $row.gpu_p99_ms, $row.render_thread_ms, $row.game_thread_ms, $ours, $limit, $row.scenario)
 }
+if ($Insights) {
+    if ($insightsWhy) { $more += "  Insights: $insightsWhy" }
+    foreach ($row in $rows) {
+        $metrics = Read-JsonFile (Join-Path $out "$($row.view)\metrics.json")
+        $csv = Join-Path $out "timers\Scenario_frame_budget_$($row.view).csv"
+        $more += "  $($row.view): the longest scopes (ms a frame inclusive / own; render, RHI and game thread together), $csv"
+        foreach ($scope in @(Read-InsightsTop -Csv $csv -Frames ([double]$metrics.game_ms.frames) -Top 12)) {
+            $more += ("    {0,-60} {1,7:N3} / {2,7:N3}, longest {3,7:N3} ms" -f $scope.Name, $scope.MsAFrame, $scope.OwnMsAFrame, $scope.MaxMs)
+        }
+    }
+}
 $more += "  values: $list"
+$more += "  binary: $(if ($Cooked) { "the cooked Development game ($game)" } else { 'the editor' })"
 foreach ($name in $unknownNames) { $more += "  WARNING: the engine knows no console variable '$name'; nothing was set by that name" }
 $more += "  result: $(Join-Path $out 'result.json')"
 

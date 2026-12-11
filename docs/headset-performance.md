@@ -10,6 +10,11 @@ a second held; the lenses' mask (decision 538) given to the engine and saving 0 
 
 ## Where things stand
 
+- **11 December 2026, the second audit (decision 580), on the stand:** the frame is the GPU's (a trace: the GPU's frames back to
+  back, the render thread's time mostly a wait for it); the cooked game's frame is the editor's, without the editor's hitches; DLSS
+  installed and off, preset E at 77% 6.80 ms at the face for TAA's 7.98, at 66.7% 5.92. Figures: [`docs/testing.md`](testing.md),
+  "The headset's frame, the second audit". At SteamVR's 100% in the headset the 99th percentile was 11.2 to 11.4 ms, at its 120%
+  frames doubled: the size the eye is rendered at is the lever, and D3 with DLSS (D8 below) pulls it on the heavy frames only.
 - **9 December 2026, in the headset, `vr_room_perf`: 4.71 to 4.75 ms of GPU time a frame with decision 390's values and the
   lenses' mask, 4.75 to 5.01 without the mask, 8.31 with the values before 390; the frame's interval 11.12 ms, 90 a second. The GPU
   holds 42% of the 11.1 ms a frame has.** Since decision 539 (the same day) the engine renders at the size SteamVR asks for, its
@@ -104,6 +109,7 @@ pixels shaded, and the hair**. Memory is not a limit (4.7 GB of the card's 16) a
 | D4 | **A fixed smaller internal size**, if D3 cannot be had: 85% | 18% (7.85 to 6.34); memory about 0.6 GB | edges 7% softer on the stand's stills; the target is still 1.35 times the panel's own 2000 x 2040 | the owner's look |
 | D5 | **The hair's voxels off** (the old step 2) | 0.2 to 0.6 ms | the hair against light | the owner's look |
 | D6 | **The hair as cards beyond about 2 m**, strands near. The haircut's far levels are empty today, which is why the strands are forced at every distance | up to 2.3 ms on a body that is far, where the frame is already the lightest | the hair from afar, if the cards are good; a visible switch if not | asset work on the groom; last |
+| D8, **built, off** (decision 580; `Tools\dlss.ps1` installs NVIDIA's plugin from the owner's download) | **DLSS as the upscaler**, preset E: the smaller internal size brought up by DLSS, not TAA; with D3, its largest size `sandbox.DynamicResolution.MaxPercent` | 77%: 7.98 to 6.80 ms at the face, memory 4.90 to 4.46 GB; 66.7%: 5.92 ms, 3.94 GB | the stills nearer TAA at 100% than TAA at the same size; softer pores and single hairs at 67% | the owner's look in the headset, motion and hair included |
 | D7, **on** (decision 537) | **Memory, by what is wasted**: the body's two 8192 maps under the uniform capped at 4096 by their texture groups, `Config/DefaultDeviceProfiles.ini` (128 MB; 2048 would have saved 32 MB more and needs a change to the assets after every build); the outfit's first camouflage (33 MB) is sampled by the bought outfit's own materials and stays; the GPU particles' buffers (10 MB measured) stay | 128 MB of 4.7 GB | the finest creases of the knuckles a little softer at 30 cm; nothing elsewhere | none; it holds after every build of the character |
 
 **The order.** D1 is built (decision 393). First the owner's look and the measurement of decision 390 in the headset; in
@@ -133,6 +139,16 @@ the launcher's and is not patched).
    `Tools\play.ps1 -VR -CVars "sandbox.DynamicResolution=1,sandbox.DynamicResolution.BudgetMs=6"`; the figure by
    `Tools\scenario.ps1 -Name vr_room_perf -VR` with the same `-CVars` (it prints the rendered size).
 5. The hair's voxels: `Tools\play.ps1 -VR -CVars "r.HairStrands.Voxelization=0"`.
+
+Added by decision 580 (the cooked game staged first on the desktop, `Tools\stage.ps1`, 2 to 3 min; a `-Cooked` run brings the game's code, the tuning, the specs and the scenarios up to date itself, but the content is the stage's: after a change to an asset or a map, stage again):
+
+6. The cooked game against the editor, with a trace: `Tools\scenario.ps1 -Name vr_room_perf -VR -Cooked -Insights`, then the same
+   without `-Cooked`; `Tools\play.ps1 -VR -Cooked -Insights` for a session, its frame's heaviest scopes printed at the end.
+7. DLSS (D8): `Tools\play.ps1 -VR -Cooked -CVars "r.NGX.DLSS.Enable=1,r.NGX.DLSS.Preset=5,r.ScreenPercentage=77"`, the owner's look
+   at the face and the hair in motion; the figure by `Tools\scenario.ps1 -Name vr_room_perf -VR -Cooked` with the same `-CVars`.
+8. D3 with D8, the size following the GPU from 77% down to 50% on the heavy frames, at SteamVR's 100% and then its 120%:
+   `-CVars "r.NGX.DLSS.Enable=1,r.NGX.DLSS.Preset=5,sandbox.DynamicResolution=1,sandbox.DynamicResolution.MaxPercent=77,sandbox.DynamicResolution.MinPercent=50"`;
+   the session's log says the rendered size's range every 900 frames.
 
 On the desktop, after a change to the character, the room or the renderer:
 `powershell -ExecutionPolicy Bypass -File Tools\frame-budget.ps1` (alone: another engine process at work spoils its times).

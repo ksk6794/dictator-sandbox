@@ -1169,6 +1169,18 @@ The entries that spoil a result in any part without a sign, moved whole from `CL
 - **A second session with the first one's `-Record` name wrote over the first one's first take** (the same morning; its log had been
   copied aside, the takes `_2` to `_7` have their own folders). `play.ps1` now picks a free name (`<name>_b`) for a person's session.
   Read when: anything that writes under `Saved\Recordings`.
+- **DLSS's default preset saved nothing at the headset's size** (11 December 2026, decision 580): at 66.7% the stand's frame at the
+  face was 7.84 ms for TAA's 7.98, two features of 3169 x 3230 (one an eye) costing what the fewer pixels saved. Preset E, the plugin's
+  convolutional model, `r.NGX.DLSS.Preset=5`, saved 2.1 ms. Read when: an upscaler tried at the headset's size; any "DLSS on" figure.
+- **DLSS chooses its mode by the view family's upper bound of the size, not by the size of the frame** (the same day): with the
+  project's dynamic resolution, whose upper bound was 1, it chose DLAA and an ensure of the plugin fired at the first smaller frame.
+  The bound is now `sandbox.DynamicResolution.MaxPercent`. Read when: a size set any other way than `r.ScreenPercentage` with DLSS on.
+- **The render thread's time the runner and `stat unit` show includes its wait for the GPU** (the same day, a trace): a render
+  thread "as long as the GPU" is a GPU that holds the frame; its own work was 2 of its 8 ms. Read an Insights trace before
+  calling the render thread a bottleneck. Read when: a frame's parts are compared.
+- **The editor's binary hitches where a cooked game does not** (the same day): in `frame-budget.ps1`'s view `props` the editor
+  had a frame of 69 and then 105 ms in the hands' part of the game thread, the cooked game none over 10.4 ms. A hitch measured in
+  the editor is checked in a cooked game (`-Cooked`) before it is worked on. Read when: a hitch in a session or a run.
 
 ## PowerShell, scripts and building
 

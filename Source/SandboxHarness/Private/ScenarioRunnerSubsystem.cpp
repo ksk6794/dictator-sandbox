@@ -83,7 +83,9 @@ namespace
 		// The values the steps of docs/headset-performance.md change, and the lenses' hidden area's switch.
 		TEXT("r.HairStrands.SkyAO"), TEXT("r.AmbientOcclusionMaxQuality"), TEXT("r.SSS.HalfRes"),
 		TEXT("r.HairStrands.Voxelization"), TEXT("r.Shadow.PerObject"), TEXT("vr.HiddenAreaMask"),
-		TEXT("sandbox.CharacterShadow"), TEXT("sandbox.DynamicResolution") };
+		TEXT("sandbox.CharacterShadow"), TEXT("sandbox.DynamicResolution"),
+		// NVIDIA's DLSS (Tools\dlss.ps1): on or off, its preset, and the engine's hook for an upscaler; absent without the plugin.
+		TEXT("r.NGX.DLSS.Enable"), TEXT("r.NGX.DLSS.Preset"), TEXT("r.TemporalAA.Upscaler") };
 	// Frames to keep rendering after the request so it is serviced before the process exits.
 	constexpr int32 ScreenshotFrames = 30;
 	// The body has fallen once its pelvis is below this fraction of the height it started at.

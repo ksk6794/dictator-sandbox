@@ -11227,3 +11227,69 @@ to 52, `legs_wall_side_stands` drift 71 to 52, `fall_wall_side_braces` 7 steps t
 `stagger_rest_off_support` 4 to 7, `life_second_blow_gathers`, `strike_punch_forearm` and `walk_slow_slap` a longer drift. The new suite
 baseline `rev579` (named in `CLAUDE.md`). The sessions (`Saved\Tools\aq_sessions\sessions.ps1`) as their references but the grab's
 count of grabs, 3 for 2, its reference renewed; `play.ps1 -Smoke` 15 of 15 rendered and not; `ship-check.ps1 -SkipCook` SHIP OK.
+
+## The headset's frame, the second audit: DLSS, the cooked game, the trace (11 December 2026, 08:00 to 08:50, decision 580)
+
+The owner's yes (in Russian) to the second audit's first three steps: a profile of the frame in the headset on a cooked game, dynamic
+resolution in the headset, DLSS. He downloaded NVIDIA's plugin for 5.8, `2026.10.16_UE5.8_DLSS4.5Plugin_v8.9.0.zip` (8.9.0, NGX
+310.9.16). Built without the headset: everything below is the desktop stand (`Tools\frame-budget.ps1`, the engine's made-up stereo
+at 2 x 3169 x 3230, the headset's four values of `Config\HeadsetCVars.txt`, RTX 5080), alone on the machine.
+
+**The plugin.** `Tools\dlss.ps1` copies the plugin DLSS and the one it needs, StreamlineNGXCommon, from the zip into `Plugins\`
+(1.49 GB without Windows on Arm; not committed, `.gitignore`); without them the project builds and runs as before. It loads in every
+engine process and starts nothing with no renderer ("This UE instance does not render"). The editor's build and the Development
+game's both pass; 128 unit tests; the suite 440 of 440 with every hash of `rev579`. Off by default: `r.NGX.DLSS.Enable` 0.
+
+**The figures** (GPU ms a frame, mean; the card's memory of the process; the face's fidelity against TAA at 100% as PSNR over the
+head, 540 x 620 pixels of the left eye at `near`, and its fine detail, the RMS of the picture less its blur at 1.5 pixels):
+
+| Run | far | near | session | props | memory GB | PSNR dB | detail |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| TAA at 100%, as today (`dlss_taa`) | 7.44 | 7.98 | 7.04 | 8.00 | 4.90 | reference | 3.79 |
+| TAA at 66.7% (`taa67`) | 4.57 | 4.91 | 4.43 | 5.13 | 3.56 | 41.86 | 3.09 |
+| DLSS at 66.7%, its default preset (`dlss_q67`) | 7.49 | 7.84 | 7.33 | 8.04 | 4.60 | 42.61 | 4.02 |
+| DLSS at 66.7%, preset E (`dlss_q67_e`) | 5.56 | 5.92 | 5.40 | 6.12 | 3.94 | 42.34 | 4.05 |
+| DLSS at 77%, preset E (`dlss_e77`) | 6.38 | 6.80 | 6.17 | 6.67 | 4.46 | 43.33 | 4.18 |
+| DLAA, preset E, 100% (`dlss_e100`) | 8.48 | 9.07 | 8.05 | 9.05 | 6.08 | 44.65 | 4.51 |
+
+- **DLSS's default preset costs what it saves** at this size: two features of 3169 x 3230, one an eye (the log's "Creating NGX DLSS
+  Feature" twice, 2114 x 2155 to 3169 x 3230), the transformer model's own time eats the fewer pixels'. Preset E, the convolutional one
+  the plugin keeps (`r.NGX.DLSS.Preset=5`), saves 2.1 ms at the face, 26%.
+- **TAA at the same size is cheaper than DLSS by about 1 ms and worse to the eye:** at 67% its PSNR is the lowest and its detail
+  the softest (3.09 for 4.05). DLSS at 77% is nearer TAA at 100% than either at 67%, and sharper than it (its detail above TAA's own
+  reflects DLSS's sharpening). Stills of a still camera, where both converge: motion and the hair in motion are for the headset.
+- On the stills (`Saved\Tools\frame_budget\<label>\near\final.png`) DLSS at 67% is softer than TAA at 100% in the skin's fine pores and
+  the brows' single hairs; the lids, the iris and the brows' line are crisper than TAA at 67%.
+
+**The cooked game** (`Tools\stage.ps1`: build, cook 2 min after the first, stage under `Saved\Pack\Staged`; `frame-budget.ps1 -Cooked`):
+far 7.36, near 7.90, session 6.98, props 7.92 ms, the render thread the same to 0.1 ms: **the editor's binary does not inflate the
+frame**. It does hitch: the view `props` in the editor had a frame of 69 ms, and again of 105 ms (`props_ed2`), the hands' part of the
+game thread (`hands`, 102.6 ms at 2.78 s); the cooked game's longest frame there 10.4 ms in two runs (`cooked_taa`, `props_ck2`).
+The cooked game's PSO cache: 64 graphics and 1 compute pipeline "Missed" by the engine's precaching in the props run, 68 in the
+session's rendered self-test (`play.ps1 -Smoke -Shot -Cooked`, 15 of 15), **every one in the first 90 frames** (the start, before
+the timing's warm-up ends), none after: a bundled cache of pipelines is not needed for these scenes.
+
+**The trace** (`frame-budget.ps1 -Views near -Insights`, label `ins_near`; Unreal Insights' exports of the GPU's track and the render
+thread): the GPU's frames come back to back, 8.1 ms each every 8.2 ms; the render thread's frame is 8.0 ms, of which about 6 ms is a
+wait (`FTaskBase::WaitImpl_StateChangeEvent_WaitFor`, 5.96 ms a frame) and about 2 ms its own work. **The frame is the GPU's**: the
+render thread's time, which the runner reads as `GRenderThreadTime`, includes the wait for the GPU, so "render thread equal to the
+GPU" means a GPU that holds the frame, not a render thread that does (the audit's suspicion of 11 December, item 5, answered).
+Hair 1.27 ms, base pass 0.75, the deferred lights 1.87 and 0.91, post-processing 1.47 of the GPU's frame.
+
+**Dynamic resolution with DLSS.** DLSS chooses its mode by the view family's upper bound of the size (`FDLSSUpscaler::SetupViewFamily`):
+with decision 393's state, whose upper bound was 1, it chose DLAA and an ensure of the plugin fired at the first smaller frame
+("out of the supported DLSS range [0.99 ... 1.0]"). The state's upper bound is now its largest size, `sandbox.DynamicResolution.MaxPercent`
+(new, 100 by default: as before); at 77 DLSS takes its Quality mode, whose range is 50% to 100%. The rendered self-test with
+`sandbox.DynamicResolution=1, BudgetMs=0.5, MaxPercent=77, MinPercent=50, r.NGX.DLSS.Enable=1, r.NGX.DLSS.Preset=5` passes 15 of 15,
+the size 50% to 77% (`play.json`'s new `dynamic_resolution`; a session logs its range every 900 frames).
+
+**Built for the headset's session:** `-Cooked` and `-Insights` of `Tools\scenario.ps1`, `Tools\play.ps1` and `Tools\frame-budget.ps1`
+(the cooked game's Saved is the repository's, `-UserDir`), the renderer's record in `metrics.json` with DLSS's three values,
+`Tools\pack-check.ps1` on the shared staging (`Update-StagedGame`). After the C++: 128 unit tests, the suite 440 of 440 with every
+hash of `rev579`. Nothing is on in the files or in `Config\HeadsetCVars.txt`.
+
+**Found by `pack-check.ps1` on the new staging, and not of this step** (`Saved\Pack\dlss`, `dlss_re`): PACK DIFFERS, 29 of 31 in the
+cooked game for 30 at AQ-23 (decision 562): `strike_punch_forearm` takes 14 steps in the game for a limit of 9, where the editor takes
+6 and its four nudges of 0.001 cm 5 to 8; the same 14 with the same hashes in a second run, so not noise. The staged tuning, specs and
+scenarios are the repository's to the byte; the scenario was among those whose drift R4's set of decision 577 lengthened. An edge of
+R4's set, for R4's part: the weekly gate's Sunday check will say PACK DIFFERS until it is looked at.

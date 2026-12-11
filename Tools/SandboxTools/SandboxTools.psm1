@@ -12,7 +12,7 @@ $script:RepoRoot = Split-Path -Parent $script:ToolsDir
 $script:ProjectFile = Join-Path $RepoRoot 'DictatorSandbox.uproject'
 $script:ToolsOut = Join-Path $RepoRoot 'Saved\Tools'
 
-foreach ($part in @('Engine', 'Headset', 'Queue', 'Room', 'CheckSet', 'Pool', 'Runs', 'Matrix')) {
+foreach ($part in @('Engine', 'Headset', 'Queue', 'Room', 'CheckSet', 'Pool', 'Runs', 'Matrix', 'Staged', 'Insights')) {
     . (Join-Path $PSScriptRoot "$part.ps1")
 }
 

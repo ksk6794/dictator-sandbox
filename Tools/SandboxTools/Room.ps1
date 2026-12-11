@@ -69,8 +69,8 @@ function Wait-EngineRoom {
 
 function Get-EngineProcesses {
     # The engine processes running on this machine (the project's runs, tests and sessions, another session's, the owner's
-    # editor): Id, name and start time.
-    return @(Get-Process -Name 'UnrealEditor*' -ErrorAction SilentlyContinue | ForEach-Object {
+    # editor, the cooked game's: DictatorSandbox*): Id, name and start time.
+    return @(Get-Process -Name 'UnrealEditor*', 'DictatorSandbox*' -ErrorAction SilentlyContinue | ForEach-Object {
         $start = $null
         try { $start = $_.StartTime } catch { }
         [pscustomobject]@{ Id = $_.Id; Name = $_.ProcessName; StartTime = $start }

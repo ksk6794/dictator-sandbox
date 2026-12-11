@@ -2,7 +2,7 @@
 
 The owner's decisions as they hold today, by theme, drawn from [the register](decisions.md) on 6 December 2026 by his word (decision
 433). The register stays the history and this page changes none of it: no row is reworded, merged or removed, and no decision is taken
-back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 579 (its status table and counts held to the register by `Tools\check-links.ps1` since AQ-31, decision 556); a later decision that changes a rule names the
+back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 580 (its status table and counts held to the register by `Tools\check-links.ps1` since AQ-31, decision 556); a later decision that changes a rule names the
 line it changes, and the line is brought up to it.
 
 A line is one rule: what holds; "By:" the values with today's figures, or the file that holds it; "Decisions:" the rows that give it,
@@ -655,6 +655,8 @@ before it.
 - What the lenses hide of each eye's picture is asked of SteamVR itself, with no engine; its first run is with the headset on and has not been made. By: `Tools/lens-mask.ps1`. Decisions: 393, 390a.
 - Dynamic resolution of the project's own is built and stays off until the owner's yes in the headset. By: sandbox.DynamicResolution 0 in `Source/SandboxSession/Private/SandboxDynamicResolution.cpp` (its budget 9 ms, its smallest size 75%, its rise under 85% of the budget); not in `Config/HeadsetCVars.txt`. Decisions: 393.
 - Waiting for the owner in the headset: his look at the picture with the four values and the frame measured there (12.25 ms before, about 7.5 expected); then the lens mask's share, dynamic resolution tried, the hair's voxels and the target at 80% if frames still drop. By: `docs/headset-performance.md`, "For the session in the headset". Decisions: 393, 390a.
+- NVIDIA's DLSS is installed from the owner's download and off: `r.NGX.DLSS.Enable` 0; with it, preset E (`r.NGX.DLSS.Preset=5`; the default preset saves nothing at the headset's size) at 77% is tried in the headset before anything goes into `Config/HeadsetCVars.txt`; with dynamic resolution, its largest size is DLSS's (sandbox.DynamicResolution.MaxPercent 77). By: `Tools/dlss.ps1` (the plugin not committed); `docs/headset-performance.md`. Decisions: 580.
+- A run in the headset may use the cooked Development game and a trace by Unreal Insights. By: `-Cooked` and `-Insights` of `Tools/play.ps1`, `Tools/scenario.ps1` and `Tools/frame-budget.ps1`; `Tools/stage.ps1`. Decisions: 580.
 - Until the frame is measured at 90 a second in the headset, a motion judged there is seen at 45 frames a second with made-up frames between and may read less smooth than it is; films on the desktop are not touched by it. Decisions: 302.
 
 **The player in the headset**
@@ -852,6 +854,9 @@ never run without the owner (CLAUDE.md, "Things that have already bitten").
   expected by the desktop's stand): 390a ("Шлем завтра!", 5 December); then, if frames still drop, the hair's voxels off and the
   headset's target at 80%, which is also decision 302's open question of a lower render scale (302, 390a); the dynamic resolution
   into the file and the first run of `Tools\lens-mask.ps1` (393).
+- The second audit's steps (580): the cooked game against the editor with a trace, DLSS preset E at 77% (the look at the face and
+  the hair in motion), and the dynamic resolution with it from 77% down to 50% at SteamVR's 100% and 120%; `docs/headset-performance.md`,
+  steps 6 to 8 of "For the session in the headset".
 - What the test room's lamps (280), the uniform (307), the styled hair (299) and the flush (340) cost in the headset's frame: measured
   only on the desktop, as the whole character.
 - The look round the eyes (the lids' shape, the hood, the thin fold, the tints, the pupils' aim, the lids' follow), never seen in the
@@ -901,6 +906,7 @@ never run without the owner (CLAUDE.md, "Things that have already bitten").
   thirteen largest the damping's answer to a sole striking the floor, three a target changed by design, no defect; 60 N*m is out of
   reach of today's legs, and the limit stays 439 until the owner sets another.
 - Which tables judge R4 now that it keeps the hold and steps by recorded motion (4, 237).
+- The cooked game's `strike_punch_forearm` takes 14 steps for its limit of 9 (the editor 6, its nudges 5 to 8), so `Tools/pack-check.ps1` says PACK DIFFERS since R4's set went on (577; found at 580, `docs/testing.md`, "The headset's frame, the second audit"): R4's part.
 - Whether the get-up still meets "held by one hand 20 to 60 of 150 pull free, by two at most 5" after decision 455's changes to the
   body: counted on 7 December before them, 33 and 0 of 150 (437); counted again that evening after decisions 467 to 472, 30 and 0 of
   150 (`Saved\Matrix\getup_seeds\hold1_472`, `hold2_472`; `docs/testing.md`), and on 8 December after decisions 477 to 481, 30 and 0
@@ -1030,7 +1036,7 @@ character.
 - **one-off**: a measurement, an order carried out, or a delegation whose window is over; nothing of it binds today.
 - **open**: its question has no answer yet (see [Open](#open)).
 
-Of the register's 580 rows (579 numbers; two rows carry the number 390): 352 in force, 165 revised, 17 turned back, 46 one-off, 0 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
+Of the register's 581 rows (580 numbers; two rows carry the number 390): 353 in force, 165 revised, 17 turned back, 46 one-off, 0 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
 
 | Decision | Date | Theme | Status | What it is |
 | --- | --- | --- | --- | --- |
@@ -1614,6 +1620,7 @@ Of the register's 580 rows (579 numbers; two rows carry the number 390): 352 in 
 | 577 | 12-11 | balance, R4 | in force | R4's set of five on in the files by the owner's yes: no worse, maybe a little better, far from natural by his word; baseline rev579 |
 | 578 | 12-11 | limbs, AQ-12 | in force | AQ-12 on (behaviour.limbs_by_claims 1) by the owner's yes to its film |
 | 579 | 12-11 | tools, process | in force | AQ-20 a part of its own by the owner's yes; solver.decide_before_pose stays 0 until it refits the lost behaviours with films |
+| 580 | 12-11 | headset | in force | DLSS installed behind its switch (0), the cooked game and Insights for the headset's runs, dynamic resolution's largest size; nothing in HeadsetCVars before his yes |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |
