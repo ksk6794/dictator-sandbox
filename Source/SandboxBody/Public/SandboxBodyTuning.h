@@ -1375,6 +1375,8 @@ struct FSandboxPoseTuning
 	FSandboxPose FallKnee;
 	/** life.writhe: a felled body's writhe to one side (its mirror to the other). */
 	FSandboxPose Writhe;
+	/** fall.kneel: the knees bent under a body falling forward, laid on top of its pose. */
+	FSandboxPose FallKneel;
 	FSandboxPose FallSide;
 	/** Time over which the target goes from the pose held to the pose of the fall. Seconds. */
 	double FallBlendS = 0.0;
@@ -1672,6 +1674,16 @@ struct FSandboxFallAimTuning
 	double SitBlendS = 0.0;
 	/** While it sits down, the legs' tone: a factor of the falling legs' stiffness (below 1 the knees give under the weight). */
 	double SitLegStiffness = 0.0;
+	/**
+	 * The Morphix comparison (11 December 2026): Kneel 1: a fall forward, from its run's first tick (at the sign, while the legs still
+	 * step), once the forward share of its way is KneelFrom or more, lays poses.fall_kneel on the pose over KneelBlendS and lets the
+	 * legs give by KneelLegStiffness (a factor of their stiffness): the knees bend under the weight and go to the floor before the
+	 * trunk, the hands catching ahead (the forward fall went over from its feet, straight, and met the floor with the chest). 0: none.
+	 */
+	double Kneel = 0.0;
+	double KneelFrom = 0.0;
+	double KneelBlendS = 0.0;
+	double KneelLegStiffness = 0.0;
 	/**
 	 * R3, item e: 1 turns a fall backward or forward toward a side when there is time (the sensed time to impact at its first tick at
 	 * least TurnMinS): poses.fall_turn, written for a turn to the left, mirrored for the right, laid on top over TurnBlendS; 0 does not.

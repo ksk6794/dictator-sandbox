@@ -346,7 +346,7 @@ void FSandboxBodyPose::UpdatePoseTurns()
 		}
 	}
 	// R3 (items c and e): the head kept off the floor, the sit and the turn, as much of each as is on now.
-	if (Body.FallRunner->Run.HeadShare > 0.0 || Body.FallRunner->Run.SitShare > 0.0 || Body.FallRunner->Run.TurnShare > 0.0 || Body.FallRunner->Run.CrouchShare > 0.0 || Body.FallRunner->Run.PalmIn[0] > 0.0 || Body.FallRunner->Run.PalmIn[1] > 0.0 ||
+	if (Body.FallRunner->Run.HeadShare > 0.0 || Body.FallRunner->Run.SitShare > 0.0 || Body.FallRunner->Run.KneelShare > 0.0 || Body.FallRunner->Run.TurnShare > 0.0 || Body.FallRunner->Run.CrouchShare > 0.0 || Body.FallRunner->Run.PalmIn[0] > 0.0 || Body.FallRunner->Run.PalmIn[1] > 0.0 ||
 		Body.FallStepShare > 0.0)
 	{
 		Body.FallRunner->AddTurns(Turns);

@@ -150,6 +150,23 @@
         "swing1_deg": 70
       }
     },
+    "fall_kneel": {
+      "thigh_l": {
+        "swing1_deg": 50
+      },
+      "calf_l": {
+        "swing1_deg": 90
+      },
+      "thigh_r": {
+        "swing1_deg": 50
+      },
+      "calf_r": {
+        "swing1_deg": 90
+      },
+      "spine_04": {
+        "swing1_deg": -10
+      }
+    },
     "fall_side": {
       "spine_02": { "swing1_deg": -10 },
       "spine_04": { "swing1_deg": -10 },

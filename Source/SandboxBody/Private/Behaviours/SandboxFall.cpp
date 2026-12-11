@@ -144,6 +144,7 @@ void FSandboxFall::Tick(double DeltaTime)
 		const double OutStep = Body.Tuning.Poses.FallBlendS > 0.0 ? DeltaTime / Body.Tuning.Poses.FallBlendS : 1.0;
 		Run.HeadShare = FMath::Max(Run.HeadShare - OutStep, 0.0);
 		Run.SitShare = FMath::Max(Run.SitShare - OutStep, 0.0);
+		Run.KneelShare = FMath::Max(Run.KneelShare - OutStep, 0.0);
 		Run.TurnShare = FMath::Max(Run.TurnShare - OutStep, 0.0);
 		Run.CrouchShare = FMath::Max(Run.CrouchShare - OutStep, 0.0);
 		Run.PalmIn[0] = FMath::Max(Run.PalmIn[0] - OutStep, 0.0);
@@ -301,6 +302,8 @@ void FSandboxFall::Tick(double DeltaTime)
 	// (The sit is the legs': not while they still step, in a run begun at the sign. Only a fall from a crouch sits since decision 585.)
 	Ease(Run.SitShare, Run.bCrouch && Run.Weights[1] >= Fall.SitFrom && Body.States.Now == ESandboxBodyState::Falling, Fall.SitBlendS);
 	Ease(Run.TurnShare, Fall.Turn > 0.5 && Run.TurnSide != 0 && !Run.bPlainFall, Fall.TurnBlendS);
+	// fall.kneel: the knees bend under a body falling forward from the run's first tick, while the legs may still step (the Morphix comparison).
+	Ease(Run.KneelShare, Fall.Kneel > 0.5 && !Run.bCrouch && Run.Weights[0] >= Fall.KneelFrom, Fall.KneelBlendS);
 	Ease(Run.CrouchShare, Run.bCrouch, Fall.CrouchBlendS);
 
 	// Item b, the catch: each arm placed in the chest's frame toward where the floor will be.
@@ -632,6 +635,14 @@ void FSandboxFall::AddTurns(TArray<FSandboxPoseTurn>& Turns) const
 	if (Run.SitShare > 0.0)
 	{
 		Body.PoseRig.BuildTurns(Body.Tuning.Poses.FallSit, FMath::SmoothStep(0.0, 1.0, Run.SitShare), Drawn);
+		for (const FSandboxPoseTurn& Each : Drawn)
+		{
+			Merge(Each);
+		}
+	}
+	if (Run.KneelShare > 0.0)
+	{
+		Body.PoseRig.BuildTurns(Body.Tuning.Poses.FallKneel, FMath::SmoothStep(0.0, 1.0, Run.KneelShare), Drawn);
 		for (const FSandboxPoseTurn& Each : Drawn)
 		{
 			Merge(Each);

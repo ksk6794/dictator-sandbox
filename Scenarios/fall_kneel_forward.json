@@ -1,0 +1,36 @@
+{
+  "name": "fall_kneel_forward",
+  "duration_s": 10.0,
+  "body": {
+    "character": "default",
+    "location_cm": [
+      0,
+      0,
+      0
+    ],
+    "control": "active"
+  },
+  "events": [
+    {
+      "t": 0,
+      "type": "console",
+      "command": "Sandbox.Tune fall.plain_blow_ns=0"
+    },
+    {
+      "t": 3.0,
+      "type": "impulse",
+      "body": "spine_04",
+      "impulse_ns": 140,
+      "direction": [
+        0,
+        1,
+        0
+      ]
+    }
+  ],
+  "comment": "A push of 140 N*s into the back: two steps, then a fall forward; with fall.kneel the knees give and the body goes down onto its knees and hands (the Morphix comparison, motion 3).",
+  "expect": {
+    "fell": true,
+    "max_joint_stretch_cm": 2.0
+  }
+}

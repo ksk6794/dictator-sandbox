@@ -61,6 +61,8 @@ struct FSandboxFallRun
 	double Weights[4] = { 0.0, 0.0, 0.0, 0.0 };
 	double HeadShare = 0.0;
 	double SitShare = 0.0;
+	/** fall.kneel: how much of the knees' bend under a body falling forward is on. */
+	double KneelShare = 0.0;
 	double TurnShare = 0.0;
 	/**
 	 * fall.crouch (the fourth window of 28 November 2026): a fall that follows an attempt given up to cover a struck place, as its run
