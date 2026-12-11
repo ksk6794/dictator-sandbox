@@ -11350,3 +11350,33 @@ frame and gone on with (`FBlendWay`). With it at 1, the six palm scenarios at 0 
 today); at 1 with AQ-20 it takes the 50-degree way and `strike_kick_head_knockdown` passes. The whole suite: at 0 the files' hashes
 all of `rev579`; the value alone 440 of 440, 3 scenarios moved (`breath_front_hit`, `breath_lying_front`, `getup_laid_front`, all
 passing); with AQ-20 19 fail (`strike_kick_head_knockdown` passes) and C25's 482.8. 128 unit tests.
+
+**The 19 still failing, by mechanism (the same day, to about 10:40).** Each of the 21 scenarios (the 19, the head kick and
+`strike_kick_thigh`) nudged four ways by 0.001 cm as `pack-check` does, at 0 and at 1 with the new value
+(`Saved\Sweeps\aq20_nudge`, 210 runs in 84 s), passes of five:
+
+| Scenario | at 0 | at 1 |
+| --- | --- | --- |
+| `breath_lying_flat`, `fall_hurt_wall_back`, `_forward`, `_side`, `getup_one_foot_stands`, `getup_pull_arm_in_sit`, `legs_side_40_stands`, `life_felled_from_behind`, `life_regroup_soon`, `palm_knockdown_face`, `prop_throw_box_lying_chest`, `strike_punch_belly_steps` | 5 | 0 |
+| `fall_wall_side_braces` | 4 | 0 |
+| `life_second_blow_gathers` | 4 | 2 |
+| `legs_kick_knee_outside_steps` | 5 | 3 |
+| `prop_stick_two_hands_fells` | 5 | 4 |
+| `legs_kick_ankle_back_gathers`, `protect_hit_rising_legs` | 3 | 0 and 3 |
+| `getup_drag_wrists_sit` | 1 | 0 |
+| `strike_kick_head_knockdown`, `strike_kick_thigh` | 5 | 5 |
+
+At 1 the losses are no luck of one trajectory: decision 570's finding stands. Three looked into:
+
+- **`prop_throw_box_lying_chest`: an edge of the scenario's own.** The box is thrown at 9 m/s, `reactions.sharp_full_mps`
+  itself; at 1 the chest closes at a hair under it, the grade 0.9997, and the blow is felt as 14.9954 N*s for the hand's line of
+  15 (less its 0.001 for rounding): no hand. Not the palms.
+- **`fall_hurt_wall_forward`: the landing.** The film from inside the room (`Saved\Films\aq20_wallf_a`, `_b`; a camera outside
+  the room's walls films black): at 0 the body slides down the wall and rolls onto the floor by 4.5 s, and its palm goes to its
+  head; at 1 it stays kneeling, its forehead propped on the wall, to the end of the hold, and the palm has nowhere to go (40 cm
+  short). The blend of the arm is at full weight from 4.3 s with small turns: not the way of above.
+- **`palm_knockdown_face`: the palms stacked.** At 1 the left palm lies on the right hand, which lies on the face; a hand on the
+  other hand of the same hold has arrived (`bOnHand`) and is moved in no further, so its gap to the face stays 4.6 cm for the
+  bound of 3 set at 0's figure, where the left palm happened to meet the face first. The servo is still in both (the miss along the
+  surface is held at zero by the contact). The arm follows its target better at 1 (errors 6.2, 2.5, 1.1 degrees for 6.7, 3.0,
+  1.9); the head yields to the palms 5 to 6 degrees from its target, for 2.7 at 0.
