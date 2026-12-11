@@ -1,4 +1,5 @@
 #include "SandboxFall.h"
+#include "SandboxBodyPose.h"
 #include "SandboxBodyMuscles.h"
 
 #include "SandboxBodyController.h"
@@ -39,7 +40,7 @@ void FSandboxFall::Tick(double DeltaTime)
 			{
 				Body.bFallStep = true;
 				// The leg that was in the air as the fall began, if a step was under way (0 the left); else by the run's chance.
-				Body.bFallStepMirror = Body.FallSwingSide >= 0 ? Body.FallSwingSide == 1 : Body.IdleDraw(FSandboxChance::EPurpose::FallStep, Body.FallStepDraws) >= 0.5;
+				Body.bFallStepMirror = Body.FallSwingSide >= 0 ? Body.FallSwingSide == 1 : Body.PartBodyPose->IdleDraw(FSandboxChance::EPurpose::FallStep, Body.FallStepDraws) >= 0.5;
 				++Body.BehaviourView.FallSteps;
 			}
 		}
@@ -60,7 +61,7 @@ void FSandboxFall::Tick(double DeltaTime)
 		{
 			Run.TouchS[Side] = Body.ElapsedS;
 			// Item f, measured (read only): how the palm meets the floor, 0 flat on it.
-			Body.SetPalmAxes();
+			Body.PartBodyPose->SetPalmAxes();
 			const FSandboxSensedBody* Hand = Body.HandMeshIndex[Side] != INDEX_NONE ? Body.SenseBody(Body.Mesh->GetBoneName(Body.HandMeshIndex[Side])) : nullptr;
 			if (Hand && Hand->IsValidBodyInstance() && !Body.PalmLocal[Side].IsNearlyZero())
 			{
@@ -175,7 +176,7 @@ void FSandboxFall::Tick(double DeltaTime)
 		}
 		Run.bThing = false;
 		// The palms' axes before the first catch turns a hand (item f) or a touch is measured.
-		Body.SetPalmAxes();
+		Body.PartBodyPose->SetPalmAxes();
 		++Run.Count;
 		// A run begun at the sign (fall.ready) sets the fall's measures back here: EnterState(Falling) leaves them to a run that goes on
 		// into the fall (the independent reading of the seventh window: a fall after a stood sign carried the last one's arms caught).
@@ -276,7 +277,7 @@ void FSandboxFall::Tick(double DeltaTime)
 		// (the same pose asked again changes nothing: SetTargetPose).
 		if (Fall.Curl > 0.5)
 		{
-			Body.ApplyPose();
+			Body.PartBodyPose->ApplyPose();
 		}
 	}
 	else if (Body.Sense.FallSense.bValid && !Run.bAimHeld)
@@ -621,7 +622,7 @@ void FSandboxFall::End()
 	// A run that ends while the body still falls (held up, posed from outside, the switches turned off) lets its curl go: the fall's pose.
 	if (Run.bCurl && Body.States.Now == ESandboxBodyState::Falling)
 	{
-		Body.ApplyPose();
+		Body.PartBodyPose->ApplyPose();
 	}
 	if (ArmCapScale != 1.0)
 	{

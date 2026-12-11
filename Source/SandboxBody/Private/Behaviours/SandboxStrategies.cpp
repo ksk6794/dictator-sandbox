@@ -1,4 +1,5 @@
 #include "SandboxStrategies.h"
+#include "SandboxBodyPose.h"
 #include "SandboxBodyMuscles.h"
 
 #include "SandboxBodyController.h"
@@ -347,7 +348,7 @@ void FSandboxStrategies::AddArmTurns(TArray<FSandboxPoseTurn>& Turns) const
 		}
 		Body.PoseRig.BuildTurns(*Poses[Way], ArmShare[Way], Added);
 		// (The swing against the stepping leg only for the arms thrown forward or back: the arm out to a side is the one that meets a wall.)
-		Body.ScaleSideTurns(Added, /*bWithSwing*/ Way == ArmBack || Way == ArmForward);
+		Body.PartBodyPose->ScaleSideTurns(Added, /*bWithSwing*/ Way == ArmBack || Way == ArmForward);
 		for (const FSandboxPoseTurn& Turn : Added)
 		{
 			const int32 Bone = Turn.MeshBoneIndex;

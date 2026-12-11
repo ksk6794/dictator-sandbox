@@ -1,4 +1,5 @@
 #include "SandboxPerception.h"
+#include "SandboxBodyPose.h"
 
 #include "SandboxBodyController.h"
 #include "SandboxCore.h"
@@ -296,7 +297,7 @@ void FSandboxPerception::TickGuard()
 			Body.bGuardSecondPlaced = false;
 			++Body.PerceptionView.GuardsBoth;
 		}
-		Body.SetPalmAxes();
+		Body.PartBodyPose->SetPalmAxes();
 		for (const int32 Side : { Body.GuardSide, Body.GuardSecond })
 		{
 			if (Side < 0 || !Animation)
@@ -380,7 +381,7 @@ void FSandboxPerception::TickGradedGuard(double DeltaTime)
 	}
 	// (Unreal's axes: front cross up is the left, as the event guard has it.)
 	const FVector Left = FVector::CrossProduct(Front, FVector::UpVector).GetSafeNormal();
-	Body.SetPalmAxes();
+	Body.PartBodyPose->SetPalmAxes();
 	bool bReady = false;
 	bool bFace = false;
 	for (int32 Side = 0; Side < 2; ++Side)

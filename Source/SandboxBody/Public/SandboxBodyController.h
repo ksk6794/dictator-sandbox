@@ -57,6 +57,7 @@ class FSandboxLieRest;
 class FSandboxIdleLife;
 class FSandboxHeadLevel;
 class FSandboxArmSwing;
+class FSandboxBodyPose;
 class FSandboxBodyMuscles;
 class FSandboxBodyClips;
 class FSandboxBodyFeel;
@@ -618,18 +619,15 @@ private:
 	/** Doubling over (FSandboxBodyFeel keeps what the belly felt): until when the pose is held and how much of it is on now. */
 	double DoubledUntilS = -1.0;
 	double DoubledWeight = 0.0;
-	/** R6, breath (behaviour.breath): how much of the breath is on (0 to 1), where in a breath the body is (radians), when it last moved on. */
-	double BreathWeight = 0.0;
 	double BreathPhase = 0.0;
-	double BreathLastS = -1.0;
-	double BreathDepth = 0.0;
-	/** What behaviour.breath_effort_depth adds to the breath's depth now: its share of the fall's effort, kept as the breath goes. */
-	double BreathEffortDepthNow = 0.0;
 	/**
 	 * AQ-11: the behaviours as objects, in the order the tick runs them; each made at Start or when its switch comes on
 	 * (MakeBehaviours), never while its switch is 0. The pointers below are into the list (null: not made).
 	 */
 	TArray<TUniquePtr<FSandboxBodyBehaviour>> Behaviours;
+	/** The pose the muscles are asked for: the poses laid together, the turns of every bone, the idle, the breath, the fingers (audit point 9). Made with the controller, not a behaviour of the list. */
+	TUniquePtr<FSandboxBodyBehaviour> PartBodyPoseOwner;
+	FSandboxBodyPose* PartBodyPose = nullptr;
 	/** The muscles' strength and tone, the weight they carry and the pushes they are given (audit point 9). Made with the controller, not a behaviour of the list. */
 	TUniquePtr<FSandboxBodyBehaviour> PartBodyMusclesOwner;
 	FSandboxBodyMuscles* PartBodyMuscles = nullptr;
@@ -740,6 +738,7 @@ private:
 	friend class FSandboxHeadLevel;
 	friend class FSandboxVary;
 	friend class FSandboxArmSwing;
+	friend class FSandboxBodyPose;
 	friend class FSandboxBodyMuscles;
 	friend class FSandboxBodyClips;
 	friend class FSandboxBodyFeel;
@@ -773,16 +772,8 @@ private:
 	double VaryFlinch() const;
 	double VaryDelay() const;
 	double VaryHold() const;
-	/** Turns of the arms' bones made larger or smaller by their side's factor; a factor of 1 leaves a turn as it is, to the bit. */
-	void ScaleSideTurns(TArray<FSandboxPoseTurn>& Turns, bool bWithSwing = false) const;
-	/** A draw of the run's chance for Purpose, or without a seed the golden ratio's sequence by Count, which it moves on. */
-	double IdleDraw(FSandboxChance::EPurpose Purpose, int32& Count);
 	/** Audit 10 (life.stir): glances back at the last blow are on. */
 	bool IsStirLooking() const;
-	/** L1 (behaviour.breath_front): the share of the breath that is the front's pose now (0 to 1), following how the body lies. */
-	double BreathFrontShare = 0.0;
-	/** Decision 204: the share of the breath that is poses.breath_sit (0 to 1). */
-	double BreathSitShare = 0.0;
 	bool IsIntoBelly(FName Bone, const FVector& PointCm, const FVector& HitNs) const;
 	/** When the last knockdown by a hit on the head began its fall (fall.plain_falls leaves that fall as it is), -1 before any. */
 	double KnockdownFallS = -1.0;
@@ -839,15 +830,6 @@ private:
 	void ReleaseIslandRefresh();
 	void UpdateAssistLoad();
 	/**
-	 * Hands the pose of the tuning to the animation instance, which blends to it if it is new: over BlendS when its asker gives one (the
-	 * protective pose, the lying body's settle; AQ-12), else over the state's blend.
-	 */
-	void ApplyPose(double BlendS = -1.0);
-	/** Works out the turns added on top of the pose this tick (the flinch's offset) and hands them over. */
-	void UpdatePoseTurns();
-	/** Whether the animation instance holds turns from an earlier tick. */
-	bool bPoseTurnsSet = false;
-	/**
 	 * What a standing body does while nothing happens: the motion of the idle clip (poses.idle.*), added to the pose
 	 * as turns of trunk, neck and arms, and a lean of the whole body about its ankles by the clip's sway. Carried in
 	 * full only while Standing; eased out over poses.blend_s in any other state and in again after it, by its own
@@ -856,11 +838,6 @@ private:
 	FSandboxIdleMotion IdleMotion;
 	/** The fingers: their axes, how much of each pose each hand has now (rest, fist, splayed, flat), and whether any has been handed over. */
 	FSandboxFingerRig FingerRig;
-	double FingerShare[2][4] = { { 0.0, 0.0, 0.0, 0.0 }, { 0.0, 0.0, 0.0, 0.0 } };
-	bool bFingersSet = false;
-	/** Chooses each hand's pose of the fingers by what the body does and hands it to the animation (poses.fingers.*). */
-	void UpdateFingers(double DeltaTime);
-	void UpdateIdle(double DeltaTime);
 	/** How much of the idle the body carries now, 0 to 1, before easing. */
 	double IdleShare = 0.0;
 	/** The idle clip's own clock (poses.idle.rate_wander), s; the time the clip is read at: that clock, or the run's time at 0. */
@@ -1119,17 +1096,8 @@ private:
 	EFallWay FallWay = EFallWay::Back;
 	/** Chooses FallWay from where the pelvis leans and where the body moves. */
 	void ChooseFallWay();
-	/**
-	 * A fall that does not happen: the body is not upright, touches nothing of the world and does not come down
-	 * (thresholds.held_*). It is held up, by a hand or a hook, and hangs in its stance's pose instead of the pose of
-	 * a fall, until it touches something or comes down again. bWorldTouched is set by contact events with anything
-	 * that does not move under physics, since the last tick.
-	 */
-	void UpdateHeld(double DeltaTime);
 	bool bHeldUp = false;
 	bool bWorldTouched = false;
-	double HeldWatchS = 0.0;
-	double HeldLowestCm = 0.0;
 	/**
 	 * The end of a fall: the trunk or the head on the floor (a contact with the world of a body of the spine's or the
 	 * neck's group, since the last tick), and when that first happened in this fall; below 0 before it has. The
@@ -1452,7 +1420,6 @@ private:
 	/** Moves the gaze's turn toward a goal at its limited speed and acceleration. */
 	void StepGaze(double DeltaTime, double GoalYawDeg, double GoalPitchDeg);
 	void UpdateGaze(double DeltaTime, const FVector& Facing);
-	double FlinchPoseWeightNow = 0.0;
 	double LastHitS = -1.0;
 	/** Audit 10 (life.neck_reflex): when a hit was last felt on the head or the neck itself; -1 before the first. */
 	double LastHeadHitS = -1.0;
@@ -1872,9 +1839,6 @@ private:
 	FVector LegHitNs[2] = { FVector::ZeroVector, FVector::ZeroVector };
 	double KneeGiveAmount[2] = { 0.0, 0.0 };
 	double KneeGiveS[2] = { -1.0e9, -1.0e9 };
-	/** Decision 441 (reactions.knee_give_bend_deg): the knee's fold as shown, its rise held to the fold's pace, and when it was last shown. */
-	double KneeFoldShown[2] = { 0.0, 0.0 };
-	double KneeFoldAtS = -1.0;
 	/** Decision 525 (behaviour.look_thing_ns): how fast a thing with weight that no hand holds came at any part, m/s, within the flinch's window, and when. */
 	double LookThingComesMps = 0.0;
 	double LookThingComesS = -1.0e9;
@@ -1929,9 +1893,6 @@ private:
 	FVector PalmLocal[2] = { FVector::ZeroVector, FVector::ZeroVector };
 	FVector HandAlongLocal[2] = { FVector::ZeroVector, FVector::ZeroVector };
 	int32 HandMeshIndex[2] = { INDEX_NONE, INDEX_NONE };
-	bool bPalmAxesSet = false;
-	/** Works out PalmLocal and HandAlongLocal from the reference skeleton, once. */
-	void SetPalmAxes();
 	/** Each arm's length from the shoulder to the wrist in the reference pose, cm (worked out at the first catch). */
 	double ArmLengthCm[2] = { 0.0, 0.0 };
 	double WeightN = 0.0;

@@ -1,4 +1,5 @@
 #include "SandboxIdleLife.h"
+#include "SandboxBodyPose.h"
 
 #include "SandboxBodyController.h"
 #include "SandboxHurtLeg.h"
@@ -66,14 +67,14 @@ void FSandboxIdleLife::Tick(double DeltaTime)
 	{
 		if (LookDueS < 0.0)
 		{
-			LookDueS = ElapsedS + Life.IdleLookEveryS + Life.IdleLookEveryMoreS * Body.IdleDraw(FSandboxChance::EPurpose::IdleLook, LookDraws);
+			LookDueS = ElapsedS + Life.IdleLookEveryS + Life.IdleLookEveryMoreS * Body.PartBodyPose->IdleDraw(FSandboxChance::EPurpose::IdleLook, LookDraws);
 		}
 		else if (ElapsedS >= LookDueS && !bGazeSteered && Body.LookBlowDueS < 0.0 && !Body.IsStirLooking())
 		{
 			// Its three draws, in their order (LookFromDraws).
-			const double SideDraw = Body.IdleDraw(FSandboxChance::EPurpose::IdleLook, LookDraws);
-			const double PitchDraw = Body.IdleDraw(FSandboxChance::EPurpose::IdleLook, LookDraws);
-			const double TimeDraw = Body.IdleDraw(FSandboxChance::EPurpose::IdleLook, LookDraws);
+			const double SideDraw = Body.PartBodyPose->IdleDraw(FSandboxChance::EPurpose::IdleLook, LookDraws);
+			const double PitchDraw = Body.PartBodyPose->IdleDraw(FSandboxChance::EPurpose::IdleLook, LookDraws);
+			const double TimeDraw = Body.PartBodyPose->IdleDraw(FSandboxChance::EPurpose::IdleLook, LookDraws);
 			double ForS = 0.0;
 			LookFromDraws(SideDraw, PitchDraw, TimeDraw, Life.IdleLookYawDeg, Life.IdleLookPitchDeg, Life.IdleLookS, LookYawDeg, LookPitchDeg, ForS);
 			LookUntilS = ElapsedS + ForS;
@@ -110,14 +111,14 @@ void FSandboxIdleLife::Tick(double DeltaTime)
 	}
 	else if (ShiftDueS < 0.0)
 	{
-		ShiftDueS = ElapsedS + Life.IdleShiftEveryS + Life.IdleShiftEveryMoreS * Body.IdleDraw(FSandboxChance::EPurpose::IdleShift, ShiftDraws);
+		ShiftDueS = ElapsedS + Life.IdleShiftEveryS + Life.IdleShiftEveryMoreS * Body.PartBodyPose->IdleDraw(FSandboxChance::EPurpose::IdleShift, ShiftDraws);
 	}
 	else if (ElapsedS >= ShiftDueS)
 	{
 		ShiftSide = -ShiftSide;
 		// Fixed, the shape of the spread: a shift is from this share of idle_shift_cm to all of it.
 		constexpr double LeastShift = 0.6;
-		ShiftGoalCm = ShiftSide * Life.IdleShiftCm * FMath::Lerp(LeastShift, 1.0, Body.IdleDraw(FSandboxChance::EPurpose::IdleShift, ShiftDraws));
+		ShiftGoalCm = ShiftSide * Life.IdleShiftCm * FMath::Lerp(LeastShift, 1.0, Body.PartBodyPose->IdleDraw(FSandboxChance::EPurpose::IdleShift, ShiftDraws));
 		ShiftDueS = -1.0;
 		++Body.BehaviourView.IdleShifts;
 		UE_LOG(LogSandbox, Display, TEXT("Body controller: shifts its weight %.1f cm to the side at %.3f s"), ShiftGoalCm, ElapsedS);

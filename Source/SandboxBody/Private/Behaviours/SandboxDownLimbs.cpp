@@ -1,4 +1,5 @@
 #include "SandboxDownLimbs.h"
+#include "SandboxBodyPose.h"
 #include "SandboxBodyMuscles.h"
 
 #include "SandboxBodyController.h"
@@ -38,11 +39,11 @@ void FSandboxSupineArms::Tick(double DeltaTime)
 			// that stands has its stance already (the arms are only for a body that is down).
 			if ((State == ESandboxBodyState::Lying || State == ESandboxBodyState::GetUp) && !Body.Cover->IsPosed())
 			{
-				Body.ApplyPose(Life.LieRestBlendS);
+				Body.PartBodyPose->ApplyPose(Life.LieRestBlendS);
 			}
 			else if (State == ESandboxBodyState::Falling)
 			{
-				Body.ApplyPose();
+				Body.PartBodyPose->ApplyPose();
 			}
 		}
 	}
@@ -88,7 +89,7 @@ void FSandboxProneLegs::Tick(double DeltaTime)
 		// over the cover's own blend, as the cover does (a fresh reader of 8 December: over the fall's 0.15 s the thighs' targets went
 		// 40 degrees and the knees' 55 in that time).
 		const bool bCoverLegs = Body.Cover->IsPosed() && Body.Tuning.Behaviour.CoverProneLegs > 0.0;
-		Body.ApplyPose(bCoverLegs ? Body.Tuning.Behaviour.ProtectBlendS : -1.0);
+		Body.PartBodyPose->ApplyPose(bCoverLegs ? Body.Tuning.Behaviour.ProtectBlendS : -1.0);
 	}
 }
 

@@ -1,4 +1,5 @@
 #include "SandboxGetUp.h"
+#include "SandboxBodyPose.h"
 #include "SandboxBodyMuscles.h"
 #include "SandboxBodyClips.h"
 
@@ -28,7 +29,7 @@ bool FSandboxGetUp::Begin(FString& OutError)
 		FVector Alongs[2] = { FVector::ZeroVector, FVector::ZeroVector };
 		bool bSides[2] = { false, false };
 		double TopZ = 0.0;
-		Body.SetPalmAxes();
+		Body.PartBodyPose->SetPalmAxes();
 		if (Body.IsOverSurface(FloorZ, false) && Body.TablePalms->Find(FloorZ, Palms, Alongs, bSides, TopZ))
 		{
 			return Body.TablePalms->Begin(Palms, Alongs, bSides, TopZ, OutError);
@@ -258,7 +259,7 @@ void FSandboxGetUp::PlaceTurnPalm(int32 Side)
 		Animation->SetLimbRanges(End, ShoulderRange, ElbowRange);
 	}
 	Body.WriteLimbTarget(ESandboxLimbUser::Palm, TEXT("TurnPalm"), *Animation, End, Point, 1.0, Body.Tuning.GetUp.TurnPalmBlendS);
-	Body.SetPalmAxes();
+	Body.PartBodyPose->SetPalmAxes();
 	FSandboxPoseRig::ReadJointLimits(Body.Mesh, Hands[Side], Body.PalmWristLimits[Side]);
 	// The fingers toward the head and a little in, the palm down.
 	Animation->SetLimbEndAim(End, (Along - Out * 0.3).GetSafeNormal(), FVector(0.0, 0.0, -1.0), Body.HandAlongLocal[Side], Body.PalmLocal[Side], Body.PalmWristLimits[Side], 1.0,
@@ -408,7 +409,7 @@ void FSandboxGetUp::TickRoll(double DeltaTime)
 		{
 			++Run.TurnStage;
 			Run.TurnStageAtS = Body.ElapsedS;
-			Body.ApplyPose();
+			Body.PartBodyPose->ApplyPose();
 			return;
 		}
 		// C49 (decision 459): propped, it frees the arm it lay on before its clip.
@@ -416,7 +417,7 @@ void FSandboxGetUp::TickRoll(double DeltaTime)
 		{
 			Run.TurnStage = 4;
 			Run.TurnStageAtS = Body.ElapsedS;
-			Body.ApplyPose();
+			Body.PartBodyPose->ApplyPose();
 			return;
 		}
 		bDone = bDown || bPropped || (Run.TurnStage == 3 && bRead && bFacingDown) || (Run.TurnStage == 4 && bRead && bFacingDown);
@@ -430,14 +431,14 @@ void FSandboxGetUp::TickRoll(double DeltaTime)
 		if (bStaged && !Run.bRollTrunk && TookS >= Body.Tuning.GetUp.RollLimbsS)
 		{
 			Run.bRollTrunk = true;
-			Body.ApplyPose();
+			Body.PartBodyPose->ApplyPose();
 		}
 		// The pose has come in: on toward getup.roll_push times it until roll_s, so that the target never stands still (C19).
 		const double PushFromS = bStaged ? Body.Tuning.GetUp.RollLimbsS + Body.Tuning.GetUp.RollTrunkS : Body.Tuning.GetUp.RollBlendS;
 		if (!Run.bRollPushed && (!bStaged || Run.bRollTrunk) && TookS >= PushFromS && Body.Tuning.GetUp.RollPush != 1.0)
 		{
 			Run.bRollPushed = true;
-			Body.ApplyPose();
+			Body.PartBodyPose->ApplyPose();
 		}
 		// (Staged, the roll is over once the trunk has turned too: the limbs going to their supports tip the hips past roll_done_deg.)
 		bDone = SideDeg <= Body.Tuning.GetUp.RollDoneDeg && (!bStaged || TookS >= PushFromS);
@@ -490,7 +491,7 @@ void FSandboxGetUp::TickRoll(double DeltaTime)
 	UE_LOG(LogSandbox, Display, TEXT("Body controller: the roll is over at %.2f s after %.2f s: the hips %.0f deg from level (%s)"), Body.ElapsedS, TookS, SideDeg,
 		bDone ? TEXT("rolled") : TEXT("its time ran out"));
 	// Under the clip the body keeps the pose it lay in, as without a roll.
-	Body.ApplyPose();
+	Body.PartBodyPose->ApplyPose();
 	FString Error;
 	if (!StartClip(false, Error))
 	{

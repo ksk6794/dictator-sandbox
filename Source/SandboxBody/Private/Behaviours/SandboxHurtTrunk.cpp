@@ -1,4 +1,5 @@
 #include "SandboxHurtTrunk.h"
+#include "SandboxBodyPose.h"
 
 #include "SandboxBodyController.h"
 #include "SandboxCover.h"
@@ -87,7 +88,7 @@ void FSandboxHurtTrunk::Tick(double DeltaTime)
 	constexpr double MiddleCm = 5.0;
 	const double Across = (PointCm - (LeftCm + RightCm) * 0.5) | (LeftCm - RightCm).GetSafeNormal();
 	int32 Side = StruckSide == 0 ? 1 : StruckSide == 1 ? 0 : Across > MiddleCm ? 1 : Across < -MiddleCm ? 0 :
-		Body.IdleDraw(FSandboxChance::EPurpose::HurtTrunk, Draws) < 0.5 ? 0 : 1;
+		Body.PartBodyPose->IdleDraw(FSandboxChance::EPurpose::HurtTrunk, Draws) < 0.5 ? 0 : 1;
 	// Decision 517: a lying body does not send the arm it lies on (as the cover's palms and the held face do not); the other, if free of it.
 	if (bLying && Body.ArmCarries(Side))
 	{

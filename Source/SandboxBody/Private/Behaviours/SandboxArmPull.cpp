@@ -1,4 +1,5 @@
 #include "SandboxArmPull.h"
+#include "SandboxBodyPose.h"
 
 #include "SandboxBodyController.h"
 #include "SandboxOffer.h"
@@ -19,7 +20,7 @@ void FSandboxArmPull::Tick(double DeltaTime)
 	constexpr double Longest = 1.3;
 	const auto About = [this](double Seconds, double From, double To)
 	{
-		return Seconds * FMath::Lerp(From, To, Body.IdleDraw(FSandboxChance::EPurpose::ArmPull, Draws));
+		return Seconds * FMath::Lerp(From, To, Body.PartBodyPose->IdleDraw(FSandboxChance::EPurpose::ArmPull, Draws));
 	};
 	for (int32 Side = 0; Side < 2; ++Side)
 	{

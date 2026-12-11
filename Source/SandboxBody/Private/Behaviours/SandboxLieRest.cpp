@@ -1,4 +1,5 @@
 #include "SandboxLieRest.h"
+#include "SandboxBodyPose.h"
 #include "SandboxBodyMuscles.h"
 
 #include "SandboxBodyController.h"
@@ -26,14 +27,14 @@ void FSandboxLieRest::Tick(double DeltaTime)
 		Body.States.Now == ESandboxBodyState::GetUp);
 	if (Now == EStep::Settle)
 	{
-		bMirror = Body.IdleDraw(FSandboxChance::EPurpose::LieRest, Draws) >= 0.5;
+		bMirror = Body.PartBodyPose->IdleDraw(FSandboxChance::EPurpose::LieRest, Draws) >= 0.5;
 		bPose = true;
 		SinceS = ElapsedS;
 		++Body.BehaviourView.LieRests;
 		Body.BehaviourView.LieRestWay = TEXT("back");
 		Body.BehaviourView.bLieRestMirrored = bMirror;
 		UE_LOG(LogSandbox, Display, TEXT("Body controller: at %.2f s the lying body settles%s"), ElapsedS, bMirror ? TEXT(" (mirrored)") : TEXT(""));
-		Body.ApplyPose(Life.LieRestBlendS);
+		Body.PartBodyPose->ApplyPose(Life.LieRestBlendS);
 	}
 	else if (Now == EStep::LetGo)
 	{
@@ -41,7 +42,7 @@ void FSandboxLieRest::Tick(double DeltaTime)
 		bPose = false;
 		if (!Body.Cover->IsPosed())
 		{
-			Body.ApplyPose(Life.LieRestBlendS);
+			Body.PartBodyPose->ApplyPose(Life.LieRestBlendS);
 		}
 	}
 	else if (Now == EStep::LetGoUp)

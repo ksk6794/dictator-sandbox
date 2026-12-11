@@ -1,4 +1,5 @@
 #include "SandboxCover.h"
+#include "SandboxBodyPose.h"
 #include "SandboxBodyMuscles.h"
 
 #include "SandboxBodyController.h"
@@ -300,7 +301,7 @@ void FSandboxCover::TickPose(double DeltaTime, bool bPoseWanted, bool bAfraidNea
 		bPosed = bPose;
 		PosePlace = WantedPlace;
 		UE_LOG(LogSandbox, Display, TEXT("Body controller: at %.2f s %s"), Body.ElapsedS, bPose ? TEXT("the body covers itself") : TEXT("the body lets its cover go"));
-		Body.ApplyPose(Limits.ProtectBlendS);
+		Body.PartBodyPose->ApplyPose(Limits.ProtectBlendS);
 	}
 	if (bPose)
 	{
@@ -339,12 +340,12 @@ void FSandboxCover::TickPose(double DeltaTime, bool bPoseWanted, bool bAfraidNea
 		{
 			PeekUntilS = -1.0;
 			PeekDueS = Body.ElapsedS + FMath::Lerp(Life.CoverPeekEveryMinS, FMath::Max(Life.CoverPeekEveryMaxS, Life.CoverPeekEveryMinS),
-				Body.IdleDraw(FSandboxChance::EPurpose::CoverPeek, PeekDraws));
+				Body.PartBodyPose->IdleDraw(FSandboxChance::EPurpose::CoverPeek, PeekDraws));
 		}
 	}
 	else if (PeekDueS < 0.0)
 	{
-		PeekDueS = Body.ElapsedS + Life.CoverPeekEveryMinS * Body.IdleDraw(FSandboxChance::EPurpose::CoverPeek, PeekDraws);
+		PeekDueS = Body.ElapsedS + Life.CoverPeekEveryMinS * Body.PartBodyPose->IdleDraw(FSandboxChance::EPurpose::CoverPeek, PeekDraws);
 	}
 	else if (Body.ElapsedS >= PeekDueS)
 	{

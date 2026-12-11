@@ -1,4 +1,5 @@
 #include "SandboxTablePalms.h"
+#include "SandboxBodyPose.h"
 #include "SandboxBodyMuscles.h"
 
 #include "SandboxBodyController.h"
@@ -216,7 +217,7 @@ bool FSandboxTablePalms::Begin(const FVector Palms[2], const FVector Alongs[2], 
 		bSides[0] && bSides[1] ? TEXT("palms") : bSides[0] ? TEXT("left palm") : TEXT("right palm")));
 	// Each palm: its elbow out and back (and down by table_palm_elbow_down, 0 in the files), about the elbow's own axis; the wrist first table_palm_approach_cm above the
 	// surface (UpdateTablePalms lowers it).
-	Body.SetPalmAxes();
+	Body.PartBodyPose->SetPalmAxes();
 	for (int32 Side = 0; Side < 2; ++Side)
 	{
 		const int32 End = Skeleton.FindBoneIndex(Hands[Side]);
