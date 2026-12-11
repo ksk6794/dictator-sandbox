@@ -375,6 +375,7 @@
     "follow_lifted_below_n": 250,
     "follow_lifted_wide_cm": 40,
     "follow_lifted_margin_cm": 0,
+    "follow_lifted_foreseen_out_cm": 60,
     "straddle_side_cm": 0,
     "straddle_fore_cm": 0,
     "straddle_below_ns": 120,

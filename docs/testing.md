@@ -11582,3 +11582,23 @@ still eases `SitShare` in, lays `poses.fall_sit` and softens the legs by `fall.s
 
 <!-- Decision 585 (11 December 2026): the fall's sit switch and the curl went with their code. -->
 <!-- removed: fall.sit fall.curl fall.curl_below_s fall.curl_from_ns poses.fall_curl poses.fall_curl.* control.fall_run.curled -->
+
+## Decision 585: the matrix's push that fell after decision 582 (11 December 2026)
+
+`push_spine_04_135_080` (80 N*s into the back from behind and a side) stood after one step until decision 582 and fell after two with it
+(the push matrix FAILED by its table; 582's checks had not run the matrix). The two runs' logs (`Saved\Films\d584_push_a`, `_b`): with
+582 the left foot following the first step hung for 0.06 s and was set down as a step at once, because 582 had lowered
+`life.follow_lifted_margin_cm` from 5 to 0 (film 8) and the capture point was 0.8 cm inside the support to come, though foreseen 88 cm
+outside it; that foot never touched the floor, a third step began with the pelvis tilted 30 degrees, and the body fell. The case the
+rule's own comment names: a body the push still carries has its rear foot off the floor too. **New:** `life.follow_lifted_foreseen_out_cm`,
+the farthest outside the support to come the capture point may be foreseen for a hanging follow's foot to step (0: no bound).
+
+| Check | Result |
+| --- | --- |
+| Sweep, the 160 cells of the matrix and the 10 suite scenarios with a hanging follow, at 0/20/40/60/100 (`Saved\Sweeps\d585_foreseen`) | at 20 to 60 the cell stands (2 steps); at 20 and 40 `push_spine_04_090_080` takes 6 steps for 4; at 100 the cell falls; nothing else moves but `fall_hurt_wall_forward`'s hanging follow (it falls into the wall either way) |
+| The matrix on three seeds (480 runs) at 0/50/60/70 (`d585_seeds`) | falls 140 for 0, 139 for each of 50, 60, 70; the only change the seed-0 cell |
+| **60 in the files**: the check set `Saved\Checks\d585` | every tool ok: the suite 432 of 432, **the push matrix OK** (160), the knockdowns 8 of 8, the stand 49 of 50 (48 at the first attempt), the seeds 149 of 150 (143), the pulls 93 of 93, the kicks 24 (none breaks a limit), the scorecard 23 within the proposed limit (21 before; C45 within again) |
+| Suite against `rev582` | 1 with other hashes (`fall_hurt_wall_forward`, every outcome within its tolerance: drift 59.9 to 60.8 cm), 431 the same, 8 deleted by decision 584 |
+| Unit tests; the session's self-test | 128; PLAY SMOKE OK 15 of 15 |
+| Film for the owner | `Saved\Films\d585_push\pair.mp4`: 582 without the bound, with it |
+

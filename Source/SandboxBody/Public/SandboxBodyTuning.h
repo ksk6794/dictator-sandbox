@@ -2614,6 +2614,12 @@ struct FSandboxLifeTuning
 	 */
 	double FollowLiftedMarginCm = 0.0;
 	/**
+	 * Decision 585 (the push matrix's 80 N*s into the back from behind and a side, which fell after decision 582): how far outside the
+	 * support to come the capture point may be foreseen, cm, for a follow's hanging foot to step; a body the push still carries has its
+	 * rear foot off the floor too and its capture point inside now but far outside to come. 0: no bound (as before).
+	 */
+	double FollowLiftedForeseenOutCm = 0.0;
+	/**
 	 * How far apart a step for balance may leave the two feet, bone to bone, cm (the same films: a step back of 45 cm and then
 	 * a step of 56 cm with the other foot, to a side and forward, each within the reach of its own foot, left the feet 83 cm
 	 * apart on a diagonal, a split no leg stands in). An ellipse about the other foot: straddle_side_cm across the body,

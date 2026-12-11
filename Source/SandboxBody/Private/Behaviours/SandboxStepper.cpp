@@ -157,7 +157,9 @@ void FSandboxStepper::Update(double DeltaTime)
 				FSandboxBodyProbe::ConvexHull2D(ToCome, Hull);
 				const double NowCm = Hull.Num() > 0 ? FSandboxBodyProbe::MarginInsidePolygon(Hull, Point) : -1.0e6;
 				// AQ-20's part (life.follow_lifted_margin_cm): a foot that hangs is set down once the body is that far inside.
-				if (NowCm >= Body.Tuning.Life.FollowLiftedMarginCm)
+				// Decision 585 (life.follow_lifted_foreseen_out_cm): and not while the capture point is foreseen far outside it, the push still carrying the body.
+				const bool bCarried = Body.Tuning.Life.FollowLiftedForeseenOutCm > 0.0 && -MarginCm > Body.Tuning.Life.FollowLiftedForeseenOutCm;
+				if (NowCm >= Body.Tuning.Life.FollowLiftedMarginCm && !bCarried)
 				{
 					bOver = true;
 					Pending.bLiftedFollow = bWideFollow;
