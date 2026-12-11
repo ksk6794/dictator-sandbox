@@ -11150,6 +11150,12 @@ the impact, physics); three come with a target that jumps in the same frame, eac
 (`stand_foot_moved`, 37 degrees at 4.0 s), the fall's pose as a fall begins (`run_push_back`, the thigh 22 degrees at 5.39 s), a
 step asked for taken at once (`prop_chair_slides_into_back`, the calf 26 degrees at 4.59 s). No defect among them; the limit of
 439 N*m stays as it is, the files 53 N*m under it.
+**R4's set of five under the owner's hands** (his eleven recorded sessions replayed: the seven of L8's session in the headset of 1
+December and the four of the thrown things of 9 December, `Saved\Sweeps\_owner_sessions`, sweeps `owner_sessions` and
+`owner_sessions2`, each at the files' friction and nudged to 0.30001 and 0.29999 as the yardstick): the sessions that end in a fall 6,
+6 and 8 on the files, 7, 6 and 7 with the set; steps 131, 108 and 136 on the files, 123, 107 and 138 with the set; a command's jump
+over 439 N*m in 1, 0 and 2 sessions on the files, 2, 0 and 1 with the set. A recording replays the hands blind to the body, and its
+outcomes move as far with a friction's last bit as with the set: under a person's hands the set is within chance.
 
 ## The night's second review (11 December 2026, the night, decision 574)
 
