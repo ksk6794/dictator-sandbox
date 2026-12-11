@@ -11138,6 +11138,8 @@ which is why the hold is needed in those staggers (the eighth window's "the hold
 air"). The pelvis's rise slower (`balance.lower_s` 0.3 and 0.6 for 0.1) takes the frames in the air at 80 N*s from 592 to 502 and 353,
 the falls 42, 42 and 43; `leg_extension_max` 0.95 for 0.995 to 312 frames with 50 falls; at the hold of 75 neither keeps the falls
 down (48 and 63). Not a criterion yet; no value changed.
+On film (`Saved\Films\air_pair`, the chest pushed from the side at 80 N*s, the files against `lower_s` 0.6) the flight is a
+stumble's few centimetres for a tenth of a second, not a hop; nothing for the owner.
 
 ## The night's second review (11 December 2026, the night, decision 574)
 

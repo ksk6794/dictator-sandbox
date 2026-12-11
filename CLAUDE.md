@@ -125,6 +125,7 @@ session"](docs/pitfalls.md#every-session). A new one goes there and gets its lin
 - **A bash heredoc breaks on an apostrophe and halves backslashes** in the agent's shell: write the script to a file.
 - **Edit source files with the editor, not a shell one-liner.**
 - **`| Select-Object -First N` stops the script that feeds it:** redirect to a file and filter that.
+- **A pipe in bash gives the last command's status:** a check piped to `head` passes on to a commit after a failure.
 - **Passing every check is not moving like a person:** look at the film before calling a behaviour done.
 - **A figure from one seed is luck:** choose on three seeds.
 - **An engine process takes 1.75 GB:** nine at a time at most.

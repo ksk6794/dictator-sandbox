@@ -61,6 +61,9 @@ The entries that spoil a result in any part without a sign, moved whole from `CL
 - **`| Select-Object -First N` stops the script that feeds it.** `suite.ps1 -SaveBaseline x | Select-Object
   -First 15` ended the suite after 15 lines, with exit code 255 and no baseline. Redirect to a file and filter
   that (`*> file; Get-Content file | ...`).
+- **In the agent's bash a pipe gives the last command's status.** `check-links.ps1 | head -1 && git commit` committed
+  on the night of 10 to 11 December after `LINKS FAIL` (the status was `head`'s 0), and a second commit had to put it
+  right. Redirect to a file, read `$?` (or the verdict's first word), then commit.
 - **The first scenario an engine process runs differs bit for bit from every later one,** and later ones do not
   depend on what ran before them. The job queue (`-ScenarioQueue`, `UScenarioBatchSubsystem`) therefore runs
   `Tools\batch_warmup.json` first in every process, and a single `scenario.ps1` run is a queue of one job; with
