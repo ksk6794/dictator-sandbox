@@ -11686,3 +11686,30 @@ and laid down moved, `getup_laid_beside_table_back` within every tolerance and `
 rises (up in 4.28 s for 5.61); 430 the same. Two scenarios keep the mend: `hit_chest_200_side_falls_turned` and `legs_chest_80_stays_turned`
 (the second fell before), both and the two laid ones passing on seeds 0, 1 and 2 (`Saved\Sweeps\turn3s`). Baseline `rev587`. The game spawns
 its body unturned, so nothing a player sees changes; the scorecard reads unturned bodies only and is unchanged by construction.
+
+## The head's cover and the phase of the breath (11 December 2026, after decision 587; nothing kept)
+
+Decision 586 left open why `breath_phase_hit` fails when the blow on the head comes a little earlier. Struck every 0.1 s from 6.6 to 11.0 s
+(`Saved\Sweeps\bph45`), the files' body brings both hands within 15 cm in 0.53 to 0.57 s at 41 times and in 2.83 to 2.96 s at four:
+8.4, 8.5, 8.6 and 10.9 s. The edge is sharp (8.6 s 2.90, 8.7 s 0.54) and recurs about every 2.4 s; the breath's phase is what differs
+between the two, but the breath does not reach the arms: every decision is the same in both runs' logs, the cover at the blow and both palms
+laid 0.256 s later, and the arms' bodies differ by under a degree at that moment. What follows differs: traced every 0.05 s
+(`-Trace`, `Saved\Tools\bph\o860`, `o870`), the left upper arm of the body struck at 8.6 s does not rise; its elbow stays on the floor
+(5 to 16 cm up for 21 to 35 at 8.7 s) and slides along it, and its palm stays 48 to 63 cm from the head until the palm's hold ends at 2.4 s
+and the cover's pose takes the arm and brings it in. The right hand arrives in time in both. A bifurcation of the physics on the floor,
+not a decision.
+
+Levers measured on the 45 times, then on the cover's scenarios on seeds 0, 1 and 2, none kept:
+
+| Lever | The 45 times | The cover's scenarios, three seeds |
+| --- | --- | --- |
+| `behaviour.palm_blend_s` 0.7 (0.4) | 0 fail, 0.53 to 0.56 s | the suite: 8 palm scenarios fail |
+| `behaviour.palm_head_elbow_fore` 3 (1) | 0 fail, up to 0.60 s | the suite: `command_give_hand_covering` fails (the covering arm meets the offered hand) |
+| The same for a body not upright only (a value built and taken out), 2, 2.5, 3 | 0 fail each | 2 and 2.5: `palm_cover_head_lying` without palm contact on all three seeds; 3: `command_give_hand_covering` on all three |
+| The wrist first asked above the shoulder, out of the trunk's front (a switch built and taken out), 0.4 s and 0.7 of the arm, or 0.3 s and 0.5, or 0.5 s | 9 to 11 fail | |
+| `behaviour.palm_arm_strength_lying` 8, `palm_blend_s` 0.25, `palm_head_elbow_up` 0.6 | 3 or 4 of 12 | |
+
+Each value that rescues these times breaks another cover on every seed, which is fitting, not a mend. Left open: the arm's path from lying
+along the side to the back of the head, a part of its own with films. C18's breath begun once the body is still (decision 586's account)
+waits for it.
+
