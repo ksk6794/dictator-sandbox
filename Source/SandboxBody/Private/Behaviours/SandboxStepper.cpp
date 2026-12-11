@@ -1120,6 +1120,7 @@ void FSandboxStepper::TickShift(double DeltaTime)
 				const bool bAfterStep = Body.Tuning.Balance.RegroupInsideAfterStep > 0.0 && !Body.bRisenStance && !Body.ClipLead.bActive && Body.LastNeededLandS >= 0.0 &&
 					Body.ElapsedS - Body.LastNeededLandS <= Body.Tuning.Life.RegroupSoonWithinS &&
 					(Body.Tuning.Balance.RegroupInsideMarginCm <= 0.0 || Body.LastNeededMarginCm < Body.Tuning.Balance.RegroupInsideMarginCm);
+				// (A step whose capture point was still outside as it touched counts as narrow too: the body is no further from its edge.)
 				const double InsideShare = bAfterStep ? Body.Tuning.Balance.RegroupInsideAfterStep : Body.Tuning.Balance.RegroupInsideShare;
 				Body.RegroupPoint = FMath::Lerp(StanceMiddle, Middle(Pending.TargetSole), InsideShare);
 				Body.RegroupBaseCm = Body.RegroupPoint - Between;

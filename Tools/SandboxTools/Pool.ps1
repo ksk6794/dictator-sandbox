@@ -315,14 +315,14 @@ function Enter-RunPool {
     param([int]$Parallel = 8, [int]$IdleS = 60)
     Wait-Gate -What 'a pool of runs'
     $root = Join-Path $RepoRoot ('Saved\Queue\pool_' + [guid]::NewGuid().ToString('N').Substring(0, 12))
-    New-Item -ItemType Directory -Force (Join-Path $root 'queue\taken') | Out-Null
-    [System.IO.File]::WriteAllText((Join-Path $root 'owner.pid'), "$PID")
     $state = @{ root = $root; previous = $env:SANDBOX_POOL_ROOT }
-    $env:SANDBOX_POOL_ROOT = $root
     $count = [Math]::Max(1, [Math]::Min($Parallel, 9))
-    # (The night's review of 10 December: a lock or a write that fails gives the variable back and takes the folder away, so that
-    # no later call of this process, nor a tool it starts, is left naming a pool with no pool.json.)
+    # (The night's review of 10 December: a folder, a lock or a write that fails gives the variable back and takes the folder away, so
+    # that no later call of this process, nor a tool it starts, is left naming a pool with no pool.json.)
     try {
+        New-Item -ItemType Directory -Force (Join-Path $root 'queue\taken') | Out-Null
+        [System.IO.File]::WriteAllText((Join-Path $root 'owner.pid'), "$PID")
+        $env:SANDBOX_POOL_ROOT = $root
         $lock = Lock-Pool
         try {
             Write-Pool ([pscustomobject]@{ print = (Get-PoolPrint); idle_s = $IdleS; parallel = $count; started = 0; most = 0; processes = @(); since = (Get-Date).ToString('s'); owner = $PID })

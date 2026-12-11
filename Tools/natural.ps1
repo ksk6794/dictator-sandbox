@@ -95,7 +95,8 @@ $started = Get-Date
 # The pushes and the seeds are tools of their own, started first and run beside this set's own runs in one pool: this
 # process keeps it, or joins the check set it runs in.
 $null = Enter-CheckSet -Parallel $Parallel
-# (The night's review of 10 December: a set stopped in its middle, by Ctrl-C or an error, stops its pool too; Exit-CheckSet a second time does nothing.)
+# (The night's review of 10 December: a set stopped in its middle, by Ctrl-C or an error, asks its pool to stop too; with jobs still running it
+# gives up after 30 s and the pool's processes leave after their idle time. Exit-CheckSet a second time does nothing.)
 try {
     $compliance = Join-Path $out 'compliance'
     $tuneText = ''

@@ -11093,3 +11093,22 @@ as the files (`r4_off`), the grabs (one fall, as the files), knockdowns, stands,
 within, 11 outside, 17 not judged, as the files. The film's push (the chest from the right side at 80 N*s, the matrix's) has the same hashes with the switch as
 without: `Saved\Films\r4_pair` stands. At 0: the suite 440 of 440 with the hashes of `aq20_start`, 128 unit tests, the
 sessions SAME, `play.ps1 -Smoke` 15 of 15 rendered and not.
+
+## The night's second review (11 December 2026, the night, decision 574)
+
+A second reviewer that had not written it read the code added after the first review (`git diff 8cdc3cf3..HEAD -- Source Tools
+Config`: decisions 574 to 576 and the pool's fixes) and found no clear defect and nothing that changes a run with
+`behaviour.limbs_by_claims` and the four R4 values at 0. Its doubtful points, each acted on:
+
+- **A foot's first placement refused** (at 1 only) returned before the placement was kept, and the steps' landing and the legs'
+  lowering then read a foot never placed. Now the placement is kept and only the bend and the write are left out.
+- **The tabletop's palm said "asked again next tick"**; it is not asked again in that attempt. The comment says so.
+- **`balance.regroup_inside_margin_cm` counts a step whose capture point was still outside as it touched** as a narrow catch;
+  meant so, and now written so.
+- **The unit test's "the asking changes nothing"** read the count after the asking; it reads it before.
+- **A check set stopped in its middle** asks its pool to stop and, with jobs running, gives up after 30 s (the comment had said it
+  stops); `Enter-RunPool` makes its folder inside the part that is undone on a failure.
+
+Measured: build, 128 unit tests; the suite 440 of 440 with the hashes of `aq20_start`, and at `behaviour.limbs_by_claims=1` with
+the hashes of `aq12_on`; the sessions SAME; `play.ps1 -Smoke` 15 of 15 rendered and not; a check set of two tools, no pool folder
+left.

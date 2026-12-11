@@ -235,7 +235,7 @@ bool FSandboxTablePalms::Begin(const FVector Palms[2], const FVector Alongs[2], 
 			Body.HandThickCm[Side] = Far > 0.0f ? FMath::Clamp(20.0 - static_cast<double>(Far), 0.0, 5.0) : 1.5;
 			FSandboxPoseRig::ReadJointLimits(Body.Mesh, Hands[Side], Body.PalmWristLimits[Side]);
 		}
-		// (AQ-12, the night's review: an arm another user holds is not bent, ranged or aimed for the tabletop; asked again next tick.)
+		// (AQ-12, the night's review: an arm another user holds is not bent, ranged or aimed for the tabletop, and is not laid in this attempt.)
 		if (!Body.MayWriteLimb(ESandboxLimbUser::Palm, End, FSandboxLimbClaims::EWrite::Place))
 		{
 			continue;

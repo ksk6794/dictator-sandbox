@@ -110,8 +110,8 @@ bool FSandboxLimbClaimsWriteTest::RunTest(const FString& Parameters)
 	Claims.BeginTick();
 	TestTrue(TEXT("a let-go of a target whose placer no longer asks goes ahead"), Claims.Write(ESandboxLimb::RightLeg, ESandboxLimbUser::Disposition, EWrite::LetGo, true));
 	Claims.Ask(ESandboxLimb::LeftArm, ESandboxLimbUser::Fall);
-	TestTrue(TEXT("a fall's catch asks for the left arm: a guard's place would be against it"), Claims.IsAgainst(ESandboxLimb::LeftArm, ESandboxLimbUser::Guard, EWrite::Place));
 	const int32 RefusedBefore = Claims.GetWritesRefused();
+	TestTrue(TEXT("a fall's catch asks for the left arm: a guard's place would be against it"), Claims.IsAgainst(ESandboxLimb::LeftArm, ESandboxLimbUser::Guard, EWrite::Place));
 	TestFalse(TEXT("and the asking changes nothing"), Claims.GetWritesRefused() != RefusedBefore || Claims.GetWritesAgainst(ESandboxLimb::LeftArm, ESandboxLimbUser::Guard, ESandboxLimbUser::Fall) != 0);
 	TestFalse(TEXT("a scenario's own place is not against it"), Claims.IsAgainst(ESandboxLimb::LeftArm, ESandboxLimbUser::Script, EWrite::Place));
 	TestTrue(TEXT("a scenario's own target is never refused, a fall's catch asking or not"), Claims.Write(ESandboxLimb::LeftArm, ESandboxLimbUser::Script, EWrite::Place, true));

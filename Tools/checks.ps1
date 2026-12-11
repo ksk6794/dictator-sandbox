@@ -85,7 +85,8 @@ foreach ($name in $names) {
 }
 $started = Get-Date
 $null = Enter-CheckSet -Parallel $Parallel
-# (The night's review of 10 December: a set stopped in its middle, by Ctrl-C or an error, stops its pool too; Exit-CheckSet a second time does nothing.)
+# (The night's review of 10 December: a set stopped in its middle, by Ctrl-C or an error, asks its pool to stop too; with jobs still running it
+# gives up after 30 s and the pool's processes leave after their idle time. Exit-CheckSet a second time does nothing.)
 try {
     $children = @()
     foreach ($name in $names) {

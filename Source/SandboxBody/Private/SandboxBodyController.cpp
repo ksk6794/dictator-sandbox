@@ -4479,15 +4479,15 @@ void USandboxBodyController::PlaceFoot(int32 Side, EPlacement Mode, const FVecto
 	FFootPlacement& Foot = Placement[Side];
 	if (Foot.Mode == EPlacement::None)
 	{
-		// (AQ-12, the night's review: a foot the claims refuse is not bent from the pose either, and is placed at a later call.)
-		if (!MayWriteLimb(ESandboxLimbUser::Balance, FootBoneIndex[Side], FSandboxLimbClaims::EWrite::Place))
+		// (AQ-12, the night's review: a foot the claims refuse is not bent from the pose either; its placement is kept all the same, as the
+		// steps' landing and the legs' lowering read it. Returned at once, a refused first placement left the foot as never placed.)
+		if (MayWriteLimb(ESandboxLimbUser::Balance, FootBoneIndex[Side], FSandboxLimbClaims::EWrite::Place))
 		{
-			return;
+			// Audit 10 (balance.clip_lead_end_bend): under a clip's pose, as a lead ends, the knee starts where that pose has it.
+			Animation->SetLimbBendFromPose(FootBoneIndex[Side], bPlacingAfterLead && Tuning.Balance.ClipLeadEndBend > 0.5);
+			// From the pose: the placement's weight eases in, in its frame from the start.
+			WriteLimbTarget(ESandboxLimbUser::Balance, TEXT("PlaceFoot"), *Animation, FootBoneIndex[Side], Point, 1.0, BlendS);
 		}
-		// Audit 10 (balance.clip_lead_end_bend): under a clip's pose, as a lead ends, the knee starts where that pose has it.
-		Animation->SetLimbBendFromPose(FootBoneIndex[Side], bPlacingAfterLead && Tuning.Balance.ClipLeadEndBend > 0.5);
-		// From the pose: the placement's weight eases in, in its frame from the start.
-		WriteLimbTarget(ESandboxLimbUser::Balance, TEXT("PlaceFoot"), *Animation, FootBoneIndex[Side], Point, 1.0, BlendS);
 		Foot.FromFrame = Frame;
 		Foot.FrameElapsedS = 0.0;
 		Foot.FrameBlendS = 0.0;
