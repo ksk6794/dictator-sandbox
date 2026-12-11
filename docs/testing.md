@@ -11396,3 +11396,9 @@ and fell: what the owner saw as «что-то сделал с ногой». New,
 figure: the suite at the files all of `rev579`'s hashes): the margin for a foot that hangs. At 1 with 0 and with 3 the scenario
 passes on all five nudges (with 5 on three); the whole suite at 1 with 0 fails 18 for 19, no new one, 7 scenarios moved; at 0 with
 0 440 of 440, 7 moved (`Saved\Suites\aq20_m0`, `m0_only`).
+
+**Film 17, the get-up on the table (`getup_one_foot_stands`).** At 1 the fall lays the body wholly on the tabletop (the pelvis 64 cm
+over the floor, the feet 114 and 63 cm: not "over a surface", which the scenario switches on with `getup.over_feet_cm` 95), and the
+get-up from the back runs on the tabletop and stands on it. At 0 the same fall lands over the edge with the feet on the floor. Not
+a mechanism of AQ-20 but FR-63's open case (decision 146, the slide-off turned back by decision 185). The owner's choice: later, as
+FR-63; the scenario's check stays for that part.
