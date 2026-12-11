@@ -833,6 +833,8 @@ struct FSandboxBalanceTuning
 	 * swing's height to the floor in a tick (a thigh kick at 1: the knee's target 29 degrees in a frame, 483 N*m); 0: from the bone's.
 	 */
 	double SettleFromHigher = 0.0;
+	/** With settle_from_higher: the most a landed foot's target drops at its landing, cm; the rest it settles over step_settle_s. */
+	double SettleDropMostCm = 0.0;
 	double ReleaseSmooth = 0.0;
 	/**
 	 * A step of a tilted body eases in over its pelvis's tilt divided by this, when that is longer than StepEaseS: the

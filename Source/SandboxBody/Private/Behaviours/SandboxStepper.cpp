@@ -619,7 +619,7 @@ void FSandboxStepper::Update(double DeltaTime)
 		// does not have its leg's target dropped from the swing's height in a tick: the knee's target 29 degrees in a frame, 483 N*m.)
 		const double TouchedOverCm = FMath::Max(Record.Landed.Z - Body.Swing.Target.Z, 0.0);
 		Body.Placement[Body.Swing.Side].SettleCm = (Limits.SettleSmooth > 0.5 || !bTouched) ? WasPoint[Body.Swing.Side].Z - Body.Swing.Target.Z
-			: Limits.SettleFromHigher > 0.5 ? FMath::Max(TouchedOverCm, WasPoint[Body.Swing.Side].Z - Body.Swing.Target.Z) : TouchedOverCm;
+			: Limits.SettleFromHigher > 0.5 ? FMath::Max(TouchedOverCm, WasPoint[Body.Swing.Side].Z - Body.Swing.Target.Z - Limits.SettleDropMostCm) : TouchedOverCm;
 		Body.Placement[Body.Swing.Side].SettleS = Limits.StepSettleS;
 		// The planned sole where the foot landed: what the decisions count as its support while it settles.
 		Body.LandedSole = Body.Swing.TargetSole;

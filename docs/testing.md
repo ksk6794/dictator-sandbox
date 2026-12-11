@@ -11429,3 +11429,11 @@ catch, the hash moved). At 0 alone (`settle_only`) `legs_chest_80_stays` fails b
 C25 at 1 is now 476.9 N*m in `prop_chair_strikes_back`, a jump that was there under the larger one and that this value does not
 touch: three ticks into its second step (3.389 s) the left knee's target straightens 44 degrees in a frame while the body falls
 forward over the chair. Not the swing's frame switching from the decision's component to the animation's (tried: the same jump).
+
+**`balance.settle_drop_most_cm`.** Settled wholly from the solved height, the body thrown at a wall fell after its catch in two of five
+nudges, though its feet land only 0.7 to 0.8 cm under their solved height (a log of each landing: solved height, touched height,
+the swing's time); the thigh kick's foot lands 6.9 cm under it. A cap on the drop at the landing: at 2 cm the wall's five nudges keep
+every hash of the set without the switch and the thigh kick's jump is 211 to 253 N*m in five nudges (3 cm: to 367; 4 cm: to 398). The
+suite at 1 with the set and 2 cm (`Saved\Suites\aq20_set6`): 14 fail for 16, none new, `strike_punch_belly_steps` and
+`life_second_blow_gathers` pass, C25 476.9 N*m in `prop_chair_strikes_back`; at 0 with the switch and 2 cm, 440 of 440, 15 moved;
+at the files every hash of `rev579`.
