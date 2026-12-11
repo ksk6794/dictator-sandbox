@@ -233,7 +233,11 @@ void FSandboxStepper::Update(double DeltaTime)
 			Pending.Plan.CapturePoint = Body.CaptureWithHeldPush(Body.Sense.Balance);
 			Pending.Plan.CaptureAtLanding = Landing;
 			Pending.Plan.PlannedMarginCm = MarginCm;
-			Pending.Plan.From = Body.Mesh->GetBodyInstance(Body.FootBoneName[Pending.Plan.Side])->GetUnrealWorldTransform().GetLocation();
+			// AQ-9: as the tick sensed it (nothing in the tick moves a body).
+			if (const FSandboxSensedBody* FromFoot = Body.SenseBody(Body.FootBoneName[Pending.Plan.Side]))
+			{
+				Pending.Plan.From = FromFoot->GetUnrealWorldTransform().GetLocation();
+			}
 			UE_LOG(LogSandbox, Display, TEXT("Body controller: weight shifted for %.3f s%s"), Pending.ElapsedS,
 				bOver ? TEXT("") : TEXT(", not yet over the stance foot; the foot lifts anyway"));
 			bShiftHeld = true;
@@ -988,7 +992,9 @@ void FSandboxStepper::StartSwing(const FSandboxStepRecord& Plan, const TArray<FV
 	if (Body.Swing.Pass != 0)
 	{
 		// The swing passes the other foot's bone this far ahead of it (or behind).
-		const FVector StanceAt = Body.Mesh->GetBodyInstance(Body.FootBoneName[Other])->GetUnrealWorldTransform().GetLocation();
+		// AQ-9: as the tick sensed it.
+		const FSandboxSensedBody* StanceFoot = Body.SenseBody(Body.FootBoneName[Other]);
+		const FVector StanceAt = StanceFoot ? StanceFoot->GetUnrealWorldTransform().GetLocation() : FVector::ZeroVector;
 		Body.Swing.PassPoint = FVector2D(StanceAt.X, StanceAt.Y) + CrossForward(Other) * (Body.Swing.Pass * Limits.CrossOffsetCm);
 	}
 	Body.PartBodyFeet->PlaceFoot(Side, USandboxBodyController::EPlacement::Swing, Body.Swing.Point, USandboxBodyController::EFrame::Actual, Body.Swing.EaseS, nullptr, Limits.LiftSmooth > 0.5);

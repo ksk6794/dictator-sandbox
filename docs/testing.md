@@ -11846,7 +11846,7 @@ every 2.4 s to the run's end, on all three seeds; no attempt moves the body. Nei
 tabletop (decision 202) ask for the feet on the floor, and the pelvis is not over the table.
 
 Tried and taken out: the knees drawn in before the get-up, held 1.5 or 2.5 s, as an attempt of its own (a value built and taken out),
-so that the legs would come off what they lie on (`Saved\Sweeps\fr63c`): the feet stayed 49 to 53 cm up on every seed; the legs lie
-between the chair's seat and the table, and a get-up's muscles come up from nothing over `getup.ease_s`. FR-63 stays open: a body
+so that the legs would come off what they lie on (`Saved\Sweeps\fr63c`): the feet stayed 49 to 53 cm up on every seed, the legs as they
+lay on the chair's seat (why the knees did not draw in was not measured). FR-63 stays open: a body
 wedged head first off the table needs the hands to push back from the floor and the legs to be freed, a get-up of its own with a film,
 and the owner's look at what a man would do here.
