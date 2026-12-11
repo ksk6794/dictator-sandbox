@@ -58,7 +58,6 @@ private:
 	double GuardUntilS = -1.0;
 	FName GuardWantedOn;
 	int32 GuardWantedSide = -1;
-	FVector GuardTowardCm = FVector::ZeroVector;
 	FName GuardOn;
 	FVector GuardPointCm = FVector::ZeroVector;
 	/** Whether the guard's hand has been placed yet; and the hand a fall's reach leaves to the guard's release for that whole fall. */

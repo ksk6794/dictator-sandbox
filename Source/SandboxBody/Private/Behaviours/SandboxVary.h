@@ -43,25 +43,3 @@ private:
 	double HoldNow = 1.0;
 	bool bDrawn = false;
 };
-
-/**
- * Audit 10 (life.arm_swing): while a foot is in the air in a stagger, the arm on its side has less of the balance pose and the other
- * more, by factors about 1 eased in (left, right). Not while a user holds either arm over the pose, nor while a hand holds the body.
- */
-class FSandboxArmSwing final : public FSandboxBodyBehaviour
-{
-public:
-	using FSandboxBodyBehaviour::FSandboxBodyBehaviour;
-
-	virtual const TCHAR* Name() const override { return TEXT("life.arm_swing"); }
-	virtual bool IsActive() const override { return true; }
-	virtual void Tick(double DeltaTime) override;
-
-	/** AQ-14: an arm's swing factor's goal in a stagger's step: less on the side that steps, more on the other, by life.arm_swing (0: 1). */
-	static double SwingGoal(double Swung, bool bSteppingSide) { return Swung > 0.0 ? (bSteppingSide ? 1.0 - Swung : 1.0 + Swung) : 1.0; }
-
-	double Now(int32 Side) const { return SwingNow[Side]; }
-
-private:
-	double SwingNow[2] = { 1.0, 1.0 };
-};

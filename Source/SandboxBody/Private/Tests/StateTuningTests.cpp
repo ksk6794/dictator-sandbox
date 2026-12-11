@@ -73,7 +73,7 @@ bool FStateTuningOverTest::RunTest(const FString& Parameters)
 	// Overrides: a state's own over the files', a value without a state the state also sets, and one no state sets.
 	const uint32 Before = Store.GetRevision();
 	if (!TestTrue(TEXT("overrides taken"), Store.SetOverrides(TEXT("states.flinch.muscles.legs.damping_s=0.071,muscles.arms.damping_s=0.052,")
-		TEXT("states.lying.muscles.spine.stiffness_nm_per_rad=123.5,balance.ankle_as_torque=1"), Error)))
+		TEXT("states.lying.muscles.spine.stiffness_nm_per_rad=123.5,balance.lean_hips_level=1"), Error)))
 	{
 		AddError(Error);
 		return false;

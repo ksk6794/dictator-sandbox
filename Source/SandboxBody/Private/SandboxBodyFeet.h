@@ -26,10 +26,9 @@ public:
 	/**
 	 * How long an anchor takes to glide from one point to another over the floor: balance.anchor_follow_s, or
 	 * longer, so that a body pulled along keeps its capture point (v / omega ahead of it) within
-	 * balance.anchor_room_share of the way from the glide's end to the edge of the support, along the glide. bLoadedSoles: the
-	 * support is the soles that carry weight (decision 201, the glide that ends a get-up).
+	 * balance.anchor_room_share of the way from the glide's end to the edge of the support, along the glide.
 	 */
-	double GlideSeconds(const FVector& From, const FVector& To, bool bLoadedSoles = false) const;
+	double GlideSeconds(const FVector& From, const FVector& To) const;
 	/** How far an upright frame's pelvis has to come down for a leg to reach Foot with balance.leg_extension_max of its length, cm. */
 	double LoweringFor(const FTransform& Frame, int32 Leg, const FVector& Foot) const;
 	void UpdateLowering(double DeltaTime);

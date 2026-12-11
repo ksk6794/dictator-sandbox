@@ -112,8 +112,8 @@ ignored, so a misspelt optional key changes nothing and says nothing.
   and holds on is counted in `control.clip_lead_drops`. `control.pull_walk_turns` counts the walks that were turned to the hand
   (`balance.pull_walk_turn`, decisions 434 and 455) and `control.pull_walk_held_stops` the stops a turned walk walked or set its step
   down for behind a hand that stopped and holds on. A hit of `balance.clip_lead_drop_ns` or more on such a walk does not end it: the
-  step under way is finished and the walk goes on, led while the hand still pulls (decision 442; `balance.pull_walk_hit_ends`,
-  decision 450's other way, is 0 since decision 455). `control.lead_trips` counts the leads a heavy thing in a led leg's way tripped
+  step under way is finished and the walk goes on, led while the hand still pulls (decision 442; decision 450's other way was turned
+  back by decision 455 and went with its code by decision 584). `control.lead_trips` counts the leads a heavy thing in a led leg's way tripped
   (`balance.lead_trip_ns`, decision 522). `control.turns_away` counts the turns onto the front that went over the clear side, away from
   what lay beside the body (`getup.turn_away`, decision 524).
 - `foot_target` asks the body's target pose to put a foot (`body`, the foot's bone) at a point: `offset_cm`
@@ -404,7 +404,7 @@ and fails the run (`all_events_applied`).
 A grab and its end are entries of the run's `control.events` (`"type": "grab"` and `"release"`, with `bone` and `holder`, the
 hand's name; not event types a scenario file gives): the body does not feel a hold, it is told of it by the run, which knows both the hands and the
 body. `control.grab_events` counts the grabs, and the expectation `"grab_events": 1` holds the count and that
-what the body was last told is held is what the hands hold of it at the run's end. `control.blows` lists every `impulse` event of the scenario (time, body, N*s, the body's state as it began) with `travel_cm`, how far the struck body's centre of mass went in the 0.2 s after it began (C47; read only), and `control.lying_flinches` counts the hits a lying body gave to (`reactions.lying_flinch`). `control.hit_events` counts the hits, and the expectation `"hit_events": 1` holds the count. A hit is
+what the body was last told is held is what the hands hold of it at the run's end. `control.blows` lists every `impulse` event of the scenario (time, body, N*s, the body's state as it began) with `travel_cm`, how far the struck body's centre of mass went in the 0.2 s after it began (C47; read only). `control.hit_events` counts the hits, and the expectation `"hit_events": 1` holds the count. A hit is
 one contact that has brought what makes a standing body flinch: a hand that lands and keeps pressing is one, and
 a blow that lands while something is pressing is another.
 

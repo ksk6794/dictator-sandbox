@@ -65,7 +65,7 @@ void FSandboxBodyFeel::Frame(double DeltaTime)
 		const double Short = Least - (Before + HitNs).Size();
 		if (Short > 0.0)
 		{
-			UE_LOG(LogSandbox, Display, TEXT("SensedBody controller: a sharp blow of %.1f N*s on %s at %.1f m/s, felt as %.1f N*s at %.3f s"), (Before + HitNs).Size(),
+			UE_LOG(LogSandbox, Display, TEXT("Body controller: a sharp blow of %.1f N*s on %s at %.1f m/s, felt as %.1f N*s at %.3f s"), (Before + HitNs).Size(),
 				*Body.FrameBone.ToString(), TrunkComesMps, Least, Body.ElapsedS);
 			HitNs = HitNs.GetSafeNormal() * (HitNs.Size() + Short);
 		}
@@ -81,7 +81,7 @@ void FSandboxBodyFeel::Frame(double DeltaTime)
 		const double Short = Least - (Before + HitNs).Size();
 		if (Short > 0.0)
 		{
-			UE_LOG(LogSandbox, Display, TEXT("SensedBody controller: a thing's sharp blow of %.1f N*s on %s at %.1f m/s, felt as %.1f N*s at %.3f s"), (Before + HitNs).Size(),
+			UE_LOG(LogSandbox, Display, TEXT("Body controller: a thing's sharp blow of %.1f N*s on %s at %.1f m/s, felt as %.1f N*s at %.3f s"), (Before + HitNs).Size(),
 				*Body.FrameBone.ToString(), TrunkThingComesMps, Least, Body.ElapsedS);
 			HitNs = HitNs.GetSafeNormal() * (HitNs.Size() + Short);
 		}
@@ -96,7 +96,7 @@ void FSandboxBodyFeel::Frame(double DeltaTime)
 		const double Short = Least - (Before + HitNs).Size();
 		if (Short > 0.0)
 		{
-			UE_LOG(LogSandbox, Display, TEXT("SensedBody controller: a light thing's sharp blow of %.1f N*s on %s at %.1f m/s, felt as %.1f N*s at %.3f s"), (Before + HitNs).Size(),
+			UE_LOG(LogSandbox, Display, TEXT("Body controller: a light thing's sharp blow of %.1f N*s on %s at %.1f m/s, felt as %.1f N*s at %.3f s"), (Before + HitNs).Size(),
 				*Body.FrameBone.ToString(), TrunkLightComesMps, Least, Body.ElapsedS);
 			HitNs = HitNs.GetSafeNormal() * (HitNs.Size() + Short);
 		}
@@ -113,7 +113,7 @@ void FSandboxBodyFeel::Frame(double DeltaTime)
 		const double Short = Least - (Before + HitNs).Size();
 		if (Short > 0.0)
 		{
-			UE_LOG(LogSandbox, Display, TEXT("SensedBody controller: a thing's sharp blow of %.1f N*s on %s at %.1f m/s, felt as %.1f N*s at %.3f s"), (Before + HitNs).Size(),
+			UE_LOG(LogSandbox, Display, TEXT("Body controller: a thing's sharp blow of %.1f N*s on %s at %.1f m/s, felt as %.1f N*s at %.3f s"), (Before + HitNs).Size(),
 				*Body.FrameBone.ToString(), HeadThingComesMps, Least, Body.ElapsedS);
 			HitNs = HitNs.GetSafeNormal() * (HitNs.Size() + Short);
 		}
@@ -129,7 +129,7 @@ void FSandboxBodyFeel::Frame(double DeltaTime)
 		const double Short = Least - (Before + HitNs).Size();
 		if (Short > 0.0)
 		{
-			UE_LOG(LogSandbox, Display, TEXT("SensedBody controller: a thing's sharp blow of %.1f N*s on %s at %.1f m/s, felt as %.1f N*s at %.3f s"), (Before + HitNs).Size(),
+			UE_LOG(LogSandbox, Display, TEXT("Body controller: a thing's sharp blow of %.1f N*s on %s at %.1f m/s, felt as %.1f N*s at %.3f s"), (Before + HitNs).Size(),
 				*Body.FrameBone.ToString(), LegThingComesMps, Least, Body.ElapsedS);
 			HitNs = HitNs.GetSafeNormal() * (HitNs.Size() + Short);
 		}
@@ -145,7 +145,7 @@ void FSandboxBodyFeel::Frame(double DeltaTime)
 		const double Short = Least - (Before + HitNs).Size();
 		if (Short > 0.0)
 		{
-			UE_LOG(LogSandbox, Display, TEXT("SensedBody controller: a thing's sharp blow of %.1f N*s on %s at %.1f m/s, felt as %.1f N*s at %.3f s"), (Before + HitNs).Size(),
+			UE_LOG(LogSandbox, Display, TEXT("Body controller: a thing's sharp blow of %.1f N*s on %s at %.1f m/s, felt as %.1f N*s at %.3f s"), (Before + HitNs).Size(),
 				*Body.FrameBone.ToString(), ArmThingComesMps, Least, Body.ElapsedS);
 			HitNs = HitNs.GetSafeNormal() * (HitNs.Size() + Short);
 		}
@@ -185,13 +185,6 @@ void FSandboxBodyFeel::Frame(double DeltaTime)
 			// Decision 274 (balance.clip_lead_finish): the step the clip has under way is finished first, by what the hit leaves of the lead
 			// (once: a lead already finishing is dropped by the next such hit).
 			const int32 Swinging = Body.Tuning.Balance.ClipLeadFinish > 0.5 && Body.ClipLead.FinishSide == INDEX_NONE ? Body.PartBodyClips->ClipSwingingFoot() : INDEX_NONE;
-			// Decision 450 (balance.pull_walk_hit_ends): a pull's walk ends as every lead does, its step finished and not walked on to its stop.
-			const bool bPullWalkHit = Body.Tuning.Balance.PullWalkHitEnds > 0.5 && Body.PullWalker->Run.bActive;
-			if (bPullWalkHit && !Body.PullWalker->bPullWalkHitEnded)
-			{
-				Body.PullWalker->bPullWalkHitEnded = true;
-				UE_LOG(LogSandbox, Display, TEXT("SensedBody controller: a hit of %.1f N*s on %s at %.3f s ends the walk after the pull"), EventHitNs.Size(), *Body.FrameBone.ToString(), Body.ElapsedS);
-			}
 			if (Swinging != INDEX_NONE)
 			{
 				const double FullNs = Body.Tuning.Balance.ClipLeadFinishFullNs;
@@ -206,8 +199,8 @@ void FSandboxBodyFeel::Frame(double DeltaTime)
 				}
 				// Through the stop only where the clip is chained to one, or is the stop a chain went on to (a walk that loops is let go as its
 				// step is down).
-				Body.ClipLead.bFinishToStop = Body.Tuning.Balance.ClipLeadFinishToStop > 0.5 && !bPullWalkHit && (!Body.ClipChain.Path.IsEmpty() || Body.ClipLead.bContinued);
-				UE_LOG(LogSandbox, Display, TEXT("SensedBody controller: a hit of %.1f N*s on %s at %.3f s: the lead finishes the step of its %s foot with %.2f of its share"),
+				Body.ClipLead.bFinishToStop = Body.Tuning.Balance.ClipLeadFinishToStop > 0.5 && (!Body.ClipChain.Path.IsEmpty() || Body.ClipLead.bContinued);
+				UE_LOG(LogSandbox, Display, TEXT("Body controller: a hit of %.1f N*s on %s at %.3f s: the lead finishes the step of its %s foot with %.2f of its share"),
 					EventHitNs.Size(), *Body.FrameBone.ToString(), Body.ElapsedS, Swinging == 0 ? TEXT("left") : TEXT("right"), Body.ClipLead.Share);
 			}
 			else
@@ -275,7 +268,7 @@ void FSandboxBodyFeel::Frame(double DeltaTime)
 				Body.HurtLeg->OutLocal = LegNow.InverseTransformVectorNoScale(Out);
 				Body.HurtLeg->bTried = false;
 				++Body.BehaviourView.HurtLegs;
-				UE_LOG(LogSandbox, Display, TEXT("SensedBody controller: a hit of %.1f N*s on %s hurts the %s leg at %.3f s"), (bHurtBlow ? HitNs : EventHitNs).Size(),
+				UE_LOG(LogSandbox, Display, TEXT("Body controller: a hit of %.1f N*s on %s hurts the %s leg at %.3f s"), (bHurtBlow ? HitNs : EventHitNs).Size(),
 					*Body.FrameBone.ToString(), Side == 0 ? TEXT("left") : TEXT("right"), Body.ElapsedS);
 			}
 		}
@@ -337,7 +330,7 @@ void FSandboxBodyFeel::Frame(double DeltaTime)
 				Body.HurtTrunk->OutLocal = PlaceNow.InverseTransformVectorNoScale(Out);
 				Body.HurtTrunk->bTried = false;
 				Body.HurtTrunk->bStruckLying = true;
-				UE_LOG(LogSandbox, Display, TEXT("SensedBody controller: a hit of %.1f N*s on the lying body's %s at %.3f s: a hand is to go to it"),
+				UE_LOG(LogSandbox, Display, TEXT("Body controller: a hit of %.1f N*s on the lying body's %s at %.3f s: a hand is to go to it"),
 					(bLyingTrunkBlow ? HitNs : EventHitNs).Size(), *Body.FrameBone.ToString(), Body.ElapsedS);
 			}
 		}
@@ -473,7 +466,7 @@ void FSandboxBodyFeel::Frame(double DeltaTime)
 				{
 					Body.Stir->RememberBlow(Point, bAtViewer);
 				}
-				UE_LOG(LogSandbox, Display, TEXT("SensedBody controller: looks toward who struck (%s) after a hit of %.1f N*s at %.3f s"),
+				UE_LOG(LogSandbox, Display, TEXT("Body controller: looks toward who struck (%s) after a hit of %.1f N*s at %.3f s"),
 					bLookDown ? TEXT("down at the struck place") : bAtViewer ? TEXT("the player's head") : TEXT("back along the blow"), LookNs.Size(), Body.ElapsedS);
 			}
 		}
@@ -533,7 +526,7 @@ void FSandboxBodyFeel::Frame(double DeltaTime)
 					Body.BellyHold->AwayLocal = Struck->GetUnrealWorldTransform().InverseTransformVectorNoScale((-HitNs).GetSafeNormal());
 					Body.BellyHold->FromS = DoubledFromS + Body.Tuning.Behaviour.FaceHoldDelayS;
 				}
-				UE_LOG(LogSandbox, Display, TEXT("SensedBody controller: doubled over at %.3f s (hit of %.1f N*s into the belly, on %s)"), Body.ElapsedS, BellyHitNs, *Body.FrameBone.ToString());
+				UE_LOG(LogSandbox, Display, TEXT("Body controller: doubled over at %.3f s (hit of %.1f N*s into the belly, on %s)"), Body.ElapsedS, BellyHitNs, *Body.FrameBone.ToString());
 				FSandboxBodyEvent Event;
 				Event.Type = ESandboxBodyEventType::DoubledOver;
 				Event.TimeS = Body.ElapsedS;
@@ -611,7 +604,7 @@ void FSandboxBodyFeel::Frame(double DeltaTime)
 						Body.StepChosen.Ns = Level.Size();
 						Body.StepChosen.LeastCm = FMath::Max(Body.Tuning.Balance.ChosenStepMinCm, Body.Tuning.Balance.ChosenStepCmPerNs * Body.StepChosen.Ns);
 						Body.StepChosen.AskedS = Body.ElapsedS;
-						UE_LOG(LogSandbox, Display, TEXT("SensedBody controller: a blow of %.1f N*s into %s at %.3f s asks for a step of %.1f cm or more toward (%.2f, %.2f)"),
+						UE_LOG(LogSandbox, Display, TEXT("Body controller: a blow of %.1f N*s into %s at %.3f s asks for a step of %.1f cm or more toward (%.2f, %.2f)"),
 							Body.StepChosen.Ns, Place == 1 ? TEXT("the upper trunk") : TEXT("the face"), Body.ElapsedS, Body.StepChosen.LeastCm, Body.StepChosen.Way.X, Body.StepChosen.Way.Y);
 					}
 				}
@@ -687,7 +680,7 @@ void FSandboxBodyFeel::Frame(double DeltaTime)
 					if (LeftNow <= 0.0)
 					{
 						++Body.Telemetry.KneeGives;
-						UE_LOG(LogSandbox, Display, TEXT("SensedBody controller: the %s knee gives at %.3f s (a blow of %.1f N*s from behind on %s)"),
+						UE_LOG(LogSandbox, Display, TEXT("Body controller: the %s knee gives at %.3f s (a blow of %.1f N*s from behind on %s)"),
 							Side == 0 ? TEXT("left") : TEXT("right"), Body.ElapsedS, KneeHitNs[Side], *Body.FrameBone.ToString());
 					}
 					Body.KneeGiveAmount[Side] = Amount;
@@ -773,10 +766,8 @@ void FSandboxBodyFeel::Frame(double DeltaTime)
 			// (Or by how fast the thing came at the head, reactions.knockdown_head_from_mps: a fist's sum on the head does not grow with its
 			// speed. A blow, not a touch: at least a flinch's sum.)
 			const bool bFelledBySum = Reactions.KnockdownHeadNs > 0.0 && HeadHitNs >= Reactions.KnockdownHeadNs;
-			// (Decision 501, reactions.knockdown_head_speed_hands_only: by a hand's speed only; a thing with weight fells by its sum.)
-			const bool bHandsOnly = Reactions.KnockdownHeadSpeedHandsOnly > 0.5;
-			const double ComesS = bHandsOnly ? HeadHandComesS : HeadComesS;
-			const double ComesMps = bHandsOnly ? HeadHandComesMps : HeadComesMps;
+			const double ComesS = HeadComesS;
+			const double ComesMps = HeadComesMps;
 			const bool bFelledBySpeed = Reactions.KnockdownHeadFromMps > 0.0 && Body.ElapsedS - ComesS <= Body.Tuning.Thresholds.FlinchWindowS &&
 				ComesMps >= Reactions.KnockdownHeadFromMps && HeadHitNs >= Body.Tuning.Thresholds.FlinchImpulseNs;
 			if ((bFelledBySum || bFelledBySpeed) && !bHeadFelled && bUpright)
@@ -860,7 +851,7 @@ void FSandboxBodyFeel::Frame(double DeltaTime)
 						// hand stand over the head with its fingers spread, the palm 1.4 cm off at best.
 						const bool bAtEar = On.Z > HeadBody->GetCOMPosition().Z + Body.Tuning.Behaviour.PalmHeadHighCm;
 						Body.FaceHold->bBehind = bFromBehind || bAtEar;
-						UE_LOG(LogSandbox, Display, TEXT("SensedBody controller: the struck place of the head %.1f cm over its middle%s"), On.Z - HeadBody->GetCOMPosition().Z, bAtEar ? TEXT(", held with the elbow up") : TEXT(""));
+						UE_LOG(LogSandbox, Display, TEXT("Body controller: the struck place of the head %.1f cm over its middle%s"), On.Z - HeadBody->GetCOMPosition().Z, bAtEar ? TEXT(", held with the elbow up") : TEXT(""));
 						const FVector Right = FVector::CrossProduct(FVector::UpVector, TrunkAhead).GetSafeNormal();
 						const double Across = FVector::DotProduct(Body.FaceHold->FromWay, Right);
 						const FSandboxSensedBody* Left = Body.SenseBody(Shoulders[0]);
@@ -953,7 +944,7 @@ void FSandboxBodyFeel::Frame(double DeltaTime)
 				// by it while the body waits, a blow was taken back and the step it called for was not needed.
 				Body.MechanicsUntilS = Body.ElapsedS + Reactions.ReflexDelayS;
 				Body.FlinchStartedS = Body.MechanicsUntilS;
-				UE_LOG(LogSandbox, Display, TEXT("SensedBody controller: hit of %.1f N*s on %s at %.3f s; mechanics alone until %.3f s"), HitImpulseNs.Size(), *Body.FrameBone.ToString(), Body.ElapsedS, Body.MechanicsUntilS);
+				UE_LOG(LogSandbox, Display, TEXT("Body controller: hit of %.1f N*s on %s at %.3f s; mechanics alone until %.3f s"), HitImpulseNs.Size(), *Body.FrameBone.ToString(), Body.ElapsedS, Body.MechanicsUntilS);
 			}
 			Body.bFlinchWeakeningOver = false;
 			if (Body.Tuning.Balance.RegroupAlways > 0.5)
@@ -976,45 +967,8 @@ void FSandboxBodyFeel::Frame(double DeltaTime)
 			Body.FlinchStartedS = Body.ElapsedS;
 			Body.GetUpRunner->Run.bEased = false;
 			++Body.GetUpView.Hits;
-			UE_LOG(LogSandbox, Display, TEXT("SensedBody controller: hit of %.1f N*s on %s while getting up, at %.3f s"), HitImpulseNs.Size(), *Body.FrameBone.ToString(), Body.ElapsedS);
+			UE_LOG(LogSandbox, Display, TEXT("Body controller: hit of %.1f N*s on %s while getting up, at %.3f s"), HitImpulseNs.Size(), *Body.FrameBone.ToString(), Body.ElapsedS);
 			HitImpulseNs = FVector::ZeroVector;
-		}
-		else if (Body.MayBeginDownFlinch() && HitImpulseNs.Size() >= Body.Tuning.Thresholds.FlinchImpulseNs && (HitImpulseNs | Felt) > 0.0)
-		{
-			// L4, on the floor (reactions.lying_flinch): lying, a hit is felt as it is standing: the struck part gives way and its
-			// muscles are weak for a moment, under a cover too. The body does not leave its state for it; what else a hit does to a
-			// lying body (a cover, fear, a get-up put off) is decided where it was.
-			// One contact is one flinch (the sixth reading: with the sum set back in the frame it was told, a push spread over
-			// frames was a new flinch every second frame, each of a few N*s): while the same contact lasts, its sum grows and
-			// the flinch grows with it, on the clock it began by. A new contact takes the place of one that still recovers
-			// only if what it asks for now is no less (a later, weaker blow does not hand the first part its strength back).
-			const double Full = FMath::Max(Reactions.FlinchPoseFullNs, KINDA_SMALL_NUMBER);
-			const double LeftNow = Body.LyingFlinches > 0 && Reactions.FlinchRecoveryS > 0.0
-				? FMath::Clamp(Body.LyingFlinchNs.Size() / Full, 0.0, 1.0) * FMath::Clamp(1.0 - (Body.ElapsedS - Body.LyingFlinchS) / Reactions.FlinchRecoveryS, 0.0, 1.0) : 0.0;
-			if (HitStartedS == LyingFlinchContactS)
-			{
-				if (HitImpulseNs.Size() > Body.LyingFlinchNs.Size())
-				{
-					// (The part that gives is the one this frame struck when this frame brought more than all before it: a tap on
-					// an arm and then a kick into the belly within the window is the belly's flinch; the seventh reading.)
-					if (HitNs.Size() >= Body.LyingFlinchNs.Size())
-					{
-						Body.LyingFlinchGroup = Body.GroupOf(Body.FrameBone);
-						Body.LyingFlinchBone = Body.FrameBone;
-					}
-					Body.LyingFlinchNs = HitImpulseNs;
-				}
-			}
-			else if (FMath::Clamp(HitImpulseNs.Size() / Full, 0.0, 1.0) >= LeftNow)
-			{
-				Body.LyingFlinchGroup = Body.GroupOf(Body.FrameBone);
-				Body.LyingFlinchBone = Body.FrameBone;
-				Body.LyingFlinchNs = HitImpulseNs;
-				Body.LyingFlinchS = Body.ElapsedS;
-				LyingFlinchContactS = HitStartedS;
-				++Body.LyingFlinches;
-				UE_LOG(LogSandbox, Display, TEXT("SensedBody controller: hit of %.1f N*s on %s while lying, at %.3f s: the struck part gives"), HitImpulseNs.Size(), *Body.FrameBone.ToString(), Body.ElapsedS);
-			}
 		}
 	}
 
@@ -1304,7 +1258,7 @@ void FSandboxBodyFeel::OnHit(UPrimitiveComponent* HitComponent, AActor* OtherAct
 				{
 					++Body.LeadTrips;
 					Body.bLeadTripped = true;
-					UE_LOG(LogSandbox, Display, TEXT("SensedBody controller: the led %s runs into %s with %.1f N*s at %.3f s: the body is tripped"),
+					UE_LOG(LogSandbox, Display, TEXT("Body controller: the led %s runs into %s with %.1f N*s at %.3f s: the body is tripped"),
 						*Hit.MyBoneName.ToString(), *GetNameSafe(OtherComponent), Body.LeadTripSumNs, Body.ElapsedS);
 					Body.LeadTripSumNs = 0.0;
 					// (Dropped in the tick, as a hit's drop is: changing the body's state inside the contact's dispatch let the contacts
@@ -1337,20 +1291,16 @@ void FSandboxBodyFeel::OnHit(UPrimitiveComponent* HitComponent, AActor* OtherAct
 				}
 				HeadComesMps = FMath::Max(HeadComesMps, bLightFree ? 0.0 : bLightThing ? FMath::Max(Mps, Contact->HeadMps) : Mps);
 				HeadComesS = Body.ElapsedS;
-				// Decision 501 (reactions.sharp_head_thing_ns, knockdown_head_speed_hands_only): the same, kept apart for a thing with
-				// weight and for a hand (read only while either switch is on).
-				if (Body.Tuning.Reactions.SharpHeadThingNs > 0.0 || Body.Tuning.Reactions.KnockdownHeadSpeedHandsOnly > 0.5)
+				// Decision 501 (reactions.sharp_head_thing_ns): the same, kept apart for a thing with weight (read only while the switch is on).
+				if (Body.Tuning.Reactions.SharpHeadThingNs > 0.0 && bHasWeight)
 				{
-					double& ComesMps = bHasWeight ? HeadThingComesMps : HeadHandComesMps;
-					double& ComesS = bHasWeight ? HeadThingComesS : HeadHandComesS;
-					double& ComesStartS = bHasWeight ? HeadThingComesStartS : HeadHandComesStartS;
-					if (Body.ElapsedS - ComesS > Body.Tuning.Thresholds.FlinchWindowS || Body.ElapsedS - ComesStartS > Body.Tuning.Thresholds.FlinchWindowS)
+					if (Body.ElapsedS - HeadThingComesS > Body.Tuning.Thresholds.FlinchWindowS || Body.ElapsedS - HeadThingComesStartS > Body.Tuning.Thresholds.FlinchWindowS)
 					{
-						ComesMps = 0.0;
-						ComesStartS = Body.ElapsedS;
+						HeadThingComesMps = 0.0;
+						HeadThingComesStartS = Body.ElapsedS;
 					}
-					ComesMps = FMath::Max(ComesMps, Mps);
-					ComesS = Body.ElapsedS;
+					HeadThingComesMps = FMath::Max(HeadThingComesMps, Mps);
+					HeadThingComesS = Body.ElapsedS;
 				}
 				if (Body.States.Now == ESandboxBodyState::Standing || Body.States.Now == ESandboxBodyState::Flinch || Body.States.Now == ESandboxBodyState::Stagger)
 				{

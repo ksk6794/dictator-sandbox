@@ -381,8 +381,7 @@ void FSandboxBodySupport::MeasureBalance(FSandboxBalanceView& OutView) const
 		if (MassKg > 0.0 && Body.GravityCmS2 > 0.0)
 		{
 			const FVector Spin = FSandboxBodyProbe::CentroidalAngularMomentum(Bodies, OutView.CenterOfMass, OutView.Velocity + FVector(Body.SupportVelocityCmS, 0.0));
-			const double Sign = Body.Tuning.Balance.CaptureSpinFlip > 0.5 ? -1.0 : 1.0;
-			OutView.CapturePoint += FVector2D(Spin.Y, -Spin.X) * (Sign * Body.Tuning.Balance.CaptureSpinPerS / (MassKg * Body.GravityCmS2));
+			OutView.CapturePoint += FVector2D(Spin.Y, -Spin.X) * (Body.Tuning.Balance.CaptureSpinPerS / (MassKg * Body.GravityCmS2));
 		}
 	}
 	if (OutView.IsSupported())
@@ -564,7 +563,7 @@ void FSandboxBodySupport::MeasureFallSign(float DeltaTime)
 		{
 			Body.FallSignS = Body.ElapsedS;
 			++Body.FallSignView.Signs;
-			UE_LOG(LogSandbox, Display, TEXT("SensedBody controller: a sign of a fall at %.3f s: the capture point %.1f cm outside the support for %.2f s"),
+			UE_LOG(LogSandbox, Display, TEXT("Body controller: a sign of a fall at %.3f s: the capture point %.1f cm outside the support for %.2f s"),
 				Body.ElapsedS, -FallSignMarginCm(), FallSignHeldS);
 		}
 	}

@@ -143,8 +143,6 @@ struct FSandboxBehaviourView
 	double StirMax = 0.0;
 	double StirShowMax = 0.0;
 	int32 StirGlances = 0;
-	/** Audit 10 (life.head_level): the largest turn the levelling asked of the neck, degrees. */
-	double HeadLevelMaxDeg = 0.0;
 	/** Audit 10 (life.idle_look, life.idle_shift): the looks about and the shifts of the weight begun, and the largest shift laid on, cm. */
 	int32 IdleLooks = 0;
 	int32 IdleShifts = 0;
@@ -210,9 +208,6 @@ struct FSandboxBehaviourView
 	/** Audit 10 (life.rise_pace): for how long a get-up's clip was slowed to a man's pace, and the least share of its pace it ran at. */
 	double RisePaceS = 0.0;
 	double RisePaceLeast = 1.0;
-	/** Audit 10 (life.arm_swing): the largest difference between the two arms' factors, and for how long they differed by 0.1 or more. */
-	double ArmSwingMax = 0.0;
-	double ArmSwingS = 0.0;
 	/** Audit 10 (life.fall_step): how many falls threw a leg out. */
 	int32 FallSteps = 0;
 	/** Audit 10 (getup.carry_step_mps): how many times a carry's target stepped and its velocity was kept for a tick. */
@@ -399,8 +394,7 @@ struct FSandboxPerceptionView
 	int32 Anticipations = 0;
 	/** Guards raised. */
 	int32 Guards = 0;
-	/** L7 (perception.guard_both): guards that raised the second forearm too; guarding arms let go because a hand took hold of them. */
-	int32 GuardsBoth = 0;
+	/** Guarding arms let go because a hand took hold of them. */
 	int32 GuardArmsHeld = 0;
 	/** Decision 203 (perception.guard_graded): seconds an arm was half or more ready, and half or more before the face; the nearest fist's least gap to the face, cm (-1: none). */
 	double GradedReadyS = 0.0;
@@ -549,7 +543,7 @@ struct FSandboxStepRecord
 	bool bLed = false;
 	/** L2, decision 123: a follow lifted at once after a chosen step (balance.follow_quick_s), with no weight shift. */
 	bool bQuickFollow = false;
-	/** A step asked for through RequestStep (a scenario's step event, a regrouping step, a follow): not one the body's balance called for. Read by the follow and by balance.asked_step_carry. */
+	/** A step asked for through RequestStep (a scenario's step event, a regrouping step, a follow): not one the body's balance called for. Read by the follow. */
 	bool bAsked = false;
 };
 

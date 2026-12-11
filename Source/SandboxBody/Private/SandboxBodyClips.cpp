@@ -106,7 +106,7 @@ bool FSandboxBodyClips::SetClipPose(const FString& ClipPath, double TimeS, doubl
 		// Level from the clip before, height as the frame before had it.
 		Body.ClipLead.Frame = FTransform(Turn, FVector(BeforeAt.X - NextAt.X, BeforeAt.Y - NextAt.Y, Before.Frame.GetLocation().Z));
 		Body.ClipLead.bContinued = true;
-		UE_LOG(LogSandbox, Display, TEXT("SensedBody controller: the clip leads on from the clip before, where it had the pelvis"));
+		UE_LOG(LogSandbox, Display, TEXT("Body controller: the clip leads on from the clip before, where it had the pelvis"));
 	}
 	else if (LeadShare > 0.0)
 	{
@@ -159,7 +159,7 @@ bool FSandboxBodyClips::SetClipPose(const FString& ClipPath, double TimeS, doubl
 				const double ByPelvisDeg = FMath::RadiansToDegrees(Yaw);
 				const FVector Facing = !Body.OwnLayFacing.IsZero() ? Body.OwnLayFacing : BodyFacing();
 				Yaw = FMath::Atan2(Facing.Y, Facing.X) - FMath::Atan2(1.0, 0.0);
-				UE_LOG(LogSandbox, Display, TEXT("SensedBody controller: the clip is turned by the body's facing, %.1f degrees (by the pelvis it would be %.1f)"),
+				UE_LOG(LogSandbox, Display, TEXT("Body controller: the clip is turned by the body's facing, %.1f degrees (by the pelvis it would be %.1f)"),
 					FMath::RadiansToDegrees(Yaw), ByPelvisDeg);
 			}
 			const FQuat Turn(FVector::UpVector, Yaw);
@@ -181,7 +181,7 @@ bool FSandboxBodyClips::SetClipPose(const FString& ClipPath, double TimeS, doubl
 				const int32 Stance = Moves[0] <= Moves[1] ? 0 : 1;
 				const FVector ClipStance = Turn.RotateVector(ClipAt[Stance]);
 				Shift = FVector(BodyAt[Stance].X - ClipStance.X, BodyAt[Stance].Y - ClipStance.Y, Shift.Z);
-				UE_LOG(LogSandbox, Display, TEXT("SensedBody controller: the clip is laid by its %s foot, which stands (the other moves %.1f cm in its first 0.3 s)"),
+				UE_LOG(LogSandbox, Display, TEXT("Body controller: the clip is laid by its %s foot, which stands (the other moves %.1f cm in its first 0.3 s)"),
 					Stance == 0 ? TEXT("left") : TEXT("right"), Moves[1 - Stance]);
 			}
 			// R4's steps every way (balance.clip_lead_lay_pelvis): along the floor by the pelvis, the clip's over the body's; the height as before.
@@ -192,7 +192,7 @@ bool FSandboxBodyClips::SetClipPose(const FString& ClipPath, double TimeS, doubl
 				const FVector ClipPelvisAt = Turn.RotateVector(ClipPelvis.GetLocation() * Scale);
 				const FVector ByFeet = Shift;
 				Shift = FVector(BodyPelvisAt.X - ClipPelvisAt.X, BodyPelvisAt.Y - ClipPelvisAt.Y, Shift.Z);
-				UE_LOG(LogSandbox, Display, TEXT("SensedBody controller: the clip is laid by its pelvis, %.1f cm along the floor from where its feet would lay it"),
+				UE_LOG(LogSandbox, Display, TEXT("Body controller: the clip is laid by its pelvis, %.1f cm along the floor from where its feet would lay it"),
 					FVector::Dist2D(Shift, ByFeet));
 			}
 			Body.ClipLead.bActive = true;
@@ -227,17 +227,17 @@ bool FSandboxBodyClips::SetClipPose(const FString& ClipPath, double TimeS, doubl
 						const FVector Moved = Level.RotateVector(FVector::YAxisVector);
 						Tilt[Side] = FMath::RadiansToDegrees(FMath::Asin(FMath::Clamp(Moved.Z, -1.0, 1.0)));
 					}
-					UE_LOG(LogSandbox, Display, TEXT("SensedBody controller: clip at %.2f s: left foot (%.1f, %.1f, %.1f), right foot (%.1f, %.1f, %.1f), pelvis (%.1f, %.1f, %.1f); tilts %+.1f and %+.1f; trunk %+.1f"), At,
+					UE_LOG(LogSandbox, Display, TEXT("Body controller: clip at %.2f s: left foot (%.1f, %.1f, %.1f), right foot (%.1f, %.1f, %.1f), pelvis (%.1f, %.1f, %.1f); tilts %+.1f and %+.1f; trunk %+.1f"), At,
 						L.GetLocation().X, L.GetLocation().Y, L.GetLocation().Z, R.GetLocation().X, R.GetLocation().Y, R.GetLocation().Z,
 						P.GetLocation().X, P.GetLocation().Y, P.GetLocation().Z, Tilt[0], Tilt[1], LeanDeg);
 				}
 			}
-			UE_LOG(LogSandbox, Display, TEXT("SensedBody controller: the clip leads the body, laid at its feet turned by %.1f degrees and scaled by %.3f, up to %.2f of the carry"),
+			UE_LOG(LogSandbox, Display, TEXT("Body controller: the clip leads the body, laid at its feet turned by %.1f degrees and scaled by %.3f, up to %.2f of the carry"),
 				FMath::RadiansToDegrees(Yaw), Scale, LeadShare);
 		}
 		else
 		{
-			UE_LOG(LogSandbox, Warning, TEXT("SensedBody controller: the clip cannot lead the body: its feet or the body's are not found"));
+			UE_LOG(LogSandbox, Warning, TEXT("Body controller: the clip cannot lead the body: its feet or the body's are not found"));
 		}
 	}
 	return true;
@@ -299,7 +299,7 @@ TSharedPtr<const FSandboxClipPose> FSandboxBodyClips::ProcessClip(const FString&
 	{
 		return nullptr;
 	}
-	UE_LOG(LogSandbox, Display, TEXT("SensedBody controller: clip '%s' read, %d keys over %.2f s"), *Key, Clip.GetKeyCount(), Clip.GetLengthS());
+	UE_LOG(LogSandbox, Display, TEXT("Body controller: clip '%s' read, %d keys over %.2f s"), *Key, Clip.GetKeyCount(), Clip.GetLengthS());
 	const TSharedRef<const FSandboxClipPose> Made = MakeShared<const FSandboxClipPose>(MoveTemp(Clip));
 	ProcessClips().Add(CacheName, Made);
 	return Made;
@@ -357,7 +357,7 @@ void FSandboxBodyClips::WarmClips()
 			Read += ProcessClip(Path, Key, bMirror, Error) ? 1 : 0;
 		}
 	}
-	UE_LOG(LogSandbox, Display, TEXT("SensedBody controller: %d clips of the get-up's library at hand"), Read);
+	UE_LOG(LogSandbox, Display, TEXT("Body controller: %d clips of the get-up's library at hand"), Read);
 }
 
 
@@ -400,7 +400,7 @@ bool FSandboxBodyClips::HoldClip(const FString& ClipPath, double TimeS, double R
 	{
 		Body.ClipHold.LastPelvis = Clip.PelvisAt(Body.ClipHold.TimeS);
 	}
-	UE_LOG(LogSandbox, Display, TEXT("SensedBody controller: the pose of clip '%s' at %.2f s is asked for at %.3f s (rate %.2f)"), *Path, Body.ClipHold.TimeS, Body.ElapsedS, Rate);
+	UE_LOG(LogSandbox, Display, TEXT("Body controller: the pose of clip '%s' at %.2f s is asked for at %.3f s (rate %.2f)"), *Path, Body.ClipHold.TimeS, Body.ElapsedS, Rate);
 	return true;
 }
 
@@ -463,7 +463,7 @@ void FSandboxBodyClips::ReleaseClipPose()
 			Body.ClipHold.CrossS = Body.Tuning.GetUp.StartBlendS;
 		}
 		Body.ClipHold.FromPart.Reset();
-		UE_LOG(LogSandbox, Display, TEXT("SensedBody controller: the clip's pose is let go at %.3f s"), Body.ElapsedS);
+		UE_LOG(LogSandbox, Display, TEXT("Body controller: the clip's pose is let go at %.3f s"), Body.ElapsedS);
 	}
 }
 
@@ -480,7 +480,7 @@ void FSandboxBodyClips::DropClipLead(const FString& Why)
 	{
 		Body.ClipLeadDroppedS = Body.ElapsedS;
 	}
-	UE_LOG(LogSandbox, Display, TEXT("SensedBody controller: the clip's lead is dropped at %.3f s, the body its own: %s"), Body.ElapsedS, *Why);
+	UE_LOG(LogSandbox, Display, TEXT("Body controller: the clip's lead is dropped at %.3f s, the body its own: %s"), Body.ElapsedS, *Why);
 	// The world's pull goes in this tick (a hit takes authority away at once: the authority rule), not over the release's clock: what the
 	// hits leave of the share is nothing, and it does not come back while the pull fades (FSandboxCarryAim::Update).
 	Body.HitFree = FMath::Min(Body.HitFree, 0.0);
@@ -561,7 +561,7 @@ void FSandboxBodyClips::UpdateClipPose(double DeltaTime)
 		TGuardValue<bool> OwnClip(Body.bLaysOwnClip, true);
 		if (!SetClipPose(Next, Body.ClipChain.FromS, Rate, Error, Body.ClipLead.Share))
 		{
-			UE_LOG(LogSandbox, Warning, TEXT("SensedBody controller: the next clip of the chain cannot lead: %s"), *Error);
+			UE_LOG(LogSandbox, Warning, TEXT("Body controller: the next clip of the chain cannot lead: %s"), *Error);
 		}
 		Body.ClipLead.FinishSide = FinishSide;
 		Body.ClipLead.FinishUntilS = FinishUntilS;
@@ -709,7 +709,7 @@ double FSandboxBodyClips::ClipLeadPace(double DeltaTime)
 	{
 		if (Body.ClipLead.WaitSide != Lifting)
 		{
-			UE_LOG(LogSandbox, Display, TEXT("SensedBody controller: the clip waits at %.2f s for the %s foot to unload (%.0f N)"), Body.ClipHold.TimeS,
+			UE_LOG(LogSandbox, Display, TEXT("Body controller: the clip waits at %.2f s for the %s foot to unload (%.0f N)"), Body.ClipHold.TimeS,
 				Lifting == 0 ? TEXT("left") : TEXT("right"), Body.Sense.Balance.FootForceN[Lifting]);
 		}
 		Body.ClipLead.WaitSide = Lifting;
@@ -726,7 +726,7 @@ double FSandboxBodyClips::ClipLeadPace(double DeltaTime)
 	}
 	if (Body.ClipLead.WaitSide >= 0)
 	{
-		UE_LOG(LogSandbox, Display, TEXT("SensedBody controller: the clip goes on after %.2f s (the %s foot %.0f N; the targets %.1f cm toward the other)"), Body.ClipLead.WaitS,
+		UE_LOG(LogSandbox, Display, TEXT("Body controller: the clip goes on after %.2f s (the %s foot %.0f N; the targets %.1f cm toward the other)"), Body.ClipLead.WaitS,
 			Body.ClipLead.WaitSide == 0 ? TEXT("left") : TEXT("right"), Body.Sense.Balance.FootForceN[Body.ClipLead.WaitSide], Body.ClipLead.ShiftCm.Size());
 		Body.ClipLead.WaitSide = -1;
 	}
@@ -801,7 +801,7 @@ bool FSandboxBodyClips::ReadMotionSpec(FString& OutError)
 		bMotionSpecRead = FSandboxMotionSpec::Read(File, MotionSpec, MotionLibraryError);
 		if (!bMotionSpecRead)
 		{
-			UE_LOG(LogSandbox, Warning, TEXT("SensedBody controller: %s"), *MotionLibraryError);
+			UE_LOG(LogSandbox, Warning, TEXT("Body controller: %s"), *MotionLibraryError);
 		}
 	}
 	if (!bMotionSpecRead)
@@ -815,7 +815,7 @@ bool FSandboxBodyClips::ReadMotionSpec(FString& OutError)
 FSandboxMatchSettings FSandboxBodyClips::MatchSettings() const
 {
 	const FSandboxGetUpTuning& Limits = Body.Tuning.GetUp;
-	// FR-63 (getup.over_surface): a body over a surface is matched by its feet and knees alone: its hands and elbows lie on the surface
+	// FR-63 (decision 146): a body over a surface is matched by its feet and knees alone: its hands and elbows lie on the surface
 	// and its pelvis and trunk over it, where no clip has them; the clip is laid so that its feet are this body's.
 	const bool bAll = !Body.bChoosingOverSurface;
 	const double ByGroup[FSandboxMotionSpec::GroupCount] = { bAll ? Limits.MatchPelvis : 0.0, bAll ? Limits.MatchTrunk : 0.0, bAll ? Limits.MatchHands : 0.0,
@@ -861,7 +861,7 @@ bool FSandboxBodyClips::BuildMotionLibrary(FString& OutError)
 		OutError = MotionLibraryError;
 		return false;
 	}
-	UE_LOG(LogSandbox, Display, TEXT("SensedBody controller: the motion library holds %d motions from %d clips, %d of them for the matcher; mirror images within %.2f cm"),
+	UE_LOG(LogSandbox, Display, TEXT("Body controller: the motion library holds %d motions from %d clips, %d of them for the matcher; mirror images within %.2f cm"),
 		Body.MotionLibrary.GetVariants().Num(), MotionSpec.Clips.Num(),
 		Body.MotionLibrary.GetVariants().FilterByPredicate([](const FSandboxMotionVariant& Variant) { return Variant.bMatch; }).Num(), Body.MotionLibrary.MirrorErrorMaxCm());
 	return true;
@@ -993,7 +993,7 @@ bool FSandboxBodyClips::ChooseByMatch(FString& OutKey, double& OutTimeS, FTransf
 	Settings.LateCmPerS = Body.bChoosingOverSurface ? 0.0 : Body.Tuning.GetUp.MatchLateCmPerS;
 	const TArray<int32> PenalizedBefore = Settings.PenalizedVariants;
 	TArray<FSandboxMatchSample> Samples;
-	// FR-63 (getup.over_surface): a body over a surface is matched against the part of every clip between getup.over_from_s and over_to_s (table_from_s and table_to_s after the palms on a tabletop).
+	// FR-63 (decision 146): a body over a surface is matched against the part of every clip between getup.table_from_s and table_to_s (getup.over_from_s and over_to_s with getup.table_legs at 0).
 	constexpr double WholeClipS = 1000.0;
 	Body.MotionLibrary.Samples(Body.StartSpace.GetRotation(), Body.bChoosingOverSurface ? WholeClipS : Body.Tuning.GetUp.MatchWindowS, Samples);
 	if (Body.bChoosingOverSurface)

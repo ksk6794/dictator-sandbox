@@ -1,7 +1,6 @@
 #include "SandboxVary.h"
 
 #include "SandboxBodyController.h"
-#include "SandboxFall.h"
 #include "SandboxTiming.h"
 
 void FSandboxVary::Draw()
@@ -49,33 +48,4 @@ void FSandboxVary::Tick(double DeltaTime)
 			ArmNow[Side] += (ArmGoal[Side] - ArmNow[Side]) * Follow;
 		}
 	}
-}
-
-void FSandboxArmSwing::Tick(double DeltaTime)
-{
-	SANDBOX_SCOPE(UpdateArmSwing);
-	const FSandboxLifeTuning& Life = Body.Tuning.Life;
-	static const ESandboxLimb SwingArms[2] = { ESandboxLimb::LeftArm, ESandboxLimb::RightArm };
-	const bool bArmsFree = Body.LimbClaims.Holder(SwingArms[0]) == ESandboxLimbUser::None && Body.LimbClaims.Holder(SwingArms[1]) == ESandboxLimbUser::None &&
-		Body.Sense.Holds.IsEmpty() && !Body.FallRunner->State().bActive;
-	const double Swung = Life.ArmSwing > 0.0 && Body.Swing.bActive && Body.States.Now == ESandboxBodyState::Stagger && bArmsFree ? Life.ArmSwing : 0.0;
-	const double SwingFollow = FSandboxVary::FollowShare(Life.ArmSwingInS, DeltaTime);
-	for (int32 Side = 0; Side < 2; ++Side)
-	{
-		const double Goal = SwingGoal(Swung, Side == Body.Swing.Side);
-		if (SwingNow[Side] != Goal)
-		{
-			SwingNow[Side] += (Goal - SwingNow[Side]) * SwingFollow;
-			if (FMath::Abs(Goal - SwingNow[Side]) < 1.0e-4)
-			{
-				SwingNow[Side] = Goal;
-			}
-		}
-	}
-	FSandboxBehaviourView& View = Body.BehaviourView;
-	const double Apart = FMath::Abs(SwingNow[0] - SwingNow[1]);
-	View.ArmSwingMax = FMath::Max(View.ArmSwingMax, Apart);
-	// Fixed (measuring only): from this difference of the factors the arms count as swung apart.
-	constexpr double ApartFrom = 0.1;
-	View.ArmSwingS += Apart >= ApartFrom ? DeltaTime : 0.0;
 }

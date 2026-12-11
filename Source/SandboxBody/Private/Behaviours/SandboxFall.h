@@ -45,7 +45,7 @@ struct FSandboxFallRun
 	bool bPlainDecidedFalling = false;
 	FVector ThingPointCm = FVector::ZeroVector;
 	FVector ThingNormal = FVector::ZeroVector;
-	/** fall.catch_surface: the arm's reach was stopped by a surface on its way (read only, for the log). */
+	/** fall.catch_thing: the arm reaches for the surface of the thing the trunk will meet (read only, for the log). */
 	bool bCatchSurface[2] = { false, false };
 	/** fall.plain_falls: this run is of a fall the owner left as it is (mostly backward as it began, or a knockdown by the head). */
 	bool bPlainFall = false;

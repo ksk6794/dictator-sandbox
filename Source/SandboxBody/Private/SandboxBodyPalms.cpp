@@ -91,22 +91,6 @@ void FSandboxBodyPalms::StopGuard()
 			}
 		}
 	}
-	// L7 (perception.guard_both): the second arm let go the same way.
-	if (Body.GuardSecond >= 0 && Body.bGuardSecondPlaced)
-	{
-		if (USandboxAnimInstance* Animation = Body.AnimInstance())
-		{
-			const int32 End = Body.Mesh->GetSkeletalMeshAsset()->GetRefSkeleton().FindBoneIndex(Hands[Body.GuardSecond]);
-			if (End != INDEX_NONE)
-			{
-				Body.PartBodyLimbs->WriteLimbTarget(ESandboxLimbUser::Guard, TEXT("StopGuard"), *Animation, End, Body.GuardSecondPointCm, 0.0, Body.Tuning.Perception.GuardBlendS);
-			}
-		}
-	}
-	Body.GuardSecond = -1;
-	Body.bGuardSecondPlaced = false;
-	Body.bGuardSecondBlocked = false;
-	Body.Perceiver->GuardTowardCm = FVector::ZeroVector;
 	Body.GuardSide = -1;
 	Body.Perceiver->GuardOn = NAME_None;
 	Body.Perceiver->bGuardPlaced = false;
@@ -128,7 +112,7 @@ bool FSandboxBodyPalms::IsGradedArmFree(int32 Side) const
 	const bool bOthers = !bOwn && (Animation->GetLimbWeight(End) > 0.0 || Animation->GetLimbGoalWeight(End) > 0.0);
 	return !bOthers && !IsArmHeld(Side) && Side != Body.FaceHold->HandSide && !Body.BellyHold->bOn && !Body.PalmRun[Side].bOn && !Body.PalmRun[Side].bLetting &&
 		!Body.bHoldReleasing[Side] && !(Body.FallRunner->Run.bActive && Body.FallRunner->Run.bCatching[Side]) && !(Body.Offer->Run.bActive && Body.Offer->Run.Side == Side) && Body.GuardSide != Side &&
-		Body.GuardSecond != Side && !Body.TablePalms->Run.bPlaced[Side] && !Body.TablePalms->Run.bReleasing[Side] && !Body.Cover->bPosed;
+		!Body.TablePalms->Run.bPlaced[Side] && !Body.TablePalms->Run.bReleasing[Side] && !Body.Cover->bPosed;
 }
 
 
@@ -308,7 +292,7 @@ bool FSandboxBodyPalms::UpdatePalm(int32 Side, double DeltaTime)
 		Body.HandThickCm[Side] = Far > 0.0f ? FMath::Clamp(20.0 - static_cast<double>(Far), 0.0, 5.0) : 1.5;
 		{
 			FVector Unused;
-			UE_LOG(LogSandbox, Display, TEXT("SensedBody controller: the %s hand's shape at the palm's middle: %.1f cm out of the palm, %.1f cm out of its back; %.1f cm beyond the palm's middle along the hand"),
+			UE_LOG(LogSandbox, Display, TEXT("Body controller: the %s hand's shape at the palm's middle: %.1f cm out of the palm, %.1f cm out of its back; %.1f cm beyond the palm's middle along the hand"),
 				Side == 0 ? TEXT("left") : TEXT("right"), 20.0 - Far, 20.0 - SandboxShapes::DistanceToBody(*Hand->Engine, PalmLine - PalmWay * 20.0, Unused),
 				30.0 - SandboxShapes::DistanceToBody(*Hand->Engine, PalmLine + HandNow.GetRotation().RotateVector(Body.HandAlongLocal[Side]) * 30.0, Unused));
 		}
@@ -464,21 +448,16 @@ bool FSandboxBodyPalms::UpdatePalm(int32 Side, double DeltaTime)
 		}
 		Body.PartBodyLimbs->WriteLimbTargetClaimed(TEXT("UpdatePalm"), *Animation, End, Wrist, 1.0, Life.PalmBlendS);
 		Hold.bPlaced = true;
-		FramePalm(Side, End, Wrist);
 		++Body.BehaviourView.PalmHolds;
 		const FSandboxSensedBody* PlaceBody = Body.SenseBody(Hold.Bone);
 		const FVector FromMiddle = PlaceBody ? Goal - PlaceBody->GetCOMPosition() : FVector::ZeroVector;
-		UE_LOG(LogSandbox, Display, TEXT("SensedBody controller: lays its %s palm on %s at %.3f s (the wrist %.1f cm from its shoulder, the hand %.1f cm thick, the palm %.1f cm from the place, the place %s cm from the body's middle%s)"),
+		UE_LOG(LogSandbox, Display, TEXT("Body controller: lays its %s palm on %s at %.3f s (the wrist %.1f cm from its shoulder, the hand %.1f cm thick, the palm %.1f cm from the place, the place %s cm from the body's middle%s)"),
 			bLeft ? TEXT("left") : TEXT("right"), *Hold.Bone.ToString(), Body.ElapsedS, FVector::Dist(Wrist, Shoulder), ThickCm, FVector::Dist(PalmNow, Goal),
 			*FromMiddle.ToCompactString(), Hold.bHigh ? TEXT(", high") : TEXT(""));
 	}
-	else if (Body.PartBodyLimbs->MoveLimb(ESandboxLimbUser::Palm, *Animation, End, Wrist))
+	else if (!Body.PartBodyLimbs->MoveLimb(ESandboxLimbUser::Palm, *Animation, End, Wrist))
 	{
-		FramePalm(Side, End, Wrist);
-	}
-	else
-	{
-		// (AQ-12, the night's review: a move the claims refuse neither frames nor aims another user's arm.)
+		// (AQ-12, the night's review: a move the claims refuse does not aim another user's arm.)
 		return true;
 	}
 	// Audit 10 (life.hurt_palm_tilt_deg, asked by the hands on a struck thigh or chest): the hand aimed into the surface, fingers
@@ -674,7 +653,6 @@ void FSandboxBodyPalms::UpdatePalmLetting(double DeltaTime)
 		// (bPalmAimCarried: a palm's arm being let go, until CarryHoldReleases sees its weight gone).
 		ReleaseHoldHand(ESandboxLimbUser::Palm, Side, Hold.WristCm, Body.Tuning.Behaviour.PalmReleaseS);
 		Body.bPalmAimCarried[Side] = Body.bHoldReleasing[Side];
-		bPalmFramed[Side] = false;
 		Hold = USandboxBodyController::FPalmHold();
 	}
 }
@@ -706,35 +684,14 @@ void FSandboxBodyPalms::ReleaseHoldHand(ESandboxLimbUser User, int32 Side, const
 	}
 	HoldReleaseUser[Side] = User;
 	const FSandboxSensedBody* Carrier = Body.SenseBody(Body.Tuning.Rig.Chest);
-	bHoldReleaseFramed[Side] = false;
 	if (Carrier && Carrier->IsValidBodyInstance())
 	{
 		Body.bHoldReleasing[Side] = true;
 		HoldReleaseLocal[Side] = Carrier->GetUnrealWorldTransform().InverseTransformPositionNoScale(PointCm);
 		HoldReleaseWeight[Side] = Animation->GetLimbWeight(End);
-		// A palm solved in the chest's frame is let go in it (from another frame its target would jump as the weight began to go).
-		if (bPalmFramed[Side])
-		{
-			bHoldReleaseFramed[Side] = true;
-			Animation->SetLimbBoneFrame(End, Body.Mesh->GetBoneIndex(Body.Tuning.Rig.Chest), HoldReleaseLocal[Side]);
-		}
-	}
-	bPalmFramed[Side] = false;
-}
-
-
-void FSandboxBodyPalms::FramePalm(int32 Side, int32 End, const FVector& WristCm)
-{
-	// behaviour.palm_in_chest: the wrist in the chest's own space, solved from the chest the pose has (after the call that set the target,
-	// which takes the frame away).
-	USandboxAnimInstance* Animation = Body.AnimInstance();
-	const FSandboxSensedBody* Chest = Body.SenseBody(Body.Tuning.Rig.Chest);
-	bPalmFramed[Side] = Body.Tuning.Behaviour.PalmInChest > 0.5 && Animation && Chest && Chest->IsValidBodyInstance();
-	if (bPalmFramed[Side])
-	{
-		Animation->SetLimbBoneFrame(End, Body.Mesh->GetBoneIndex(Body.Tuning.Rig.Chest), Chest->GetUnrealWorldTransform().InverseTransformPositionNoScale(WristCm));
 	}
 }
+
 
 
 void FSandboxBodyPalms::CarryHoldReleases()
@@ -756,16 +713,11 @@ void FSandboxBodyPalms::CarryHoldReleases()
 			!Carrier || !Carrier->IsValidBodyInstance())
 		{
 			Body.bHoldReleasing[Side] = false;
-			bHoldReleaseFramed[Side] = false;
 			Body.bPalmAimCarried[Side] = false;
 			continue;
 		}
 		HoldReleaseWeight[Side] = WeightNow;
 		Body.PartBodyLimbs->MoveLimb(HoldReleaseUser[Side], *Animation, End, Carrier->GetUnrealWorldTransform().TransformPositionNoScale(HoldReleaseLocal[Side]));
-		if (bHoldReleaseFramed[Side])
-		{
-			Animation->SetLimbBoneFrame(End, Body.Mesh->GetBoneIndex(Body.Tuning.Rig.Chest), HoldReleaseLocal[Side]);
-		}
 	}
 }
 

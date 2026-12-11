@@ -41,7 +41,6 @@
 #include "Behaviours/SandboxDownLimbs.h"
 #include "Behaviours/SandboxLieRest.h"
 #include "Behaviours/SandboxIdleLife.h"
-#include "Behaviours/SandboxHeadLevel.h"
 #include "Behaviours/SandboxVary.h"
 #include "Animation/AnimSequence.h"
 #include "AnimationRuntime.h"
@@ -311,8 +310,6 @@ bool FSandboxBodySetup::StartBody(USkeletalMeshComponent* InMesh, const FSandbox
 	Body.Behaviours.Reset();
 	Body.Stir = nullptr;
 	Body.Vary = nullptr;
-	Body.ArmSwing = nullptr;
-	Body.HeadLevel = nullptr;
 	Body.IdleLife = nullptr;
 	Body.LieRest = nullptr;
 	Body.SupineArms = nullptr;
@@ -430,7 +427,7 @@ bool FSandboxBodySetup::StartBody(USkeletalMeshComponent* InMesh, const FSandbox
 		{
 			return false;
 		}
-		UE_LOG(LogSandbox, Display, TEXT("SensedBody controller: idle motion from '%s', %d bones, a loop of %.2f s"),
+		UE_LOG(LogSandbox, Display, TEXT("Body controller: idle motion from '%s', %d bones, a loop of %.2f s"),
 			*Body.Tuning.Poses.IdleAnimation, Body.IdleMotion.GetBoneCount(), Body.IdleMotion.GetPeriodS());
 	}
 	Body.IdleShare = 0.0;
@@ -529,7 +526,7 @@ bool FSandboxBodySetup::StartBody(USkeletalMeshComponent* InMesh, const FSandbox
 	Body.PartBodyClips->WarmClips();
 	Body.PartBodyStateFlow->WarmStateTunings();
 
-	UE_LOG(LogSandbox, Display, TEXT("SensedBody controller started: %d muscles, %d assist controls, %.1f kg, centre of mass %.2f m above the origin"),
+	UE_LOG(LogSandbox, Display, TEXT("Body controller started: %d muscles, %d assist controls, %.1f kg, centre of mass %.2f m above the origin"),
 		Body.Muscles.Num(), Body.Assists.Num(), TotalMassKg, Body.StandingComHeightM);
 	return true;
 }
@@ -544,14 +541,6 @@ void FSandboxBodySetup::MakeBehaviours(bool bAtStart)
 	if (!Body.Vary && Body.Tuning.Life.Vary > 0.5)
 	{
 		Body.Vary = static_cast<FSandboxVary*>(Body.Behaviours.Add_GetRef(MakeUnique<FSandboxVary>(Body, bAtStart)).Get());
-	}
-	if (!Body.ArmSwing && Body.Tuning.Life.ArmSwing > 0.0)
-	{
-		Body.ArmSwing = static_cast<FSandboxArmSwing*>(Body.Behaviours.Add_GetRef(MakeUnique<FSandboxArmSwing>(Body)).Get());
-	}
-	if (!Body.HeadLevel && Body.Tuning.Life.HeadLevel > 0.0)
-	{
-		Body.HeadLevel = static_cast<FSandboxHeadLevel*>(Body.Behaviours.Add_GetRef(MakeUnique<FSandboxHeadLevel>(Body)).Get());
 	}
 	if (!Body.IdleLife && (Body.Tuning.Life.IdleLook > 0.5 || Body.Tuning.Life.IdleShift > 0.5 || Body.Tuning.Life.HurtLeg > 0.5))
 	{

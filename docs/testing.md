@@ -11538,3 +11538,36 @@ self-test FAILED to OK (the fix before step 1), and the scorecard's C45 in to ou
 07:43, before decision 582, and this one the matrix of 14:57, in which 1 of 160 pushes breaks the table (the matrix's hashes are the
 same in both passes; its own verdict FAILED in both).
 
+
+<!-- AQ-27 by decision 584 (11 December 2026): twenty switches at 0 went with their code; their names stay in the record. -->
+<!-- removed: life.head_level* life.arm_swing* perception.guard_both perception.guard_near_cm perception.guard_spread_cm perception.guard_up_cm perception.guard_palm_share balance.asked_step_carry balance.asked_step_stance_follow balance.pull_walk_hit_ends balance.glide_loaded_soles balance.lift_by_com balance.lift_com_inside_cm getup.over_surface balance.chosen_step_brake balance.chosen_step_hold balance.chosen_step_hold_back_s balance.ankle_as_torque balance.settle_smooth fall.catch_let_go_at_trunk fall.catch_surface fall.catch_surface_over_floor_cm reactions.lying_flinch reactions.rising_flinch balance.capture_spin_flip behaviour.palm_in_chest fall.catch_hold_fixed reactions.knockdown_head_speed_hands_only guard_both_* getup_on_table_stands getup_over_table_stands getup_one_foot_stands lying_flinch_head_side lying_flinch_not_without_switch -->
+
+## AQ-27: the switches at 0, by the owner's groups (11 December 2026, decision 584)
+
+Decision 584's first two groups, gone with their code in one commit, each reduced to what it did at 0. The ten the owner turned back
+on films: `life.head_level` (the behaviour `FSandboxHeadLevel` and its two files), `life.arm_swing` (`FSandboxArmSwing` and the swing
+in `ScaleSideTurns`), `perception.guard_both` (the second guarding arm, its state and its release in the guard, the fall, the claims
+and the palms), `balance.asked_step_carry`, `balance.pull_walk_hit_ends`, `balance.glide_loaded_soles`, `balance.lift_by_com`,
+`balance.chosen_step_brake` and `balance.chosen_step_hold` (the planted legs yield wholly from a chosen step's blow to its landing, as they did at 0) and `getup.over_surface`
+(only the switch: the over-surface test and its values stay, the table's get-up reads them). The ten tried and left at 0:
+`balance.ankle_as_torque` (and the strategy's shift of the centre of pressure it alone fed), `balance.settle_smooth`,
+`balance.capture_spin_flip`, `fall.catch_let_go_at_trunk`, `fall.catch_surface`, `fall.catch_hold_fixed`, `reactions.lying_flinch` and
+`reactions.rising_flinch` (the down flinch's
+state, its three functions and its branches in the feel, the muscles, the pose and the tick), `reactions.knockdown_head_speed_hands_only` (and
+the hand's speed at the head it alone read) and `behaviour.palm_in_chest` (the palm's frame in the chest and its release's). With
+them 33 values of `body.json` (the switches' companions that nothing else reads; `fall.catch_surface_hand_cm` stays, `fall.catch_thing`
+reads it), the metrics `control.perception.guards_both`, `control.lying_flinches`, `control.behaviour.head_level_max_deg`,
+`control.behaviour.arm_swing_max` and `control.behaviour.arm_swing_s`, and the eight scenarios that switched them on: `guard_both_held`, `guard_both_hit`, `guard_both_raised`,
+`getup_on_table_stands`, `getup_over_table_stands`, `getup_one_foot_stands` (the suite's known failure, so the suite has none now),
+`lying_flinch_head_side` and `lying_flinch_not_without_switch`. The scorecard's C36 says its both-forearm scenarios went and reads
+the false alarms of the `guard_*` as before. The controller is 1,845 lines (from 1,884), its header 1,694 (from 1,726), the tuning's
+header 3,285 (from 3,406).
+
+| Check | Result |
+| --- | --- |
+| Build, unit tests | `BUILD OK`, 0 warnings; `TESTS OK`, 128 (the head level's and the arm swing's decision tests gone with them) |
+| Suite against `rev582` | `SUITE OK: 432 of 432`; 0 with other hashes, 432 the same, 0 new, 8 no longer run (the deleted) |
+| `metrics_diff.py` against `rev582` | 38 keys, each only in `rev582`: the 33 removed values of `control.tuning` and the 5 removed metrics; besides them only `tune_live_file`'s output folder |
+| `bench.ps1 -Hashes` against `aq9_end2` | 2,195 runs and files with the same hashes, 0 changed, 16 missing (the eight scenarios in the suite and in the checks), 0 new; 24 of 25 verdicts the same, the suite's differing only by its count and the known failure gone; the push matrix FAILED in both, as in `aq9_end2` |
+| `play.ps1 -Smoke` | `PLAY SMOKE OK: 15 of 15` |
+| Documents, scenarios | `LINKS OK` (the removed names kept with a `removed` marker in the nine documents that record them); `SCENARIOS OK: 433` |

@@ -301,19 +301,13 @@ void FSandboxPullWalk::Update(double DeltaTime)
 	}
 	// (A body that staggers under the pull, between two of its own steps, as well: a pull that goes on leads it from there.)
 	const bool bOnFeet = (Body.States.Now == ESandboxBodyState::Standing || Body.States.Now == ESandboxBodyState::Flinch || Body.States.Now == ESandboxBodyState::Stagger) && Body.IsUpright();
-	// Decision 450 (balance.pull_walk_hit_ends): after a hit that ended a walk the body answers by its own states; a pull leads it again
-	// once it stands, no lead left (switched off, at once).
-	if (bPullWalkHitEnded && (Limits.PullWalkHitEnds <= 0.5 || (Body.States.Now == ESandboxBodyState::Standing && !Body.IsClipLed() && !Run.bActive)))
-	{
-		bPullWalkHitEnded = false;
-	}
 	// Decision 522 (balance.lead_trip_ns): a tripped body is not led by a pull again until every hand has let go of it, or it has gone down
 	// and is its own (a body that kept its feet was walked into the thing again by the same pull, trip after trip).
 	if (Body.bLeadTripped && (Body.Sense.Holds.Num() == 0 || Body.States.Now == ESandboxBodyState::Lying || Body.States.Now == ESandboxBodyState::GetUp))
 	{
 		Body.bLeadTripped = false;
 	}
-	const bool bFree = Run.bActive ? bOnFeet : bOnFeet && !bPullWalkHitEnded && !Body.bLeadTripped && !Body.IsClipLed() && Body.ClipHold.Path.IsEmpty() && !Body.Swing.bActive &&
+	const bool bFree = Run.bActive ? bOnFeet : bOnFeet && !Body.bLeadTripped && !Body.IsClipLed() && Body.ClipHold.Path.IsEmpty() && !Body.Swing.bActive &&
 		(Body.States.Now == ESandboxBodyState::Stagger || (Body.PlacedFeet.Num() == 0 && !Body.Stepper->PendingStep().bActive));
 	if (!Pulling || PullN < Limits.PullWalkFromN)
 	{

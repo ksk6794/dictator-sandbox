@@ -29,7 +29,7 @@ public:
 	/** Chooses each hand's pose of the fingers by what the body does and hands it to the animation (poses.fingers.*). */
 	void UpdateFingers(double DeltaTime);
 	/** Turns of the arms' bones made larger or smaller by their side's factor; a factor of 1 leaves a turn as it is, to the bit. */
-	void ScaleSideTurns(TArray<FSandboxPoseTurn>& Turns, bool bWithSwing = false) const;
+	void ScaleSideTurns(TArray<FSandboxPoseTurn>& Turns) const;
 	/** Works out PalmLocal and HandAlongLocal from the reference skeleton, once. */
 	void SetPalmAxes();
 	/**

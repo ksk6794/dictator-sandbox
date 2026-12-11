@@ -186,7 +186,7 @@ choice's fixed answer, as N9 has 0 mean no variation; the tables with a draw in 
 **Scenarios that measure them (proposed, `docs/active-ragdoll.md`, R10, R4, R5 and M4b; R10's built: the `protect_near_*`,
 `protect_hit_*`, `drag_lying_*` and `command_*` in `Scenarios/`, the stand of drags and `drag_rising_wrists_falls` and
 `escape_then_waits` not made; built for M4 on 28 November: `grab_yank_arm_fast`, `grab_pull_along_wrist`, the three
-`grab_throw_*`; C36's are the `guard_both_*` and `guard_graded_*`; the kicks at the leg are the `legs_kick_*`):** `grab_yank_arm_*`, `grab_pull_along_*`
+`grab_throw_*`; C36's are the `guard_graded_*` (the `guard_both_*` went by decision 584); the kicks at the leg are the `legs_kick_*`):** `grab_yank_arm_*`, `grab_pull_along_*`
 and the pull table (C28, C29); `kick_leg_*` and the sweep table (C30); `grab_lift_two_hands`, `grab_throw_standing`, `grab_throw_lying`,
 `grab_throw_rising` (C31, C32; made 3 December, and on 7 December `grab_lift_two_hands`, `grab_throw_standing_slow` and `_fast`, read by the scorecard);
 `protect_near_lying`, `protect_near_rising_sit`, `_knees`, `_rise` (C33); `protect_hit_lying_head`, `_trunk`, `_groin`, `_legs` and the
@@ -479,3 +479,6 @@ The human figures are linked where they stand, in "Human reference figures". The
 <!-- not-names: gaze_on_viewer_share -->
 
 <!-- removed: strike_punch_belly_falls -->
+
+<!-- AQ-27 by decision 584 (11 December 2026): twenty switches at 0 went with their code; their names stay in the record. -->
+<!-- removed: life.head_level* life.arm_swing* perception.guard_both perception.guard_near_cm perception.guard_spread_cm perception.guard_up_cm perception.guard_palm_share balance.asked_step_carry balance.asked_step_stance_follow balance.pull_walk_hit_ends balance.glide_loaded_soles balance.lift_by_com balance.lift_com_inside_cm getup.over_surface balance.chosen_step_brake balance.chosen_step_hold balance.chosen_step_hold_back_s balance.ankle_as_torque balance.settle_smooth fall.catch_let_go_at_trunk fall.catch_surface fall.catch_surface_over_floor_cm reactions.lying_flinch reactions.rising_flinch balance.capture_spin_flip behaviour.palm_in_chest fall.catch_hold_fixed reactions.knockdown_head_speed_hands_only guard_both_* getup_on_table_stands getup_over_table_stands getup_one_foot_stands lying_flinch_head_side lying_flinch_not_without_switch -->

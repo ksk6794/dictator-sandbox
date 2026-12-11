@@ -101,11 +101,6 @@ void FSandboxBodyLimbs::UpdateLimbClaims(double DeltaTime)
 	{
 		Body.LimbClaims.Ask(ArmLimbs[Body.GuardSide], ESandboxLimbUser::Guard);
 	}
-	// L7 (perception.guard_both): the second guarding arm too.
-	if (Body.GuardSecond == 0 || Body.GuardSecond == 1)
-	{
-		Body.LimbClaims.Ask(ArmLimbs[Body.GuardSecond], ESandboxLimbUser::Guard);
-	}
 	// R5, C37: the hand that holds the face is an arm to the face, as the guard's; C38's two hands at the belly the same. Laid as a palm
 	// (L3), they are the palm's (decision 140, item 3: above the cover and the guard).
 	if (Body.FaceHold->HandSide == 0 || Body.FaceHold->HandSide == 1)
@@ -244,7 +239,7 @@ bool FSandboxBodyLimbs::ClaimLimbWrite(ESandboxLimbUser User, int32 EndMeshBoneI
 			if (!LimbWritersLogged.Contains(Key))
 			{
 				LimbWritersLogged.Add(Key);
-				UE_LOG(LogSandbox, Display, TEXT("SensedBody controller: AQ-12 at %.3f s: %s %s the %s against the claims, which give it to %s%s"), Body.ElapsedS,
+				UE_LOG(LogSandbox, Display, TEXT("Body controller: AQ-12 at %.3f s: %s %s the %s against the claims, which give it to %s%s"), Body.ElapsedS,
 					FSandboxLimbClaims::UserName(User), Kinds[static_cast<int32>(Kind)], FSandboxLimbClaims::LimbName(EndLimbs[Slot]),
 					FSandboxLimbClaims::UserName(Against), bAhead ? TEXT("") : TEXT(" (refused)"));
 			}
@@ -316,7 +311,7 @@ void FSandboxBodyLimbs::WriteLimbTargetClaimed(const TCHAR* Writer, USandboxAnim
 			if (!LimbWritersLogged.Contains(Pair))
 			{
 				LimbWritersLogged.Add(Pair);
-				UE_LOG(LogSandbox, Display, TEXT("SensedBody controller: AQ-12 limb writers at %.3f s: %s (weight %.2f) in one tick"), Body.ElapsedS, *Pair, Weight);
+				UE_LOG(LogSandbox, Display, TEXT("Body controller: AQ-12 limb writers at %.3f s: %s (weight %.2f) in one tick"), Body.ElapsedS, *Pair, Weight);
 			}
 		}
 		LimbWriter[Slot] = Writer;

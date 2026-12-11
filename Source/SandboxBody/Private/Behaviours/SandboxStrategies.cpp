@@ -32,7 +32,6 @@ void FSandboxStrategies::Update(double DeltaTime)
 	FVector2D LeanGoal = FVector2D::ZeroVector;
 	FVector2D HipGoal = FVector2D::ZeroVector;
 	double ArmGoal[ArmWayCount] = { 0.0, 0.0, 0.0, 0.0 };
-	FVector2D ShiftGoal = FVector2D::ZeroVector;
 	StrategyErrorCm = FVector2D::ZeroVector;
 	const int32 Feet = Body.Sense.Balance.bValid ? Body.Sense.Balance.StandingFeet.Num() : 0;
 
@@ -132,18 +131,8 @@ void FSandboxStrategies::Update(double DeltaTime)
 			const FVector2D Lean = InSupportAxes(LeaningCm.X, LeaningCm.Y);
 			const FVector2D TiltRad = -Lean / Body.ComHeightCm;
 			const double MaxRad = FMath::DegreesToRadians(Limits.AnkleMaxDeg);
-			if (Body.Tuning.Weight.AnkleAsTorque > 0.5 && Body.IsPushByPlace())
-			{
-				// The shift as a place the floor pushes at (UpdateWeight); the targets turn by the lean alone.
-				LeanGoal.X = FMath::Clamp(TiltRad.X, -MaxRad, MaxRad);
-				LeanGoal.Y = FMath::Clamp(TiltRad.Y, -MaxRad, MaxRad);
-				ShiftGoal = (FVector2D(SupportForward.X, SupportForward.Y) * ShiftM.X + FVector2D(SupportSide.X, SupportSide.Y) * ShiftM.Y) * 100.0;
-			}
-			else
-			{
-				LeanGoal.X = FMath::Clamp(ShiftM.X * Body.WeightN / StiffnessNmPerRad + TiltRad.X, -MaxRad, MaxRad);
-				LeanGoal.Y = FMath::Clamp(ShiftM.Y * Body.WeightN / StiffnessNmPerRad + TiltRad.Y, -MaxRad, MaxRad);
-			}
+			LeanGoal.X = FMath::Clamp(ShiftM.X * Body.WeightN / StiffnessNmPerRad + TiltRad.X, -MaxRad, MaxRad);
+			LeanGoal.Y = FMath::Clamp(ShiftM.Y * Body.WeightN / StiffnessNmPerRad + TiltRad.Y, -MaxRad, MaxRad);
 		}
 
 		// Arms: thrown the way the body tips, in proportion to how far the capture point has got from where the body
@@ -242,7 +231,6 @@ void FSandboxStrategies::Update(double DeltaTime)
 		const double LegGoal = !UprightRad.IsZero() && Body.Sense.Balance.bValid && Body.Sense.Balance.StandingFeet.Contains(Body.FootBoneName[Side]) ? 1.0 : 0.0;
 		UprightLeg[Side] = UprightRad.IsZero() ? 0.0 : UprightLeg[Side] + (LegGoal - UprightLeg[Side]) * Follow;
 	}
-	Body.StrategyShiftCm += (ShiftGoal - Body.StrategyShiftCm) * Follow;
 	// A turn too small to matter is no turn: a body without strategies carries none, and its run is unchanged.
 	constexpr double NegligibleRad = 1.0e-7;
 	if (LeanGoal.IsZero() && AnkleLeanRad.Size() < NegligibleRad)
@@ -348,8 +336,7 @@ void FSandboxStrategies::AddArmTurns(TArray<FSandboxPoseTurn>& Turns) const
 			continue;
 		}
 		Body.PoseRig.BuildTurns(*Poses[Way], ArmShare[Way], Added);
-		// (The swing against the stepping leg only for the arms thrown forward or back: the arm out to a side is the one that meets a wall.)
-		Body.PartBodyPose->ScaleSideTurns(Added, /*bWithSwing*/ Way == ArmBack || Way == ArmForward);
+		Body.PartBodyPose->ScaleSideTurns(Added);
 		for (const FSandboxPoseTurn& Turn : Added)
 		{
 			const int32 Bone = Turn.MeshBoneIndex;

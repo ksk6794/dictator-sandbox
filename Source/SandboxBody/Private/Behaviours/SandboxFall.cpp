@@ -191,26 +191,6 @@ void FSandboxFall::Tick(double DeltaTime)
 		}
 		// The arm the guard holds as the fall begins stays the guard's (and goes with the guard's own release) for the whole fall, as N6's
 		// reach left it; taken by the catch a tick later, its point and its elbow's pole jumped.
-		// (L7, perception.guard_both: the second guarding arm goes to the catch, let go over the catch's own blend: with both arms the
-		// guard's a guarded body that was felled caught with neither; the fourth reading.)
-		if (Body.GuardSecond >= 0)
-		{
-			if (Body.bGuardSecondPlaced)
-			{
-				static const FName GuardHands[2] = { FName(TEXT("hand_l")), FName(TEXT("hand_r")) };
-				if (USandboxAnimInstance* Released = Body.AnimInstance())
-				{
-					const int32 End = Body.Mesh->GetSkeletalMeshAsset()->GetRefSkeleton().FindBoneIndex(GuardHands[Body.GuardSecond]);
-					if (End != INDEX_NONE)
-					{
-						Body.PartBodyLimbs->WriteLimbTarget(ESandboxLimbUser::Guard, TEXT("FallGuardRelease"), *Released, End, Body.GuardSecondPointCm, 0.0, Fall.CatchBlendS);
-					}
-				}
-			}
-			Body.GuardSecond = -1;
-			Body.bGuardSecondPlaced = false;
-			Body.bGuardSecondBlocked = true;
-		}
 		Run.SkipSide = Body.GuardSide;
 		// A run that begins again while what the last one laid on the pose still shows (a body held up for a moment) takes the way's
 		// weights and the turn's side as they are: begun anew, the head's turn and the twist jumped.
@@ -308,9 +288,7 @@ void FSandboxFall::Tick(double DeltaTime)
 		}
 	}
 	const bool bTouched = Run.TouchS[0] >= 0.0 || Run.TouchS[1] >= 0.0 || Body.TrunkTouchedS >= 0.0;
-	// (fall.catch_hold_fixed: by a sensed impact with the floor or a thing that stays; a thing that moves, the fist that felled the body
-	// and goes on along the chest's way, read as an impact at once.)
-	const bool bSensedHolds = Body.Sense.FallSense.bValid && Body.Sense.FallSense.TimeToImpactS < Fall.CatchHoldS && (Fall.CatchHoldFixed <= 0.5 || !Body.Sense.FallSense.bOther || Body.Sense.FallSense.bOtherFixed);
+	const bool bSensedHolds = Body.Sense.FallSense.bValid && Body.Sense.FallSense.TimeToImpactS < Fall.CatchHoldS;
 	Run.bAimHeld = Run.bAimHeld || (!bReadyPhase && (bTouched || bSensedHolds));
 	// A catch begins only while its placement can still come in before the impact (catch_blend_s; begun later, in a fall whose way
 	// turned from backward to a side 0.26 s in, the arm reached under a body already landing and its target turned over).
@@ -344,8 +322,7 @@ void FSandboxFall::Tick(double DeltaTime)
 	// during the fall (a blow on the head as it goes down) takes the propping arm back to the head (the independent reading).
 	const bool bHeadCoverNow = Body.Tuning.Behaviour.Protect > 0.5 && Body.ElapsedS < Body.Cover->Until() && Body.Cover->Struck() == USandboxBodyController::ECoverPlace::Head;
 	const bool bCatchOn = Run.bCrouch ? Run.CrouchPropSide >= 0 && !bHeadCoverNow : Fall.Catch > 0.5 && !Run.bPlainFall;
-	const bool bCatch = bCatchOn && !Run.bCurl && Animation && Chest && Chest->IsValidBodyInstance() &&
-		!(Fall.CatchLetGoAtTrunk > 0.5 && Body.TrunkTouchedS >= 0.0);
+	const bool bCatch = bCatchOn && !Run.bCurl && Animation && Chest && Chest->IsValidBodyInstance();
 	// Whether a catch may begin (a fall backward has the written pose's arms) is not whether one goes on: a catch under
 	// way goes on, or is let go (the way turned round, the catch switched off), never left on a point of the world. (A fall forward left
 	// to the written pose's arms too was measured and taken out: docs/testing.md, "R3", the forward catch.) A crouch's propping hand goes
@@ -430,28 +407,7 @@ void FSandboxFall::Tick(double DeltaTime)
 				const FVector ShoulderLocal = ChestNow.InverseTransformPositionNoScale(Upper->GetUnrealWorldTransform().GetLocation());
 				// (L5, C48: nearer the shoulder as the way is forward, fall.catch_reach_forward, so that the elbows are bent at the touch.)
 				const double ReachShare = Fall.CatchReach + (Fall.CatchReachForward - Fall.CatchReach) * FMath::Clamp(Run.Weights[0], 0.0, 1.0);
-				double ReachCm = ReachShare * Body.ArmLengthCm[Side];
-				// L5, FR-63 (fall.catch_surface; decision 146 and 153): the hand stops at the first thing on its way to the floor, a
-				// tabletop or a wall, its palm on it, as a person's does (a hand sent through a table to the floor hung over its far
-				// edge and the head met the tabletop). A trace from the shoulder along the arm's way, the character left out; read
-				// only. The palm's middle is put on the surface: the wrist stops short of it by the hand's half length.
-				if (Fall.CatchSurface > 0.5 && Body.GetWorld())
-				{
-					const FVector From = Upper->GetUnrealWorldTransform().GetLocation();
-					const FVector Way = ChestNow.TransformVectorNoScale(ArmFloor).GetSafeNormal();
-					FCollisionQueryParams Query(SCENE_QUERY_STAT(SandboxCatchSurface), false, Body.GetOwner());
-					FCollisionObjectQueryParams Objects;
-					Objects.AddObjectTypesToQuery(ECC_WorldStatic);
-					Objects.AddObjectTypesToQuery(ECC_WorldDynamic);
-					Objects.AddObjectTypesToQuery(ECC_PhysicsBody);
-					FHitResult Hit;
-					if (!Way.IsNearlyZero() && Body.GetWorld()->LineTraceSingleByObjectType(Hit, From, From + Way * Body.ArmLengthCm[Side], Objects, Query) &&
-						Hit.ImpactPoint.Z > Body.LastSupportHeightCm + Fall.CatchSurfaceOverFloorCm)
-					{
-						ReachCm = FMath::Clamp(Hit.Distance - Fall.CatchSurfaceHandCm, 5.0, ReachCm);
-						Run.bCatchSurface[Side] = true;
-					}
-				}
+				const double ReachCm = ReachShare * Body.ArmLengthCm[Side];
 				Run.CatchLocal[Side] = ShoulderLocal + ArmFloor * ReachCm;
 				// L5, FR-63 (fall.catch_thing; decisions 146 and 153): the trunk is about to meet a thing, not the floor (a tabletop, a
 				// wall): each hand goes to that thing's surface where the trunk will meet it, a shoulder's width to its own side, its palm

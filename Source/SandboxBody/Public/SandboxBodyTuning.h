@@ -406,8 +406,6 @@ struct FSandboxBalanceTuning
 	 * (Ly, -Lx) / (m g) times this). 1/s; 0 off (the capture point of a point mass, as before).
 	 */
 	double CaptureSpinPerS = 0.0;
-	/** ...the other way round (1), for the trial of the sign. */
-	double CaptureSpinFlip = 0.0;
 	/**
 	 * R4 (window 8): the other foot's quick follow (catching as it comes beside the first) after a step that was needed as well as
 	 * after a chosen one; without the stagger's hold the slow follow's weight shift lost 0.6 s after a step that caught 80 N*s and the
@@ -423,14 +421,6 @@ struct FSandboxBalanceTuning
 	/** ...up to this. Degrees. */
 	double SwingCounterMaxDeg = 0.0;
 	/**
-	 * R4 (window 8): a weight shift before a step is over when the centre of mass itself, not only the capture point, is within
-	 * balance.step_shift_ready_cm of the stance sole (the capture point leads a body on its way, and the foot lifted with the centre
-	 * of mass 4.5 cm outside the stance sole, 64% of the weight on it). 1 on, 0 off (the capture point alone, as before).
-	 */
-	double LiftByCom = 0.0;
-	/** ...and with it, how far inside the stance sole the centre of mass has to be, cm (in place of balance.step_shift_ready_cm's tolerance outside it). */
-	double LiftComInsideCm = 0.0;
-	/**
 	 * R4 (window 8): the weight shift before an asked or a chosen step led by the centre of mass: the pelvis's goal is moved on by this
 	 * share of what the centre of mass still lacks of the stance sole's middle (the pelvis reached its goal with the centre of mass 4.5 cm
 	 * short, outside the sole). 0 off.
@@ -438,19 +428,6 @@ struct FSandboxBalanceTuning
 	double ShiftComGain = 0.0;
 	/** ...by this much at most, cm. */
 	double ShiftComMaxCm = 0.0;
-	/**
-	 * R4 (window 8): an asked step (not a chosen, regrouping or recovery one) carries the body with it, as L2's chosen step can
-	 * (balance.chosen_step_carry): the pelvis's goal goes the way of the step by this share of its length as the foot travels, so that a
-	 * long step is a fall onto the new foot and not a reach from over the old one. 0 off.
-	 */
-	double AskedStepCarry = 0.0;
-	/**
-	 * R4, the step that lands where it was aimed (decision 237's first piece): with asked_step_carry, while an asked step swings the standing
-	 * leg is solved for a pelvis this far from its goal toward where the body is, in place of balance.stance_follow (0 drives the body to the
-	 * goal, 1 lets it be). At stance_follow's 0.6 the carried goal moved the pelvis 6 cm in a 58 cm step's swing and the leg, straight at
-	 * 78.5 cm, came down short of its target or never reached the floor. 0..1.
-	 */
-	double AskedStepStanceFollow = 0.0;
 	/**
 	 * Decision 244's trial, a body led by a clip (a scenario's clip_pose with "lead"): 1 scales the clip's places by the body's pelvis height
 	 * over the clip's as it is laid (decision 243's first trial), 0 leaves them as the clip pose has them (already on this body's proportions:
@@ -658,9 +635,6 @@ struct FSandboxBalanceTuning
 	double PullWalkWaitS = 0.0;
 	double PullWalkMinMps = 0.0;
 	double PullWalkLevelDeg = 0.0;
-	/** Decision 450 (the owner's answer to question 5): a hit of clip_lead_drop_ns or more ends a pull's walk as every lead (266, 275): the step
-	 * under way finished, the lead dropped as it is down, and no new walk until the body stands again. */
-	double PullWalkHitEnds = 0.0;
 	/** Decision 480 (a fresh reader of the throws' films): a hand that lets go of a pull's walk within this many seconds of its start
 	 * (a throw, a yank) drops the lead at once and the body answers on its own legs, instead of walking the start and its stop out;
 	 * 0: walked out, as before. */
@@ -824,11 +798,9 @@ struct FSandboxBalanceTuning
 	 * The jumps of a step put right, each by itself; 0 leaves it as it was, 1 (above 0.5) puts it right.
 	 * LiftSmooth: at a lift the leg's frame goes over from the one the leg was last solved in (and not from the whole of
 	 * the one it was on its way to), and the foot's level and its ankle's limit come in over StepEaseS.
-	 * SettleSmooth: a foot that has landed settles from the height its leg was solved for, not from where its bone is.
 	 * ReleaseSmooth: a leg let go as a fall begins goes back to the pose from the target it was solved for.
 	 */
 	double LiftSmooth = 0.0;
-	double SettleSmooth = 0.0;
 	/**
 	 * AQ-20's part (C25's limit): 1 settles a landed foot from the higher of the height its bone touched at and the height its leg
 	 * was solved for, so that a foot that touches the floor halfway through its swing does not have its leg's target dropped from the
@@ -892,13 +864,6 @@ struct FSandboxBalanceTuning
 	 * back, a half-second glide put the capture point outside the new support. 0: no limit.
 	 */
 	double AnchorRoomShare = 0.0;
-	/**
-	 * Decision 201 (1 or 0): for the glide that ends a get-up, that room is taken from the soles of the feet that carry weight (when
-	 * one does); every other glide as before. 0: from both soles,
-	 * where they lie: a body that had got up on one foot, the other in the air, glided over the middle of both in 0.6 s, out of its
-	 * one foot's support, and stepped.
-	 */
-	double GlideLoadedSoles = 0.0;
 	/** How long the swing of a step asked for takes (a recovery step's takes balance.step_time_s). Seconds. */
 	double StepAskedTimeS = 0.0;
 	/**
@@ -947,15 +912,6 @@ struct FSandboxBalanceTuning
 	double ChosenStepShiftMaxS = 0.0;
 	/** While a chosen step's foot travels, the pelvis's goal goes the way of the step by this share of its length (0: the body stays where the blow left it). */
 	double ChosenStepCarry = 0.0;
-	/**
-	 * From the stagger of a chosen step until its foot lands, the planted legs brake the body by this share of
-	 * stagger_damping_s, and pull it back toward the stance it stood in by this share of what stance_follow leaves
-	 * (1, 1: as every stagger; 0, 0: the body goes with the push and the step's landing is what stops it). Shares.
-	 */
-	double ChosenStepBrake = 0.0;
-	double ChosenStepHold = 0.0;
-	/** After a chosen step or a quick follow lands, the pull back toward the stance returns from chosen_step_hold to whole over this long (0: at once). s. */
-	double ChosenStepHoldBackS = 0.0;
 	/**
 	 * The quick follow's place along the body's travel: 0, beside the foot that stepped; 1, as far as a recovery step to where
 	 * the capture point will be when it lands, when that is further on (a share of the way between the two). Share.
@@ -1152,19 +1108,6 @@ struct FSandboxReactionTuning
 	 * What the body does then is its weight's: a dip, a step, or a fall when the pelvis sinks. N*s, cm, s, a share.
 	 */
 	double KneeGive = 0.0;
-	/**
-	 * L4, on the floor (decision 101; the owner, of a body struck lying and covered: "the head seems not to move", "the body
-	 * should react to the blow somehow"): above 0.5 a body that lies feels a hit as a standing one does in a flinch: the struck
-	 * group's muscles drop to FlinchWeakening of their strength, a cover's among them, and come back over FlinchRecoveryS, and the
-	 * struck part's joint gives along the hit by FlinchGiveDeg. 0: a lying body has no flinch at all.
-	 */
-	double LyingFlinch = 0.0;
-	/**
-	 * L4's half while getting up (decision 101: the head struck while it rises "seems not to move"): 1: a body that goes down from an
-	 * attempt it gave up (to cover itself, afraid, or offering a hand) feels a hit as a lying one does with LyingFlinch: the struck
-	 * group weakens and the struck part gives along the hit (a body that gets up has a flinch of its own already). 0: only a lying body.
-	 */
-	double RisingFlinch = 0.0;
 	double KneeGiveFromNs = 0.0;
 	double KneeGiveFullNs = 0.0;
 	double KneeGiveReachCm = 0.0;
@@ -1279,12 +1222,6 @@ struct FSandboxReactionTuning
 	 * held and driven at 12.7 m/s gave 15.4). 0: every light thing, held or free, as decision 504 had it.
 	 */
 	double FellBySpeedDrivenShare = 0.0;
-	/**
-	 * Decision 501: 1: the knockdown by speed (knockdown_head_from_mps) is by a hand's speed only, and a thing with weight fells the
-	 * body by what it is felt as (knockdown_head_ns): the rule by speed was made because a fist's sum does not grow with its speed, and
-	 * a free thing's impulse does. 0: by any thing's speed, as before.
-	 */
-	double KnockdownHeadSpeedHandsOnly = 0.0;
 	/**
 	 * The head held steady while upright (the owner on decision 229's film 7, 2 December 2026: "the head wobbles a lot" in a calm step
 	 * to the side): the head swung on its two joints as on a loose spring, the chest itself turning little (decision 234). While the body
@@ -1672,11 +1609,6 @@ struct FSandboxFallAimTuning
 	 * hand is (the hand target's way), which turned the elbow's target over in some falls (docs/testing.md, "R3"; decision 56).
 	 */
 	double CatchJointBlend = 0.0;
-	/** 1: the catch is let go once the trunk has met the world (the arms' work is done); 0: when the body lies (impact_let_go_s later). */
-	double CatchLetGoAtTrunk = 0.0;
-	/** 1: the catch's target is held by a sensed impact (catch_hold_s) only with the floor or a thing that does not move: the fist that
-	 *  felled the body, still on the chest's way, read as an impact at once and held the target 0.35 s early; 0: with anything (C48's misses, built at 0). */
-	double CatchHoldFixed = 0.0;
 	/** The chest's lean foreseen at impact for a fall straight forward (deg), blended from catch_tilt_deg by the fall's forward share,
 	 *  as catch_reach_forward is; at catch_tilt_deg nothing changes (C48's misses; 55 since decision 467). */
 	double CatchTiltForwardDeg = 0.0;
@@ -1748,19 +1680,12 @@ struct FSandboxFallAimTuning
 	 */
 	double FarArmForward = 0.0;
 	/**
-	 * L5, FR-63 (decisions 146 and 153): 1: a catching arm's reach stops at the first thing on its way from the shoulder (a tabletop, a
-	 * wall) more than CatchSurfaceOverFloorCm over the floor, the wrist CatchSurfaceHandCm short of it so that the palm is on it; 0: the
-	 * reach is CatchReach of the arm whatever is in the way. cm.
-	 */
-	double CatchSurface = 0.0;
-	/**
 	 * L5, FR-63: 1: when the fall's sweep says the trunk is about to meet a thing other than the floor (a tabletop, a wall), each
 	 * catching hand is aimed at that thing's surface where the trunk will meet it, CatchThingSpreadCm to its own side, its wrist
 	 * CatchSurfaceHandCm off it, as far as CatchReach of the arm toward it; 0: by the floor's direction whatever the trunk meets. cm.
 	 */
 	double CatchThing = 0.0;
 	double CatchThingSpreadCm = 0.0;
-	double CatchSurfaceOverFloorCm = 0.0;
 	double CatchSurfaceHandCm = 0.0;
 	/**
 	 * L5: 1: in a fall that turns (Turn), the head is raised as in a fall forward (HeadForwardDeg) by the turn's share of the way's
@@ -1892,29 +1817,18 @@ struct FSandboxPerceptionTuning
 	double GuardHoldS = 0.0;
 	double GuardBlendS = 0.0;
 	/**
-	 * L7 (decision 99: one raised forearm "does not look like guarding; rather as if it reaches out its hand to greet"): 1: both forearms
-	 * stand before the face, each hand GuardNearCm from it toward the threat, GuardSpreadCm to its own side of that line and GuardUpCm
-	 * above the face's middle, the elbows down, the palms turned to the threat by GuardPalmShare (the second arm only if it is free); 0:
-	 * one arm, its hand GuardReachCm toward the threat (N5's). cm.
-	 */
-	double GuardBoth = 0.0;
-	double GuardNearCm = 0.0;
-	double GuardSpreadCm = 0.0;
-	double GuardUpCm = 0.0;
-	double GuardPalmShare = 0.0;
-	/**
 	 * Decision 203 (decision 187: "better by the distance"): GuardGraded 1: both arms follow the nearest fist the body sees (a hand whose
 	 * grip is GuardFistGrip or more), by its gap to the face: from GuardReadyFarCm to GuardReadyNearCm the hands rise to ready before the
 	 * chest (GuardReadyForeCm ahead of it, GuardReadyUpCm up, GuardReadySpreadCm to each side), and from GuardFaceFarCm to GuardFaceNearCm
 	 * they go before the face (GuardFaceForeCm ahead of it, GuardFaceDownCm down, GuardFaceSpreadCm to each side), along the trunk's own
 	 * front, never toward the fist; up over GuardRiseS, down over GuardFallS; the palms turned toward the face by GuardGradedPalmShare and
-	 * the fingers loosely half closed by GuardGradedFistShare as the hands come before the face. The event guard (Guard, GuardBoth) does not
+	 * the fingers loosely half closed by GuardGradedFistShare as the hands come before the face. The event guard (Guard) does not
 	 * rise meanwhile. 0: none. cm, s.
 	 */
 	double GuardGraded = 0.0;
 	/**
 	 * The night of 8 to 9 December 2026 (decision 518): GuardThings 1: a thing (not a hand) the body sees coming at its head with
-	 * GuardTimeS or more to the contact raises the event guard (Guard, GuardBoth) with the anticipation, as it did before GuardGraded,
+	 * GuardTimeS or more to the contact raises the event guard (Guard) with the anticipation, as it did before GuardGraded,
 	 * which answers fists only; a hand still raises none while GuardGraded is 1. 0: a thing seen coming is only braced for. Only with
 	 * Guard and Anticipate (a session with -Perception has both).
 	 */
@@ -2213,10 +2127,6 @@ struct FSandboxBehaviourTuning
 	 */
 	double BellyHoldUpCm = 0.0;
 	double PalmReachMinShare = 0.0;
-	/** 1: a laid palm's arm is solved in the frame of the chest the pose has (its wrist given in the chest's own space,
-	 *  USandboxAnimInstance::SetLimbBoneFrame), as fall.catch_in_chest does for the catch, and let go so; 0: through the component,
-	 *  which takes the pose's chest for the body's (C43's leg, 7 December 2026). */
-	double PalmInChest = 0.0;
 	/**
 	 * The arm that lays its palm is palm_arm_strength times as strong while it does, by the hold's weight (the body's own arm, 40
 	 * N*m/rad, leaves a hand raised to the head 9 cm short of its place); the servo begins palm_servo_after_s after the placement
@@ -2407,21 +2317,6 @@ struct FSandboxLifeTuning
 	double StirGlanceFrom = 0.0;
 	double StirGlanceEveryS = 0.0;
 	double StirGlanceS = 0.0;
-	/**
-	 * The head kept level (theme T2 of the audit: "the neck folds to its end stop"; the owner before it: "the head wobbles a lot").
-	 * Above 0, while the body is upright and its pose is its own, the neck's target is turned against the chest's tilt from the
-	 * vertical by this share of it (1 keeps the head's top up whatever the trunk does), at most head_level_max_deg, following the
-	 * chest with head_level_follow_s (a reflex's lag), coming in over head_level_in_s and going over head_level_out_s once the body
-	 * is no longer on its feet (short: eased out over 0.3 s through a fall, it changed how the body came down over the table, and
-	 * two get-ups there lost their first attempt five times of five). A person's head stays level
-	 * and late while the trunk is thrown about; without this the neck's target leans with the chest and the head's own weight
-	 * takes it further. 0: none, as before.
-	 */
-	double HeadLevel = 0.0;
-	double HeadLevelMaxDeg = 0.0;
-	double HeadLevelFollowS = 0.0;
-	double HeadLevelInS = 0.0;
-	double HeadLevelOutS = 0.0;
 	/**
 	 * What a body does while nothing happens (theme T5 of the audit: "a statue on a loop"). A body counts as calm while it stands
 	 * with its own pose, nothing pushes or holds it and no hit was felt for idle_after_s. The pauses and the sizes are drawn from the
@@ -2741,14 +2636,6 @@ struct FSandboxLifeTuning
 	double StraddleForeCm = 0.0;
 	double StraddleBelowNs = 0.0;
 	/**
-	 * The arms against the stepping leg (theme T3 of the audit: in a stagger both arms go out as one mirror pair and hold it for
-	 * half a second to a second, through the steps). Above 0, while a foot of a step is in the air the balance pose of the arm on
-	 * that foot's side is 1 - arm_swing of itself and the other arm's 1 + arm_swing, as a walking person's arm goes against the
-	 * leg; each comes in and goes over arm_swing_in_s. 0: both arms alike, as before.
-	 */
-	double ArmSwing = 0.0;
-	double ArmSwingInS = 0.0;
-	/**
 	 * A rising body that is struck stops and looks (theme T6 of the audit: a punch of 30 N*s at a body on its knees gave the same
 	 * film as no punch). rise_hit 1: a hit of rise_hit_from_ns or more felt while getting up holds the clip where it is for
 	 * rise_hit_pause_s and lets it run again over rise_hit_back_s, and the head turns toward where the blow came from as a standing
@@ -2797,12 +2684,6 @@ struct FSandboxWeightTuning
 	 * an integrator of the spring's error.)
 	 */
 	double LegsBy = 0.0;
-	/**
-	 * The ankle strategy as torques (0 or 1): the shift of the centre of pressure it asks for is a shift of where the floor
-	 * pushes the feet that the leg torques are worked out from, bounded by the soles, and not a turn of the ankles' targets.
-	 * With LegsBy 1.
-	 */
-	double AnkleAsTorque = 0.0;
 	/**
 	 * How much of what the assist wants of the pelvis, the chest and the head of an upright body is given by the legs and the
 	 * trunk (0 to 1) and not by the world: a horizontal force and an upright torque are a push of the floor at a shifted
@@ -3121,14 +3002,12 @@ struct FSandboxGetUpTuning
 	 */
 	double FitSurface = 0.0;
 	/**
-	 * FR-63 (decision 146; the seventh window): 1: a body whose pelvis is OverSurfaceCm or more over the floor last stood on while both
-	 * feet are within OverFeetCm of it (bent over a tabletop with its feet on the floor, or slumped on a seat) gets up by the part of a
-	 * clip that fits it wherever it lies in the clip (the matcher's window the whole clip, no cost for a late start), laid on the floor
-	 * under its feet, not on what the pelvis lies on: a body over the table straightens up from it as the clips' last second does. 0:
-	 * every get-up begins within the clips' first MatchWindowS on what the pelvis lies on (a body over the table was given up at its
-	 * first tick until it slid off). cm.
+	 * FR-63 (decision 146; the seventh window): a body over a surface is one whose pelvis is OverSurfaceCm or more over the floor last
+	 * stood on while both feet are within OverFeetCm of it (bent over a tabletop with its feet on the floor, or slumped on a seat). After
+	 * its palms on a tabletop (TablePalms) it gets up by the part of a clip that fits it wherever it lies in the clip (the matcher's window
+	 * the whole clip, no cost for a late start), laid on the floor under its feet, not on what the pelvis lies on. (Its switch for every
+	 * such body, getup.over_surface, was 0 in the files and went by decision 584: FR-63 is to be built anew, with the hands.) cm.
 	 */
-	double OverSurface = 0.0;
 	double OverSurfaceCm = 0.0;
 	double OverFeetCm = 0.0;
 	/** Such a body is matched by its feet and knees alone against the clips' keys from OverFromS on (the part that straightens up), and
@@ -3161,7 +3040,7 @@ struct FSandboxGetUpTuning
 	double OverLostCm = 0.0;
 	/**
 	 * Decision 202 (FR-63; decisions 146, 185): a body that lies bent over a tabletop gets up leaning on it with its palms. TablePalms 1:
-	 * such a body (OverSurface's test: its pelvis OverSurfaceCm over the floor under it, both feet within OverFeetCm of that floor and both
+	 * such a body (the over-surface test: its pelvis OverSurfaceCm over the floor under it, both feet within OverFeetCm of that floor and both
 	 * shins OverShinsCm over it) with a fixed surface under a shoulder begins its get-up by laying each palm that finds the surface on it:
 	 * TablePalmOutCm out from under its shoulder and TablePalmBackCm toward its hips, the fingers along the trunk, the body held in the pose
 	 * it lay in while the muscles come up; the palm comes over TablePalmBlendS to TablePalmApproachCm above the surface, goes down over
@@ -3215,7 +3094,7 @@ struct FSandboxGetUpTuning
 	double TablePalmElbowFore = 0.0;
 	/**
 	 * Decision 202, the push (with TablePalms; decision 209: palms are never laid without the get-up they lead to): the clip that follows is
-	 * the over-surface one (as OverSurface), its start crossed from the pose the body lay in over TablePushS (the trunk over the whole of it,
+	 * the over-surface one (as OverSurfaceCm above), its start crossed from the pose the body lay in over TablePushS (the trunk over the whole of it,
 	 * the legs from TablePushLegsAt of it on), the clip's clock waiting for the cross; the palms stay where they lie and the carry leaves
 	 * their arms; each palm is let go over TableReleaseS once its wrist is TableReleaseShare of the arm's length from its shoulder, or at the
 	 * cross's end. s.

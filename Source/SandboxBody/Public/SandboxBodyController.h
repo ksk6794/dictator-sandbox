@@ -55,8 +55,6 @@ class FSandboxProneLegs;
 class FSandboxSupineArms;
 class FSandboxLieRest;
 class FSandboxIdleLife;
-class FSandboxHeadLevel;
-class FSandboxArmSwing;
 class FSandboxBodySetup;
 class FSandboxBodyLimbs;
 class FSandboxBodyGaze;
@@ -264,8 +262,6 @@ public:
 	/** The fastest a thing came at the head of an upright body in the run, m/s, and the knockdowns by that speed (reactions.knockdown_head_from_mps). */
 	double GetHeadComesMaxMps() const { return Telemetry.HeadComesMaxMps; }
 	int32 GetKnockdownBySpeedCount() const { return Telemetry.KnockdownsBySpeed; }
-	/** L4, on the floor (reactions.lying_flinch): hits that a lying body felt as a flinch. */
-	int32 GetLyingFlinchCount() const { return LyingFlinches; }
 	double GetMaxHeadHitNs() const { return Telemetry.MaxHeadHitNs; }
 
 	/**
@@ -658,11 +654,8 @@ private:
 	TArray<const FSandboxBodyBehaviour*> ShapeLayers;
 	/** Audit 10 (life.stir). */
 	FSandboxStir* Stir = nullptr;
-	/** Audit 10 (life.vary, life.arm_swing). */
+	/** Audit 10 (life.vary). */
 	FSandboxVary* Vary = nullptr;
-	FSandboxArmSwing* ArmSwing = nullptr;
-	/** Audit 10 (life.head_level). */
-	FSandboxHeadLevel* HeadLevel = nullptr;
 	/** Audit 10 (life.idle_look, life.idle_shift, life.hurt_leg's shift). */
 	FSandboxIdleLife* IdleLife = nullptr;
 	/** Audit 10 (life.lie_rest): made always. */
@@ -750,9 +743,7 @@ private:
 	friend class FSandboxSupineArms;
 	friend class FSandboxLieRest;
 	friend class FSandboxIdleLife;
-	friend class FSandboxHeadLevel;
 	friend class FSandboxVary;
-	friend class FSandboxArmSwing;
 	friend class FSandboxBodySetup;
 	friend class FSandboxBodyLimbs;
 	friend class FSandboxBodyGaze;
@@ -891,7 +882,7 @@ private:
 	/** While a clip is being chosen (getup.fit_surface): the floor the matcher lays it on. */
 	bool bChoosingFloorSet = false;
 	double ChoosingFloorZ = 0.0;
-	/** FR-63 (getup.over_surface): the attempt being chosen is of a body over a surface with its feet on the floor. */
+	/** FR-63 (decision 146): the attempt being chosen is of a body over a surface with its feet on the floor. */
 	bool bChoosingOverSurface = false;
 	/** Which of the mesh's bodies touched the world in the last step (getup.fit_free_z only), by body index. */
 	TArray<bool> TouchedWorld;
@@ -915,8 +906,8 @@ private:
 	/** The mesh's own space when the body was started: the space a clip's root is in for a body that stands as this one stood. */
 	FTransform StartSpace = FTransform::Identity;
 	/**
-	 * Decision 202 (getup.table_palms, table_push): whether the body lies over a surface with its feet on the floor (getup.over_surface's
-	 * test), and the floor under it. Read only.
+	 * Decision 202 (getup.table_palms, table_push): whether the body lies over a surface with its feet on the floor (the
+	 * over-surface test of getup.over_surface_cm, over_feet_cm and over_shins_cm), and the floor under it. Read only.
 	 */
 	bool IsOverSurface(double& OutFloorZ, bool bLog) const;
 	bool bTableArmWasStrong = false;
@@ -1343,12 +1334,6 @@ private:
 	double RiseHitS = -1.0;
 	/** The guarding arm (N5 step 5): which hand (-1 none), until when, toward what, and where its point was last. */
 	int32 GuardSide = -1;
-	/** L7 (perception.guard_both): the second guarding arm, -1 none, whether it has been placed, its last point, the threat's way. */
-	int32 GuardSecond = -1;
-	bool bGuardSecondPlaced = false;
-	FVector GuardSecondPointCm = FVector::ZeroVector;
-	/** The second arm was let go to a hand that took hold of it: not raised again in this guard. */
-	bool bGuardSecondBlocked = false;
 	/** The nearest noticed fist's gap to the face this tick (-1: none), each arm's ready and face levels (0 to 1, eased), placed or not, its point. */
 	double GradedFistGapCm = -1.0;
 	double GradedReady[2] = { 0.0, 0.0 };
@@ -1475,8 +1460,6 @@ private:
 	TArray<FWeightBody> WeightBodies;
 	/** The share of the weight the world holds up, smoothed: none in a free fall. */
 	double WeightHeld = 0.0;
-	/** The shift of the centre of pressure that the ankle strategy asks for as torques (balance.ankle_as_torque), cm, with the strategies' lag. */
-	FVector2D StrategyShiftCm = FVector2D::ZeroVector;
 	/** Whether the legs' torques are worked out from a push at a place, so that the strategies and the assist can move that place. */
 	bool IsPushByPlace() const { return Tuning.Weight.LegsBy > 0.5 && IsUpright(); }
 	/** The share of an assist's force and torque that still comes from the world (assist.internal_share). */
@@ -1685,21 +1668,6 @@ private:
 	bool bLookBlowLying = false;
 	/** Whether a knee gives now. */
 	bool IsKneeGiving() const;
-	/**
-	 * L4, on the floor (reactions.lying_flinch): the hit a lying body gives to now: when, which group and body, how hard and which
-	 * way; how many there were; and whether its weakening is on (0.05 s past its end, so that the muscles are handed their strength
-	 * once more).
-	 */
-	double LyingFlinchS = -1.0e9;
-	ESandboxMuscleGroup LyingFlinchGroup = ESandboxMuscleGroup::Spine;
-	FName LyingFlinchBone;
-	FVector LyingFlinchNs = FVector::ZeroVector;
-	int32 LyingFlinches = 0;
-	bool IsLyingFlinching() const;
-	/** L4: whether the state is one a down body's flinch (reactions.lying_flinch, reactions.rising_flinch) is felt in now. */
-	bool InDownFlinchState() const;
-	/** L4: whether a down body's flinch may begin now (a lying one with reactions.lying_flinch; one going down with rising_flinch). */
-	bool MayBeginDownFlinch() const;
 	/** Where the right foot stood from the left one at the start, in the support's frame, cm. */
 	FVector2D StanceRightFromLeft = FVector2D::ZeroVector;
 	/** A regrouping step: the point the capture point is brought to before the foot lifts and held at while it swings (world x, y, cm). */

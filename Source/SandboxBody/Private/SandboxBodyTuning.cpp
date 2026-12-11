@@ -563,11 +563,6 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		OutError = TEXT("life.arm_pull needs arm_pull_s and arm_pull_in_s of 0.05 s or more");
 		return false;
 	}
-	if (Life.HeadLevel > 0.0 && (Life.HeadLevelInS < 0.02 || Life.HeadLevelOutS < 0.02))
-	{
-		OutError = TEXT("life.head_level needs head_level_in_s and head_level_out_s of at least 0.02 s (a turn that comes or goes faster is a jump of the neck's target)");
-		return false;
-	}
 	if (Life.Stir > 0.5 && (Life.StirFadeS <= 0.0 || Life.StirInS < 0.02))
 	{
 		// A stir that never fades would stay for the run; a pose that comes in faster than 0.02 s is a jump of the target (C25).

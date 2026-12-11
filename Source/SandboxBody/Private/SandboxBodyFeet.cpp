@@ -122,35 +122,19 @@ FTransform FSandboxBodyFeet::FrameTransform(USandboxBodyController::EFrame Frame
 	{
 		const FVector Goal = Pelvis.GetLocation();
 		const FVector Now = PelvisNow.GetLocation();
-		// L2, decision 123: from a chosen step's blow until its foot lands the planted legs may yield, so that the body goes
-		// with the push and the step catches it (balance.chosen_step_brake, chosen_step_hold; 1 and 1 are every stagger's).
-		// (Braked and pulled back as in every stagger, the body pushed with 40 N*s into the back went 0.56 m/s at the blow
-		// and 0.07 m/s as the foot came down: the step landed ahead of a body that had stopped, "a push and then a step".)
+		// L2, decision 123: from a chosen step's blow until its foot lands the planted legs yield, so that the body goes with the
+		// push and the step catches it: no pull back toward the stance and no brake. (Braked and pulled back as in every stagger,
+		// the body pushed with 40 N*s into the back went 0.56 m/s at the blow and 0.07 m/s as the foot came down: the step landed
+		// ahead of a body that had stopped, "a push and then a step". The shares of the brake and the pull a chosen step
+		// kept, balance.chosen_step_brake and chosen_step_hold, were 0 in the files and went by decision 584.)
 		const bool bChosenUnderWay = Body.StepChosen.bPending || (Body.Swing.bActive && Body.StepLog.Num() > 0 && Body.StepLog.Last().bChosen);
-		// While the quick follow swings, the leg ahead brakes the body (a brake goes by the speed and cannot turn it round)
-		// and does not pull it back toward the stance it left: the anchors have not yet glided to the new support, and
-		// that pull threw the body back 0.1 s into the follow's swing (it stopped and went back at 0.18 m/s, two more steps).
-		// The slow follow after a chosen step too: a body stopped over its front foot by legs that yielded took its weight
-		// shift in 0.011 s, and the pull back toward the stance it had left took it 60 cm back while the follow swung.
+		// While the quick follow swings, the leg ahead does not pull the body back toward the stance it left: the anchors have not
+		// yet glided to the new support, and that pull threw the body back 0.1 s into the follow's swing (it stopped and went back
+		// at 0.18 m/s, two more steps). The slow follow after a chosen step too: a body stopped over its front foot by legs that
+		// yielded took its weight shift in 0.011 s, and the pull back toward the stance it had left took it 60 cm back while the
+		// follow swung.
 		const bool bQuickFollowSwing = Body.Swing.bActive && Body.StepLog.Num() > 0 && (Body.StepLog.Last().bQuickFollow || (Body.StepLog.Last().bFollow && Body.bFollowAfterChosen));
-		double Hold = (bChosenUnderWay || bQuickFollowSwing) ? Body.Tuning.Balance.ChosenStepHold : 1.0;
-		// And after such a step lands the pull comes back over balance.chosen_step_hold_back_s, as the anchors glide to the
-		// new support. (Back at once as the quick follow came down, the anchor 20 cm behind pulled the body back out of
-		// its new stance: a step of 45 cm back.)
-		if (!Body.Swing.bActive && !Body.StepChosen.bPending && Body.StepLog.Num() > 0 && (Body.StepLog.Last().bChosen || Body.StepLog.Last().bQuickFollow) &&
-			Body.Tuning.Balance.ChosenStepHoldBackS > 0.0 && Body.States.Now == ESandboxBodyState::Stagger)
-		{
-			const double Since = Body.ElapsedS - Body.StepLog.Last().LandS;
-			if (Since >= 0.0 && Since < Body.Tuning.Balance.ChosenStepHoldBackS)
-			{
-				Hold = FMath::Lerp(Body.Tuning.Balance.ChosenStepHold, 1.0, Since / Body.Tuning.Balance.ChosenStepHoldBackS);
-			}
-		}
-		// R4 (balance.asked_step_stance_follow): an asked step that carries the body solves the standing leg nearer to the carried goal.
-		const bool bAskedCarry = Body.Tuning.Balance.AskedStepCarry > 0.0 && Body.Swing.bActive && Body.StepLog.Num() > 0 && Body.StepLog.Last().bAsked &&
-			!Body.StepLog.Last().bChosen && !Body.StepLog.Last().bRegroup;
-		const double StanceFollow = bAskedCarry ? Body.Tuning.Balance.AskedStepStanceFollow : Body.Tuning.Balance.StanceFollow;
-		const double Follow = Frame == USandboxBodyController::EFrame::Here ? 1.0 : (Hold >= 1.0 ? StanceFollow : 1.0 - (1.0 - StanceFollow) * Hold);
+		const double Follow = Frame == USandboxBodyController::EFrame::Here || bChosenUnderWay || bQuickFollowSwing ? 1.0 : Body.Tuning.Balance.StanceFollow;
 		// In a stagger the planted legs also brake the body: the pelvis is solved for behind where it would be by the
 		// body's speed times balance.stagger_damping_s, so that the leg ahead pushes back while the body moves, and
 		// only the pull toward the anchor is left once it stops. (Without it, a step that caught the capture point
@@ -158,9 +142,9 @@ FTransform FSandboxBodyFeet::FrameTransform(USandboxBodyController::EFrame Frame
 		// body on past the leading foot; a pull toward the anchor strong enough to stop it turned the body round and
 		// sent it out the other side.)
 		FVector2D Behind = FVector2D::ZeroVector;
-		if (Frame == USandboxBodyController::EFrame::Stance && Body.States.Now == ESandboxBodyState::Stagger)
+		if (Frame == USandboxBodyController::EFrame::Stance && Body.States.Now == ESandboxBodyState::Stagger && !bChosenUnderWay)
 		{
-			Behind = FVector2D(Body.Sense.Balance.Velocity.X, Body.Sense.Balance.Velocity.Y) * (Body.Tuning.Balance.StaggerDampingS * (bChosenUnderWay ? Body.Tuning.Balance.ChosenStepBrake : 1.0));
+			Behind = FVector2D(Body.Sense.Balance.Velocity.X, Body.Sense.Balance.Velocity.Y) * Body.Tuning.Balance.StaggerDampingS;
 		}
 		Pelvis.SetLocation(FVector(FMath::Lerp(Goal.X, Now.X, Follow) - Behind.X, FMath::Lerp(Goal.Y, Now.Y, Follow) - Behind.Y, Goal.Z));
 	}
@@ -175,7 +159,7 @@ FTransform FSandboxBodyFeet::FrameTransform(USandboxBodyController::EFrame Frame
 }
 
 
-double FSandboxBodyFeet::GlideSeconds(const FVector& From, const FVector& To, bool bLoadedSoles) const
+double FSandboxBodyFeet::GlideSeconds(const FVector& From, const FVector& To) const
 {
 	const double FollowS = Body.Tuning.Balance.AnchorFollowS;
 	const FVector2D Way(To.X - From.X, To.Y - From.Y);
@@ -185,17 +169,10 @@ double FSandboxBodyFeet::GlideSeconds(const FVector& From, const FVector& To, bo
 	{
 		return FollowS;
 	}
-	// The support: both soles, each where it lies (a foot just set down may not be quite on the floor yet). Asked so (the glide that
-	// ends a get-up, with balance.glide_loaded_soles; decision 201), only the soles that carry weight when one does: a foot in the
-	// air is no room.
-	const bool bLoadedOnly = bLoadedSoles && Body.Sense.Balance.bValid && (Body.Sense.Balance.FootForceN[0] > 0.0 || Body.Sense.Balance.FootForceN[1] > 0.0);
+	// The support: both soles, each where it lies (a foot just set down may not be quite on the floor yet).
 	TArray<FVector2D> Points;
 	for (int32 Side = 0; Side < 2; ++Side)
 	{
-		if (bLoadedOnly && Body.Sense.Balance.FootForceN[Side] <= 0.0)
-		{
-			continue;
-		}
 		TArray<FVector2D> Sole;
 		FSandboxBodyProbe::SupportPolygon(Body.Mesh, TArray<FName>{ Body.FootBoneName[Side] }, Body.Tuning.Balance.SoleToleranceCm, Sole);
 		Points.Append(Sole);
@@ -579,7 +556,7 @@ void FSandboxBodyFeet::UpdatePullFoot()
 			Body.PullFootPulledSide = Body.PullFootSide;
 			Body.PullFootPulledS = Body.ElapsedS;
 			++Body.BehaviourView.FootPulls;
-			UE_LOG(LogSandbox, Display, TEXT("SensedBody controller: pulls %s out from under what struck it, %.0f cm, at %.3f s"),
+			UE_LOG(LogSandbox, Display, TEXT("Body controller: pulls %s out from under what struck it, %.0f cm, at %.3f s"),
 				*Body.FootBoneName[Body.PullFootSide].ToString(), Body.Tuning.Life.PullFootOutCm, Body.ElapsedS);
 			Body.PullFootSide = -1;
 			return;
@@ -588,7 +565,7 @@ void FSandboxBodyFeet::UpdatePullFoot()
 	if (Body.ElapsedS - Body.PullFootDueS > GiveUpS)
 	{
 		++Body.BehaviourView.FootPullsDropped;
-		UE_LOG(LogSandbox, Display, TEXT("SensedBody controller: the pull of %s from under what struck it given up at %.3f s"), *Body.FootBoneName[Body.PullFootSide].ToString(), Body.ElapsedS);
+		UE_LOG(LogSandbox, Display, TEXT("Body controller: the pull of %s from under what struck it given up at %.3f s"), *Body.FootBoneName[Body.PullFootSide].ToString(), Body.ElapsedS);
 		Body.PullFootSide = -1;
 	}
 }

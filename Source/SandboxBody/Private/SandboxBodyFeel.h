@@ -89,7 +89,7 @@ private:
 	double TrunkComesMps = 0.0;
 	double TrunkComesS = -1.0e9;
 	double TrunkComesStartS = -1.0e9;
-	/** Decision 501: the fastest a thing with weight, and a hand (no weight), came at the head within one blow, m/s, and when. */
+	/** Decision 501: the fastest a thing with weight came at the head within one blow, m/s, and when. */
 	double HeadThingComesMps = 0.0;
 	double HeadThingComesS = -1.0e9;
 	double HeadThingComesStartS = -1.0e9;
@@ -109,9 +109,4 @@ private:
 	double TrunkLightComesMps = 0.0;
 	double TrunkLightComesS = -1.0e9;
 	double TrunkLightComesStartS = -1.0e9;
-	double HeadHandComesMps = 0.0;
-	double HeadHandComesS = -1.0e9;
-	double HeadHandComesStartS = -1.0e9;
-	/** When the contact began that the lying flinch was told of (HitStartedS then): one contact is one flinch, however many frames it lasts. */
-	double LyingFlinchContactS = -1.0e9;
 };

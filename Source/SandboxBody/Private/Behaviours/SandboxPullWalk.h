@@ -95,6 +95,4 @@ private:
 	FSandboxWalkSpec WalkSpec;
 	bool bWalkSpecTried = false;
 	bool bWalkSpecRead = false;
-	/** Decision 450 (balance.pull_walk_hit_ends): a hit ended a pull's walk; no walk begins until the body stands again. */
-	bool bPullWalkHitEnded = false;
 };

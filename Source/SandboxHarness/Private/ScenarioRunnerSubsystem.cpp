@@ -3458,7 +3458,6 @@ void UScenarioRunnerSubsystem::WriteControlJson(const FFinishState& S, const TSh
 			PerceptionJson->SetNumberField(TEXT("gaze_hold_frames"), Perceived.GazeHoldFrames);
 			PerceptionJson->SetNumberField(TEXT("anticipations"), Perceived.Anticipations);
 			PerceptionJson->SetNumberField(TEXT("guards"), Perceived.Guards);
-			PerceptionJson->SetNumberField(TEXT("guards_both"), Perceived.GuardsBoth);
 			PerceptionJson->SetNumberField(TEXT("guard_arms_held"), Perceived.GuardArmsHeld);
 			PerceptionJson->SetNumberField(TEXT("graded_ready_s"), Perceived.GradedReadyS);
 			PerceptionJson->SetNumberField(TEXT("graded_face_s"), Perceived.GradedFaceS);
@@ -3508,7 +3507,6 @@ void UScenarioRunnerSubsystem::WriteControlJson(const FFinishState& S, const TSh
 			BehaviourJson->SetNumberField(TEXT("stir_max"), Behaviour.StirMax);
 			BehaviourJson->SetNumberField(TEXT("stir_show_max"), Behaviour.StirShowMax);
 			BehaviourJson->SetNumberField(TEXT("stir_glances"), Behaviour.StirGlances);
-			BehaviourJson->SetNumberField(TEXT("head_level_max_deg"), Behaviour.HeadLevelMaxDeg);
 			BehaviourJson->SetNumberField(TEXT("idle_looks"), Behaviour.IdleLooks);
 			BehaviourJson->SetNumberField(TEXT("idle_shifts"), Behaviour.IdleShifts);
 			BehaviourJson->SetNumberField(TEXT("idle_shift_max_cm"), Behaviour.IdleShiftMaxCm);
@@ -3529,8 +3527,6 @@ void UScenarioRunnerSubsystem::WriteControlJson(const FFinishState& S, const TSh
 			BehaviourJson->SetNumberField(TEXT("cover_tired_s"), Behaviour.CoverTiredS);
 			BehaviourJson->SetNumberField(TEXT("cover_peeks"), Behaviour.CoverPeeks);
 			BehaviourJson->SetNumberField(TEXT("cover_peek_max"), Behaviour.CoverPeekMax);
-			BehaviourJson->SetNumberField(TEXT("arm_swing_max"), Behaviour.ArmSwingMax);
-			BehaviourJson->SetNumberField(TEXT("arm_swing_s"), Behaviour.ArmSwingS);
 			BehaviourJson->SetNumberField(TEXT("rise_pace_s"), Behaviour.RisePaceS);
 			BehaviourJson->SetNumberField(TEXT("rise_pace_least"), Behaviour.RisePaceLeast);
 			BehaviourJson->SetNumberField(TEXT("rise_hits"), Behaviour.RiseHits);
@@ -4308,7 +4304,6 @@ void UScenarioRunnerSubsystem::WriteControlJson(const FFinishState& S, const TSh
 		// The fastest a thing came at the head of the upright body (read only), and the knockdowns by that speed (reactions.knockdown_head_from_mps).
 		ControlJson->SetNumberField(TEXT("head_comes_upright_mps"), Controller->GetHeadComesMaxMps());
 		ControlJson->SetNumberField(TEXT("knockdowns_by_speed"), Controller->GetKnockdownBySpeedCount());
-		ControlJson->SetNumberField(TEXT("lying_flinches"), Controller->GetLyingFlinchCount());
 		// C47: every blow and push of the scenario, with how far the struck body went in the 0.2 s after it began.
 		Trackers->Blows.Write(*ControlJson);
 		ControlJson->SetNumberField(TEXT("max_head_hit_ns"), Controller->GetMaxHeadHitNs());

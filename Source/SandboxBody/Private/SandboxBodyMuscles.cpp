@@ -59,7 +59,7 @@ void FSandboxBodyMuscles::UpdateWeight(double DeltaTime)
 	{
 		bWanted = bWanted || Body.Tuning.Muscle(static_cast<ESandboxMuscleGroup>(Group)).WeightShare > 0.0;
 	}
-	bWanted = bWanted || Body.Tuning.Weight.AnkleAsTorque > 0.5 || Body.Tuning.Weight.InternalShare > 0.0;
+	bWanted = bWanted || Body.Tuning.Weight.InternalShare > 0.0;
 	if (!bWanted && !Body.bWeightOn)
 	{
 		return;
@@ -172,7 +172,7 @@ void FSandboxBodyMuscles::UpdateWeight(double DeltaTime)
 		const double LoadN = FootPushN[0] + FootPushN[1];
 		// Feet that bear a fifth of the weight between them stand on the floor (a fixed design constant, decision 261).
 		constexpr double StandingShare = 0.2;
-		if (Body.IsUpright() && LoadN > StandingShare * Body.WeightN && (Body.Tuning.Weight.InternalShare > 0.0 || Body.Tuning.Weight.AnkleAsTorque > 0.5))
+		if (Body.IsUpright() && LoadN > StandingShare * Body.WeightN && Body.Tuning.Weight.InternalShare > 0.0)
 		{
 			FVector ForceN = FVector::ZeroVector;
 			FVector TorqueNm = FVector::ZeroVector;
@@ -230,7 +230,7 @@ void FSandboxBodyMuscles::UpdateWeight(double DeltaTime)
 			const USandboxBodyController::FAssist* Pelvis = Body.FindPelvisAssist();
 			const FSandboxSensedBody* PelvisBody = Pelvis ? Body.SenseBody(Pelvis->Bone) : nullptr;
 			const double HeightM = PelvisBody ? FMath::Max(PelvisBody->GetCOMPosition().Z - Body.Sense.Balance.SupportHeightCm, 0.0) * 0.01 : 0.0;
-			FVector2D ShiftCm2 = Body.StrategyShiftCm;
+			FVector2D ShiftCm2 = FVector2D::ZeroVector;
 			ShiftCm2 += FVector2D(-TorqueNm.Y, TorqueNm.X) * (100.0 / LoadN);
 			ShiftCm2 -= FVector2D(ForceN.X, ForceN.Y) * (HeightM * 100.0 / LoadN);
 			const FVector2D Place = (FootPushAt[0] * FootPushN[0] + FootPushAt[1] * FootPushN[1]) / LoadN + ShiftCm2;
@@ -527,7 +527,7 @@ void FSandboxBodyMuscles::RequestTone(ESandboxTone Level, double Seconds)
 {
 	Body.AskedTone = Seconds > 0.0 ? static_cast<int32>(Level) : -1;
 	AskedToneUntilS = Body.ElapsedS + Seconds;
-	UE_LOG(LogSandbox, Display, TEXT("SensedBody controller: tone %d asked for %.2f s at %.3f s"), Body.AskedTone, Seconds, Body.ElapsedS);
+	UE_LOG(LogSandbox, Display, TEXT("Body controller: tone %d asked for %.2f s at %.3f s"), Body.AskedTone, Seconds, Body.ElapsedS);
 }
 
 
@@ -879,13 +879,6 @@ double FSandboxBodyMuscles::MuscleScale(ESandboxMuscleGroup Group) const
 		const bool bHit = Group == Body.FlinchGroup && Body.FlinchStartedS >= Body.States.EnteredS && Body.Tuning.Reactions.FlinchRecoveryS > 0.0;
 		const double Recovered = bHit ? FMath::Clamp((Body.ElapsedS - Body.FlinchStartedS) / Body.Tuning.Reactions.FlinchRecoveryS, 0.0, 1.0) : 1.0;
 		return Body.PartBodyStateFlow->GetUpEase() * FMath::Lerp(Body.Tuning.Reactions.FlinchWeakening, 1.0, Recovered);
-	}
-	// L4, on the floor (reactions.lying_flinch): a body that lies gives at the struck group as a standing one does (1, exactly,
-	// with no such hit).
-	if (Body.InDownFlinchState() && Body.LyingFlinches > 0 && Group == Body.LyingFlinchGroup &&
-		Body.Tuning.Reactions.FlinchRecoveryS > 0.0 && Body.ElapsedS - Body.LyingFlinchS < Body.Tuning.Reactions.FlinchRecoveryS)
-	{
-		return FMath::Lerp(Body.Tuning.Reactions.FlinchWeakening, 1.0, FMath::Clamp((Body.ElapsedS - Body.LyingFlinchS) / Body.Tuning.Reactions.FlinchRecoveryS, 0.0, 1.0));
 	}
 	// A flinch that turns into a stagger keeps its weakening: it fades by its own clock from the hit, so that the
 	// change of state does not hand the hit muscles their full strength back in one step.

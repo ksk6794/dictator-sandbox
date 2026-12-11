@@ -678,11 +678,9 @@ if ($suiteFacts.Count -gt 0) {
     $freedAfter = @(Values $dragStruggles 'freed_after_s')
     Row 'C35' 'Dragged, it struggles by chance and breaks free by mechanics' "a struggle drawn in $struggled of $($drags.Count) drags (the drag_lying_* of $suiteSays, one seed each; $(Left-Suite 'drag_lying_*')); free after $(Num (Least $freedAfter)) to $(Num (Most $freedAfter)) s in $($freedAfter.Count); the stand of drags on seeds is not built" 'not found' 'struggles in 40 to 60% of drags; 35 to 65% of attempts free it' @() @{ struggled = $struggled; drags = $drags.Count }
 
-    $guardBoth = @(Of-Suite 'guard_both_*')
-    $guardsBoth = @($guardBoth | Where-Object { [double]$_.perception.guards_both -gt 0 }).Count
     $guardAll = @(Of-Suite 'guard_*')
     $falseAlarms = [double](@($guardAll | ForEach-Object { [double]$_.perception.false_alarms }) | Measure-Object -Sum).Sum
-    Row 'C36' 'Hands near the face are guarded with both arms' "both forearms raised in $guardsBoth of $($guardBoth.Count) guard_both_* ($(Left-Suite 'guard_both_*')), $(Num $falseAlarms 'F0') false alarms in the $($guardAll.Count) guard_* ($suiteSays, $(Left-Suite 'guard_*')); the forearms' distance from the line of the hand to the face not read" 'the defensive space ends 20 to 40 cm from the face' 'both forearms within 10 cm of the line within 0.5 s; nothing beyond 40 cm' @() @{ both = $guardsBoth; false_alarms = $falseAlarms }
+    Row 'C36' 'Hands near the face are guarded with both arms' "the event guard's second forearm went by decision 584 with its scenarios (both arms rise with the graded guard, C50's guard_graded_*); $(Num $falseAlarms 'F0') false alarms in the $($guardAll.Count) guard_* ($suiteSays, $(Left-Suite 'guard_*')); the forearms' distance from the line of the hand to the face not read" 'the defensive space ends 20 to 40 cm from the face' 'both forearms within 10 cm of the line within 0.5 s; nothing beyond 40 cm' @() @{ false_alarms = $falseAlarms }
 } else {
     Row 'C34' 'The protective pose covers the place' $noSuite 'not found' 'within 0.6 s' @()
     Row 'C35' 'Dragged, it struggles by chance and breaks free by mechanics' $noSuite 'not found' 'struggles in 40 to 60% of drags; 35 to 65% of attempts free it' @()

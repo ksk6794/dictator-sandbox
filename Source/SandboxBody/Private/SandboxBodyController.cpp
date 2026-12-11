@@ -42,7 +42,6 @@
 #include "Behaviours/SandboxDownLimbs.h"
 #include "Behaviours/SandboxLieRest.h"
 #include "Behaviours/SandboxIdleLife.h"
-#include "Behaviours/SandboxHeadLevel.h"
 #include "Behaviours/SandboxVary.h"
 #include "Animation/AnimSequence.h"
 #include "AnimationRuntime.h"
@@ -1063,31 +1062,6 @@ bool USandboxBodyController::IsIntoBelly(FName Bone, const FVector& PointCm, con
 	return FVector::DotProduct(HitNs.GetSafeNormal(), Forward) < -0.5;
 }
 
-bool USandboxBodyController::InDownFlinchState() const
-{
-	if (States.Now == ESandboxBodyState::Lying)
-	{
-		// (A flinch begun as it went down, reactions.rising_flinch, runs out its recovery lying: let go in a tick it was a target's jump.)
-		return Tuning.Reactions.LyingFlinch > 0.5 || (Tuning.Reactions.RisingFlinch > 0.5 && IsLyingFlinching());
-	}
-	// (A body that gets up has its own flinch, FeelFrame's: what was missing is the fall from an attempt it gave up.)
-	return Tuning.Reactions.RisingFlinch > 0.5 && States.Now == ESandboxBodyState::Falling && (bProtectGivenUp || bAfraidGivenUp || bOfferedGivenUp);
-}
-
-bool USandboxBodyController::MayBeginDownFlinch() const
-{
-	if (States.Now == ESandboxBodyState::Lying)
-	{
-		return Tuning.Reactions.LyingFlinch > 0.5;
-	}
-	return InDownFlinchState();
-}
-
-bool USandboxBodyController::IsLyingFlinching() const
-{
-	return LyingFlinches > 0 && ElapsedS - LyingFlinchS <= Tuning.Reactions.FlinchRecoveryS + 0.05;
-}
-
 bool USandboxBodyController::IsKneeGiving() const
 {
 	for (int32 Side = 0; Side < 2; ++Side)
@@ -1697,11 +1671,6 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 		// L2 (reactions.knee_give): the leg that gives regains its strength every tick.
 		PartBodyMuscles->PushTuningToControls();
 	}
-	else if (IsLyingFlinching())
-	{
-		// L4, on the floor (reactions.lying_flinch): the struck group regains its strength every tick, and once more after.
-		PartBodyMuscles->PushTuningToControls();
-	}
 	else if (PartBodyPalms->IsPalmArmStrong())
 	{
 		// L3 (behaviour.palm_arm_strength): the arm that lays its palm gains and loses its strength with the hold's weight, every
@@ -1725,10 +1694,6 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	{
 		Stir->Tick(DeltaTime);
 	}
-	if (HeadLevel)
-	{
-		HeadLevel->Tick(DeltaTime);
-	}
 	if (IdleLife)
 	{
 		IdleLife->Tick(DeltaTime);
@@ -1736,10 +1701,6 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	if (Vary)
 	{
 		Vary->Tick(DeltaTime);
-	}
-	if (ArmSwing)
-	{
-		ArmSwing->Tick(DeltaTime);
 	}
 	if (LieRest)
 	{

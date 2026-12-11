@@ -18,7 +18,6 @@
 #include "Behaviours/SandboxFaceHold.h"
 #include "Behaviours/SandboxDownLimbs.h"
 #include "Behaviours/SandboxLieRest.h"
-#include "Behaviours/SandboxHeadLevel.h"
 #include "Behaviours/SandboxVary.h"
 #include "Animation/AnimSequence.h"
 #include "AnimationRuntime.h"
@@ -207,7 +206,7 @@ void FSandboxBodyPose::ApplyPose(double BlendS)
 	FString Error;
 	if (!Body.PoseRig.Build(*Pose, Bones, Error))
 	{
-		UE_LOG(LogSandbox, Error, TEXT("SensedBody controller keeps its pose: %s"), *Error);
+		UE_LOG(LogSandbox, Error, TEXT("Body controller keeps its pose: %s"), *Error);
 		return;
 	}
 	// L6 again (decision 193): first the limbs go to their supports, the trunk and the head held as the body lay (FSandboxGetUp::StartRoll).
@@ -282,16 +281,6 @@ void FSandboxBodyPose::UpdatePoseTurns()
 		ScaleSideTurns(Turns);
 		GiveStruck(Body.FlinchBone, Body.FlinchImpulseNs, Weight);
 	}
-	// L4, on the floor (reactions.lying_flinch): the struck part of a body that lies gives way along the hit as a standing body's
-	// does, by the same angle and clock; the flinch's pose itself is a standing body's and is not asked of it.
-	if (Body.InDownFlinchState() && Body.LyingFlinches > 0 && Body.Tuning.Reactions.FlinchRecoveryS > 0.0 &&
-		Body.ElapsedS - Body.LyingFlinchS < Body.Tuning.Reactions.FlinchRecoveryS)
-	{
-		const FSandboxReactionTuning& Reactions = Body.Tuning.Reactions;
-		const double Weight = FMath::Clamp(Body.LyingFlinchNs.Size() / Reactions.FlinchPoseFullNs, 0.0, 1.0) *
-			FMath::Clamp(1.0 - (Body.ElapsedS - Body.LyingFlinchS) / Reactions.FlinchRecoveryS, 0.0, 1.0);
-		GiveStruck(Body.LyingFlinchBone, Body.LyingFlinchNs, Weight);
-	}
 	// Anticipation (N5): the flinch's pose before the contact, eased in and out by its own clock. Once the hit's own flinch is on, only
 	// what this one has beyond it is added: the two are the same pose, and laid on each other they asked for twice of it.
 	const double AnticipateExtra = FMath::SmoothStep(0.0, 1.0, Body.Perceiver->AnticipateWeight) - FlinchPoseWeightNow;
@@ -312,15 +301,6 @@ void FSandboxBodyPose::UpdatePoseTurns()
 		const FQuat InComponent = (FQuat(FVector::ZAxisVector, FMath::DegreesToRadians(Body.GazeYawDeg)) * FQuat(FVector::XAxisVector, FMath::DegreesToRadians(Body.GazePitchDeg))).GetNormalized();
 		const FQuat Look = (Body.NeckRefRotation.Inverse() * InComponent * Body.NeckRefRotation).GetNormalized();
 		MergeTurn(Turns, Body.NeckMeshIndex, Look);
-	}
-	// Audit 10 (life.head_level): the neck turned against the chest's tilt, so that the head stays level while the trunk leans.
-	FVector LevelAxis;
-	double LevelAngle = 0.0;
-	if (Body.HeadLevel && Body.NeckMeshIndex != INDEX_NONE && Body.HeadLevel->NeckAsk(LevelAxis, LevelAngle))
-	{
-		const FQuat InComponent(LevelAxis, LevelAngle);
-		MergeTurn(Turns, Body.NeckMeshIndex, (Body.NeckRefRotation.Inverse() * InComponent * Body.NeckRefRotation).GetNormalized());
-		Body.BehaviourView.HeadLevelMaxDeg = FMath::Max(Body.BehaviourView.HeadLevelMaxDeg, FMath::RadiansToDegrees(LevelAngle));
 	}
 	// Doubled over: the pose of it, as much as is on now (FeelFrame), on top of whatever else turns the joints.
 	if (Body.DoubledWeight > 0.0)
@@ -738,11 +718,9 @@ void FSandboxBodyPose::UpdateFingers(double DeltaTime)
 }
 
 
-void FSandboxBodyPose::ScaleSideTurns(TArray<FSandboxPoseTurn>& Turns, bool bWithSwing) const
+void FSandboxBodyPose::ScaleSideTurns(TArray<FSandboxPoseTurn>& Turns) const
 {
-	const double Arms[2] = { Body.Vary ? Body.Vary->Arm(0) : 1.0, Body.Vary ? Body.Vary->Arm(1) : 1.0 };
-	const double Swung[2] = { Body.ArmSwing ? Body.ArmSwing->Now(0) : 1.0, Body.ArmSwing ? Body.ArmSwing->Now(1) : 1.0 };
-	const double Scales[2] = { Arms[0] * (bWithSwing ? Swung[0] : 1.0), Arms[1] * (bWithSwing ? Swung[1] : 1.0) };
+	const double Scales[2] = { Body.Vary ? Body.Vary->Arm(0) : 1.0, Body.Vary ? Body.Vary->Arm(1) : 1.0 };
 	if (Scales[0] == 1.0 && Scales[1] == 1.0)
 	{
 		return;
@@ -849,7 +827,7 @@ void FSandboxBodyPose::UpdateHeld(double DeltaTime)
 			Body.ChooseFallWay();
 		}
 		ApplyPose();
-		UE_LOG(LogSandbox, Display, TEXT("SensedBody controller: %s at %.3f s"),
+		UE_LOG(LogSandbox, Display, TEXT("Body controller: %s at %.3f s"),
 			Body.bHeldUp ? TEXT("held up (nothing touched and no way down): the fall's pose is let go and the body hangs")
 				: bTouched ? TEXT("no longer held up (the body touches the world): the fall's pose again") : TEXT("no longer held up (the body comes down): the fall's pose again"),
 			Body.ElapsedS);

@@ -14,7 +14,6 @@
 #include "Behaviours/SandboxFallBlend.h"
 #include "Behaviours/SandboxFear.h"
 #include "Behaviours/SandboxGetUp.h"
-#include "Behaviours/SandboxHeadLevel.h"
 #include "Behaviours/SandboxHeldArms.h"
 #include "Behaviours/SandboxHoldHand.h"
 #include "Behaviours/SandboxHurtTrunk.h"
@@ -456,7 +455,7 @@ bool FSandboxStirVaryDecisionTest::RunTest(const FString& Parameters)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSandboxIdleLookDecisionTest, "DictatorSandbox.Body.Decisions.IdleLookAndArmSwing", DecisionTestFlags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSandboxIdleLookDecisionTest, "DictatorSandbox.Body.Decisions.IdleLook", DecisionTestFlags)
 bool FSandboxIdleLookDecisionTest::RunTest(const FString& Parameters)
 {
 	// Audit 10 (life.idle_look): a look about ends by anything that happens; its angles and time from three draws.
@@ -477,10 +476,6 @@ bool FSandboxIdleLookDecisionTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("the longest look"), ForS, 2.8, 1e-9);
 	FSandboxIdleLife::LookFromDraws(0.25, 0.5, 0.5, 30.0, 12.0, 2.0, Yaw, Pitch, ForS);
 	TestTrue(TEXT("to the right, never under a third"), Yaw < -10.0 + 1e-9);
-	// Audit 10 (life.arm_swing): the stepping side's arm less, the other more.
-	TestEqual(TEXT("the stepping side"), FSandboxArmSwing::SwingGoal(0.3, true), 0.7, 1e-12);
-	TestEqual(TEXT("the other"), FSandboxArmSwing::SwingGoal(0.3, false), 1.3, 1e-12);
-	TestEqual(TEXT("no swing"), FSandboxArmSwing::SwingGoal(0.0, true), 1.0);
 	return true;
 }
 
@@ -579,8 +574,8 @@ bool FSandboxBraceLeanTest::RunTest(const FString& Parameters)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSandboxFollowHeadLevelTest, "DictatorSandbox.Body.Decisions.FollowAndHeadLevel", DecisionTestFlags)
-bool FSandboxFollowHeadLevelTest::RunTest(const FString& Parameters)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSandboxFollowDecisionTest, "DictatorSandbox.Body.Decisions.Follow", DecisionTestFlags)
+bool FSandboxFollowDecisionTest::RunTest(const FString& Parameters)
 {
 	// L2 (balance.follow_step): a follow due lapses after a second or when the body is not its own to step; it is taken once ready.
 	TestFalse(TEXT("due, upright, free"), FSandboxRegroup::FollowLapses(true, true, false, 5.5, 5.0, false));
@@ -593,14 +588,6 @@ bool FSandboxFollowHeadLevelTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("a step under way"), FSandboxRegroup::FollowReady(5.1, 5.0, true, true, false, false, true, 300.0, 250.0));
 	TestFalse(TEXT("one foot off the floor"), FSandboxRegroup::FollowReady(5.1, 5.0, true, false, false, false, true, 550.0, 0.0));
 	TestFalse(TEXT("standing again"), FSandboxRegroup::FollowReady(5.1, 5.0, false, false, false, false, true, 300.0, 250.0));
-	// Audit 10 (life.head_level): the head kept level on its feet, let go slowly on them and at once off them.
-	TestTrue(TEXT("on its feet, free"), FSandboxHeadLevel::Levels(1.0, true, false, true, true, false, false));
-	TestFalse(TEXT("a guard up"), FSandboxHeadLevel::Levels(1.0, true, false, true, true, true, false));
-	TestFalse(TEXT("pushed"), FSandboxHeadLevel::Levels(1.0, true, false, true, true, false, true));
-	TestFalse(TEXT("off its feet"), FSandboxHeadLevel::Levels(1.0, false, false, true, true, false, false));
-	TestEqual(TEXT("in"), FSandboxHeadLevel::EaseS(true, true, 0.4, 0.1), 0.4);
-	TestEqual(TEXT("out on its feet: as slowly"), FSandboxHeadLevel::EaseS(false, true, 0.4, 0.1), 0.4);
-	TestEqual(TEXT("out off them: at its own pace"), FSandboxHeadLevel::EaseS(false, false, 0.4, 0.1), 0.1);
 	return true;
 }
 

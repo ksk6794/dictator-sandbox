@@ -50,11 +50,9 @@ bool FSandboxGetUp::Begin(FString& OutError)
 		{
 			return StartRoll(SideDeg, bOnLeft, bFacingDown, OutError);
 		}
-		// Decision 384 (getup.turn_front): a body on its back turns over a side onto its front first, and rises from there. Not one
-		// that lies over a tabletop or a seat with its feet on the floor: it rises by the part of a clip that fits it.
-		double OverFloorZ = 0.0;
+		// Decision 384 (getup.turn_front): a body on its back turns over a side onto its front first, and rises from there.
 		// (Not a body a hand holds by any part: it gets up as it lies, on the hand it was offered or against the hold, as before the turn.)
-		if (bRead && Body.Tuning.GetUp.TurnFront > 0.5 && !bFacingDown && !Body.bHeldUp && Body.Sense.Holds.Num() == 0 && !(Body.Tuning.GetUp.OverSurface > 0.5 && Body.IsOverSurface(OverFloorZ, true)))
+		if (bRead && Body.Tuning.GetUp.TurnFront > 0.5 && !bFacingDown && !Body.bHeldUp && Body.Sense.Holds.Num() == 0)
 		{
 			return StartRoll(SideDeg, bOnLeft, bFacingDown, OutError);
 		}
@@ -527,11 +525,10 @@ bool FSandboxGetUp::StartClip(bool bNewAttempt, FString& OutError, bool bAfterTa
 	{
 		Body.bChoosingFloorSet = Body.PartBodyClips->SurfaceUnderPelvis(Body.ChoosingFloorZ);
 	}
-	// FR-63 (getup.over_surface; decision 146): a body bent over a tabletop, or slumped on a seat, with both feet on the floor gets up
-	// by the part of a clip that fits it, laid on the floor under its feet.
+	// FR-63 (decision 146) and decision 202, the push from a tabletop: after its palms on the tabletop a body bent over it with both feet
+	// on the floor gets up by the part of a clip that fits it, laid on the floor under its feet.
 	Body.bChoosingOverSurface = false;
-	// (Decision 202, the push from a tabletop: after its palms on the tabletop, the over-surface clip as well.)
-	if (Body.Tuning.GetUp.OverSurface > 0.5 || bAfterTable)
+	if (bAfterTable)
 	{
 		double FloorZ = 0.0;
 		if (Body.IsOverSurface(FloorZ, true))

@@ -144,7 +144,7 @@ void FSandboxBodyStateFlow::UpdateState(float DeltaTime)
 			Body.bStepNeeded = true;
 			if (RestedOffS < Limits.RestStepS - KINDA_SMALL_NUMBER)
 			{
-				UE_LOG(LogSandbox, Display, TEXT("SensedBody controller: at rest for %.2f s with the centre of mass %.1f cm outside the support (capture point %.1f cm %s the whole soles): a step is needed, at %.3f s"),
+				UE_LOG(LogSandbox, Display, TEXT("Body controller: at rest for %.2f s with the centre of mass %.1f cm outside the support (capture point %.1f cm %s the whole soles): a step is needed, at %.3f s"),
 					RestOffSupportS, -Body.Sense.Balance.CenterOfMassMarginCm, FMath::Abs(Body.LastDecisionMarginCm), Body.LastDecisionMarginCm >= 0.0 ? TEXT("inside") : TEXT("outside"), Body.ElapsedS);
 			}
 		}
@@ -192,7 +192,7 @@ void FSandboxBodyStateFlow::UpdateState(float DeltaTime)
 					Body.Stepper->Pending.bActive = false;
 				}
 				Body.Stepper->bShiftHeld = false;
-				UE_LOG(LogSandbox, Display, TEXT("SensedBody controller: %s %.1f %s while staggering from a chosen step chooses another, at %.3f s"),
+				UE_LOG(LogSandbox, Display, TEXT("Body controller: %s %.1f %s while staggering from a chosen step chooses another, at %.3f s"),
 					Body.StepChosen.bLed ? TEXT("a pull of") : TEXT("a blow of"), Body.StepChosen.Ns, Body.StepChosen.bLed ? TEXT("N") : TEXT("N*s"), Body.ElapsedS);
 			}
 			else if (!bCanStep || Body.bStepNeeded || (Body.States.Now == ESandboxBodyState::Stagger && !Body.StepChosen.bBegun) ||
@@ -401,7 +401,7 @@ void FSandboxBodyStateFlow::UpdateState(float DeltaTime)
 			// Held back (decision 18; R10 adds its reasons in CanBeginGetUp): it begins as soon as it may, its rest already lain.
 			if (HeldBackWhy.IsEmpty())
 			{
-				UE_LOG(LogSandbox, Display, TEXT("SensedBody controller: at %.2f s the get-up waits: %s"), Body.ElapsedS, *Why);
+				UE_LOG(LogSandbox, Display, TEXT("Body controller: at %.2f s the get-up waits: %s"), Body.ElapsedS, *Why);
 			}
 			HeldBackWhy = Why;
 		}
@@ -418,7 +418,7 @@ void FSandboxBodyStateFlow::UpdateState(float DeltaTime)
 			if (!Body.GetUpRunner->Begin(Error))
 			{
 				Body.bGetUpBroken = true;
-				UE_LOG(LogSandbox, Error, TEXT("SensedBody controller: the body cannot get up and stays down: %s"), *Error);
+				UE_LOG(LogSandbox, Error, TEXT("Body controller: the body cannot get up and stays down: %s"), *Error);
 				if (Body.bGetUpCommanded)
 				{
 					Body.EndCommand(TEXT("given up: unable"));
@@ -447,7 +447,7 @@ void FSandboxBodyStateFlow::EnterState(ESandboxBodyState NewState, const FString
 	const FSandboxStateTransition Transition = Body.States.Enter(NewState, Body.ElapsedS, Reason);
 	if (!Transition.bAllowed)
 	{
-		UE_LOG(LogSandbox, Warning, TEXT("SensedBody controller: %s to %s is not in the table of transitions (FSandboxBodyStateMachine); made all the same"),
+		UE_LOG(LogSandbox, Warning, TEXT("Body controller: %s to %s is not in the table of transitions (FSandboxBodyStateMachine); made all the same"),
 			FSandboxBodyTuning::StateName(Transition.From), FSandboxBodyTuning::StateName(Transition.To));
 	}
 	if (Body.Stir)
@@ -522,7 +522,7 @@ void FSandboxBodyStateFlow::EnteredTell(const FSandboxStateTransition& Transitio
 {
 	const ESandboxBodyState OldState = Transition.From;
 	const ESandboxBodyState NewState = Transition.To;
-	UE_LOG(LogSandbox, Display, TEXT("SensedBody controller: %s at %.3f s (%s)"), FSandboxBodyTuning::StateName(NewState), Body.ElapsedS, *Reason);
+	UE_LOG(LogSandbox, Display, TEXT("Body controller: %s at %.3f s (%s)"), FSandboxBodyTuning::StateName(NewState), Body.ElapsedS, *Reason);
 	{
 		FSandboxBodyEvent Event;
 		Event.Type = ESandboxBodyEventType::StateChanged;
@@ -573,7 +573,7 @@ void FSandboxBodyStateFlow::EnteredFalling(const FSandboxStateTransition& Transi
 		// The pose of the fall is chosen once, as the fall starts (ApplyTuning below asks for it).
 		Body.ChooseFallWay();
 		static const TCHAR* const WayNames[] = { TEXT("backward"), TEXT("forward"), TEXT("to the left"), TEXT("to the right") };
-		UE_LOG(LogSandbox, Display, TEXT("SensedBody controller: going down %s"), WayNames[static_cast<int32>(Body.FallWay)]);
+		UE_LOG(LogSandbox, Display, TEXT("Body controller: going down %s"), WayNames[static_cast<int32>(Body.FallWay)]);
 	}
 }
 
@@ -586,7 +586,7 @@ void FSandboxBodyStateFlow::EnteredTuning(const FSandboxStateTransition& Transit
 	FString Error;
 	if (!ReadStateTuning(NewTuning, Error) || !Body.ApplyTuning(NewTuning, Error))
 	{
-		UE_LOG(LogSandbox, Error, TEXT("SensedBody controller keeps the previous state's tuning: %s"), *Error);
+		UE_LOG(LogSandbox, Error, TEXT("Body controller keeps the previous state's tuning: %s"), *Error);
 	}
 }
 
@@ -690,8 +690,7 @@ void FSandboxBodyStateFlow::EnteredAssist(const FSandboxStateTransition& Transit
 			Now.SetLocation(FVector(Now.GetLocation().X, Now.GetLocation().Y, Assist.FollowTo.GetLocation().Z));
 			Assist.FollowFrom = Now;
 			Assist.FollowElapsedS = 0.0;
-			Assist.FollowS = Body.PartBodyFeet->GlideSeconds(Assist.FollowFrom.GetLocation(), Assist.FollowTo.GetLocation(),
-				OldState == ESandboxBodyState::GetUp && Body.Tuning.Balance.GlideLoadedSoles > 0.5);
+			Assist.FollowS = Body.PartBodyFeet->GlideSeconds(Assist.FollowFrom.GetLocation(), Assist.FollowTo.GetLocation());
 			// Decision 115: after a stagger, over balance.settle_follow_s when it is set, whatever room the support leaves. (Bounded
 			// by balance.anchor_room_share, the anchors took a body that had stepped back from a blow into its thigh five seconds
 			// to come upright over its new feet: "it stands leaning slightly forward". Every glide that fast made five scenarios fail.)
@@ -703,7 +702,7 @@ void FSandboxBodyStateFlow::EnteredAssist(const FSandboxStateTransition& Transit
 			Body.PartBodySupport->SetAssistTarget(Assist);
 			if (Assist.Slot == USandboxBodyController::EAssistSlot::Pelvis)
 			{
-				UE_LOG(LogSandbox, Display, TEXT("SensedBody controller: the pelvis's anchor glides %.1f cm back over the support in %.2f s"),
+				UE_LOG(LogSandbox, Display, TEXT("Body controller: the pelvis's anchor glides %.1f cm back over the support in %.2f s"),
 					FVector::Dist2D(Assist.FollowFrom.GetLocation(), Assist.FollowTo.GetLocation()), Assist.FollowS);
 			}
 		}

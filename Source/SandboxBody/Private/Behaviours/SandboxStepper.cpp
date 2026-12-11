@@ -71,12 +71,6 @@ void FSandboxStepper::Update(double DeltaTime)
 		FSandboxBodyProbe::SupportPolygon(Body.Mesh, TArray<FName>{ Body.FootBoneName[1 - Pending.Plan.Side] }, Limits.SoleToleranceCm, StanceSole);
 		const FVector2D Point = Body.CaptureWithHeldPush(Body.Sense.Balance);
 		bool bOver = StanceSole.Num() > 0 && FSandboxBodyProbe::MarginInsidePolygon(StanceSole, Point) >= -Limits.StepShiftReadyCm;
-		// R4 (balance.lift_by_com): and the centre of mass itself over the stance sole.
-		if (bOver && Limits.LiftByCom > 0.5)
-		{
-			const double NeedCm = Limits.LiftComInsideCm > 0.0 ? Limits.LiftComInsideCm : -Limits.StepShiftReadyCm;
-			bOver = FSandboxBodyProbe::MarginInsidePolygon(StanceSole, FVector2D(Body.Sense.Balance.CenterOfMass.X, Body.Sense.Balance.CenterOfMass.Y)) >= NeedCm;
-		}
 		if (Pending.Plan.bChosen)
 		{
 			// L2 (balance.chosen_step): a chosen step waits for its weight shift as an asked one does, but no longer than
@@ -621,7 +615,7 @@ void FSandboxStepper::Update(double DeltaTime)
 		// (AQ-20's part, balance.settle_from_higher: from the higher of the two, so that a foot that touched halfway through its swing
 		// does not have its leg's target dropped from the swing's height in a tick: the knee's target 29 degrees in a frame, 483 N*m.)
 		const double TouchedOverCm = FMath::Max(Record.Landed.Z - Body.Swing.Target.Z, 0.0);
-		Body.Placement[Body.Swing.Side].SettleCm = (Limits.SettleSmooth > 0.5 || !bTouched) ? WasPoint[Body.Swing.Side].Z - Body.Swing.Target.Z
+		Body.Placement[Body.Swing.Side].SettleCm = !bTouched ? WasPoint[Body.Swing.Side].Z - Body.Swing.Target.Z
 			: Limits.SettleFromHigher > 0.5 ? FMath::Max(TouchedOverCm, WasPoint[Body.Swing.Side].Z - Body.Swing.Target.Z - Limits.SettleDropMostCm) : TouchedOverCm;
 		Body.Placement[Body.Swing.Side].SettleS = Limits.StepSettleS;
 		// The planned sole where the foot landed: what the decisions count as its support while it settles.
@@ -1179,13 +1173,8 @@ void FSandboxStepper::TickShift(double DeltaTime)
 		const FVector2D AlongCm = Along * FVector2D::DotProduct(ShiftAtLiftCm, Along);
 		ShiftGoalCm = ShiftAtLiftCm - AlongCm * Body.Swing.Descent;
 	}
-	// R4 (balance.asked_step_carry): an asked step carries the body with it as the foot travels.
-	if (Body.Swing.bActive && Body.Tuning.Balance.AskedStepCarry > 0.0 && Body.StepLog.Num() > 0 && Body.StepLog.Last().bAsked && !Body.StepLog.Last().bChosen &&
-		!Body.StepLog.Last().bRegroup)
-	{
-		ShiftGoalCm += FVector2D(Body.Swing.Target.X - Body.Swing.From.X, Body.Swing.Target.Y - Body.Swing.From.Y) * (Body.Tuning.Balance.AskedStepCarry * Body.Swing.Across);
-	}
-	if (Body.Swing.bActive && Body.Tuning.Balance.ChosenStepCarry > 0.0 && Body.StepLog.Num() > 0 && Body.StepLog.Last().bChosen)
+	if (Body.Swing.bActive && Body.Tuning.Balance.ChosenStepCarry
+ > 0.0 && Body.StepLog.Num() > 0 && Body.StepLog.Last().bChosen)
 	{
 		// L2: a chosen step carries the body with it. The pelvis's goal goes the way of the step, by
 		// balance.chosen_step_carry of its length, as the foot travels: the stance leg pushes the body after the foot,
