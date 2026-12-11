@@ -8,6 +8,7 @@ public class SandboxBody : ModuleRules
 	public SandboxBody(ReadOnlyTargetRules Target) : base(Target)
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
+		PrivatePCHHeaderFile = "Private/SandboxBodyPCH.h";
 		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "PhysicsCore", "SandboxCore" });
 		// Json: the motion library's list (Specs/motion_library.json, R2's step 8).
 		PrivateDependencyModuleNames.AddRange(new string[] { "PhysicsControl", "Chaos", "AnimationCore", "Json" });

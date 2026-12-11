@@ -1189,6 +1189,12 @@ The entries that spoil a result in any part without a sign, moved whole from `CL
 
 ## PowerShell, scripts and building
 
+- **A module's private precompiled header takes the place of the engine's shared one.** Includes a file took from the shared one
+  without naming them are gone with it: two of the runner's files lost `UPackage` (decision 583). A file builds with its own includes;
+  the precompiled headers (`SandboxBodyPCH.h`, `SandboxHarnessPCH.h`, `SandboxMeasurePCH.h`) hold the engine's headers only, so an edit of
+  the project's headers does not rebuild them.
+- **A new source file's name is checked against every module's before it is written.** A part named `SandboxBodyStates` overwrote the
+  state machine's `.cpp` and shadowed its public header (point 9, step 5); the link failed, and the part was named `SandboxBodyStateFlow`.
 - **Git Bash turns an argument that begins with `/` into a Windows path.** (2 December 2026.) `-Item
   '/MetaHumanCharacter/Optional/...'` given to a PowerShell script from Git Bash arrived as `C:/Program Files/Git/MetaHumanCharacter/...`;
   the editor found no such asset and the step went on without it (three builds of the MetaHuman with no hair). Set

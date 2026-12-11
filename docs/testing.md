@@ -11518,3 +11518,14 @@ hash the same) and `play.ps1 -Smoke`.
 | 8 | The support and the balance: the balance measured, the margin a decision is made on and the support's frame, the assist's goal, targets, anchors, carry and load, the sign of a fall, the controls' view; 12 functions (`MeasureBalance` and `GetControlView` forward), 2 fields, `FSandboxBodySupport` | 3,070 | 1,756 | 440 the same |
 | 9 | The gaze (the viewers, the looks asked and given, the neck's turn, the face's point; 10 functions, `NearestViewerCm` and `GetLookPoint` forward, 7 fields) and the limbs' one writer (the claims of AQ-12, a write allowed or refused, a limb moved, the poles; 7 functions, 3 fields), `FSandboxBodyGaze` and `FSandboxBodyLimbs` | 2,484 | 1,713 | 440 the same |
 | 10 | The body's start: `Start` (it forwards) and `MakeBehaviours`, the tuning read, the bones found, the muscles and the assist made, the contacts and the tick's halves bound, the behaviours made, `FSandboxBodySetup` | 1,884 | 1,716 | 440 the same |
+
+The controller's `.cpp` 1,884 lines after step 10, under the 2,000 asked; its header 1,716. The build (`bench.ps1 -Builds -Only
+"build_cpp,build_header"`, three passes, against `aq6_unity`): after the split alone (`pt9_split`) the `.cpp`'s edit 11.9 s for 18.7 and the
+header's 25.3 s for 26.9, 6% shorter: an edit of the header still compiles twelve files (the body's four unity files, the runner, the
+measures, the session's, the character's), and each parses the engine's physics and animation headers again. A precompiled header of
+the engine's headers alone, so that an edit of the project's leaves it as it is: the body's (`Source/SandboxBody/Private/SandboxBodyPCH.h`,
+`pt9_pch`) 8.2 s and 21.0 s, 22% shorter; with the harness's and the measures' (`pt9_pch3`) 7.7 s and **17.6 s, 35% shorter**, the longest
+compile the body's third unity file at 11.0 s. A private precompiled header takes the place of the engine's shared one, which brought
+`UPackage` to two of the runner's files: it is in the harness's now. With the headers: the suite against `rev582` 440 the same, 128 unit
+tests, `play.ps1 -Smoke` OK, and `Tools\ship-check.ps1` for the Shipping game (decision 583).
+

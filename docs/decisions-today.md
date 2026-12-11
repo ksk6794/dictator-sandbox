@@ -2,7 +2,7 @@
 
 The owner's decisions as they hold today, by theme, drawn from [the register](decisions.md) on 6 December 2026 by his word (decision
 433). The register stays the history and this page changes none of it: no row is reworded, merged or removed, and no decision is taken
-back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 582 (its status table and counts held to the register by `Tools\check-links.ps1` since AQ-31, decision 556); a later decision that changes a rule names the
+back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 583 (its status table and counts held to the register by `Tools\check-links.ps1` since AQ-31, decision 556); a later decision that changes a rule names the
 line it changes, and the line is brought up to it.
 
 A line is one rule: what holds; "By:" the values with today's figures, or the file that holds it; "Decisions:" the rows that give it,
@@ -1035,7 +1035,7 @@ character.
 - **one-off**: a measurement, an order carried out, or a delegation whose window is over; nothing of it binds today.
 - **open**: its question has no answer yet (see [Open](#open)).
 
-Of the register's 583 rows (582 numbers; two rows carry the number 390): 352 in force, 168 revised, 17 turned back, 46 one-off, 0 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
+Of the register's 584 rows (583 numbers; two rows carry the number 390): 353 in force, 168 revised, 17 turned back, 46 one-off, 0 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
 
 | Decision | Date | Theme | Status | What it is |
 | --- | --- | --- | --- | --- |
@@ -1622,6 +1622,7 @@ Of the register's 583 rows (582 numbers; two rows carry the number 390): 352 in 
 | 580 | 12-11 | headset | in force | DLSS installed behind its switch (0), the cooked game and Insights for the headset's runs, dynamic resolution's largest size; nothing in HeadsetCVars before his yes |
 | 581 | 12-11 | headset | in force | DLSS preset E at 77% on for every run in the headset by the owner's yes in it: 90 frames a second at SteamVR's 120% |
 | 582 | 12-11 | body, balance | in force | AQ-20 on with its refit by the owner's «Включай»: the pose in its own frame and seven values; 14 checks set to 1's figures; C43 out, open; baseline rev582 |
+| 583 | 12-11 | tools, process | in force | The second audit's point 9: the controller in eleven parts, 1,884 lines; three precompiled headers; a header edit's build 35% shorter; no hash moved |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |

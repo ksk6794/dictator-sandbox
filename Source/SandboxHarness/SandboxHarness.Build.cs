@@ -7,6 +7,7 @@ public class SandboxHarness : ModuleRules
 	public SandboxHarness(ReadOnlyTargetRules Target) : base(Target)
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
+		PrivatePCHHeaderFile = "Private/SandboxHarnessPCH.h";
 		// Public: what the module's public headers include (AQ-6); everything else is private.
 		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "Json", "SandboxCore", "SandboxBody", "SandboxInteraction", "SandboxCharacter", "SandboxSession", "SandboxMeasure" });
 		PrivateDependencyModuleNames.AddRange(new string[] { "PhysicsCore", "RHI", "RenderCore", "HeadMountedDisplay", "Chaos" });
