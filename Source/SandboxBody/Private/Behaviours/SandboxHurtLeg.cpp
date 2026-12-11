@@ -1,4 +1,5 @@
 #include "SandboxHurtLeg.h"
+#include "SandboxBodyPalms.h"
 
 #include "SandboxBodyController.h"
 #include "SandboxBodyShared.h"
@@ -70,7 +71,7 @@ void FSandboxHurtLeg::Tick(double DeltaTime)
 			FVector On = BruiseCm;
 			FVector Way = Out;
 			const FVector Inside = bAsBefore ? FMath::Lerp(BruiseCm, ThighNow.GetLocation(), Up) : ThighNow.GetLocation() + Line * (BruiseAlongCm * (1.0 - Up));
-			if (Out.IsNearlyZero() || !Body.FindSurface(*Thigh.Engine, Inside, Out, On, Way))
+			if (Out.IsNearlyZero() || !Body.PartBodyPalms->FindSurface(*Thigh.Engine, Inside, Out, On, Way))
 			{
 				if (bAsBefore)
 				{
@@ -119,12 +120,12 @@ void FSandboxHurtLeg::Tick(double DeltaTime)
 				FarS = bFar ? FarS + DeltaTime : 0.0;
 			}
 		}
-		if (bCan && Body.ElapsedS >= Body.DoubledUntilS && Body.ElapsedS < UntilS && !Body.IsArmHeld(Hand) && Body.PalmRun[Hand].bOn && FarS < FarMostS && Body.UpdatePalm(Hand, DeltaTime))
+		if (bCan && Body.ElapsedS >= Body.DoubledUntilS && Body.ElapsedS < UntilS && !Body.PartBodyPalms->IsArmHeld(Hand) && Body.PalmRun[Hand].bOn && FarS < FarMostS && Body.PartBodyPalms->UpdatePalm(Hand, DeltaTime))
 		{
 			Body.BehaviourView.HurtLegPalmS += DeltaTime;
 			return;
 		}
-		Body.ReleasePalm(Hand);
+		Body.PartBodyPalms->ReleasePalm(Hand);
 		HandSide = -1;
 		return;
 	}
@@ -143,7 +144,7 @@ void FSandboxHurtLeg::Tick(double DeltaTime)
 	}
 	// The hand of that side, once it is free (a guard's or a catch's arm is let go first); one try a hit.
 	const FSandboxSensedBody* Shoulder = Body.SenseBody(Shoulders[Side]);
-	if (!SandboxBodyShared::IsArmFreeForPalm(Shoulder && Shoulder->IsValidBodyInstance(), Body.IsArmHeld(Side), Body.IsHandFree(Side), Body.GuardSide == Side,
+	if (!SandboxBodyShared::IsArmFreeForPalm(Shoulder && Shoulder->IsValidBodyInstance(), Body.PartBodyPalms->IsArmHeld(Side), Body.PartBodyPalms->IsHandFree(Side), Body.GuardSide == Side,
 		Body.PalmRun[Side].bOn, Body.PalmRun[Side].bLetting))
 	{
 		return;
@@ -167,13 +168,13 @@ void FSandboxHurtLeg::Tick(double DeltaTime)
 			Body.ElapsedS, FarCm, Body.ArmLengthCm[Side]);
 		return;
 	}
-	Body.StartPalm(Side, StruckBone, StruckNow.InverseTransformPositionNoScale(On), StruckNow.InverseTransformVectorNoScale(Way), /*bBehind*/ false);
+	Body.PartBodyPalms->StartPalm(Side, StruckBone, StruckNow.InverseTransformPositionNoScale(On), StruckNow.InverseTransformVectorNoScale(Way), /*bBehind*/ false);
 	Body.PalmRun[Side].TiltDeg = Life.HurtLegTiltDeg;
 	UE_LOG(LogSandbox, Display, TEXT("Body controller: lays its %s hand on the hurt %s at %.3f s (%.0f cm from the shoulder)"), Side == 0 ? TEXT("left") : TEXT("right"),
 		*StruckBone.ToString(), Body.ElapsedS, FarCm);
-	if (!Body.UpdatePalm(Side, DeltaTime))
+	if (!Body.PartBodyPalms->UpdatePalm(Side, DeltaTime))
 	{
-		Body.ReleasePalm(Side);
+		Body.PartBodyPalms->ReleasePalm(Side);
 		return;
 	}
 	HandSide = Side;

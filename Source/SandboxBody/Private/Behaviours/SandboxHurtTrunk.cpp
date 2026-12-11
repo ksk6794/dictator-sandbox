@@ -1,4 +1,5 @@
 #include "SandboxHurtTrunk.h"
+#include "SandboxBodyPalms.h"
 #include "SandboxBodyPose.h"
 
 #include "SandboxBodyController.h"
@@ -40,13 +41,13 @@ void FSandboxHurtTrunk::Tick(double DeltaTime)
 		// The hand is out: it stays for hurt_trunk_s, while the body is on its feet, no balance asks for the arm and the palm can be laid.
 		const int32 Hand = HandSide;
 		// (Standing only: a new hit's flinch takes it off, so that the hands are free for a struck face or belly; the second reading.)
-		if (bCan && Body.States.Now == HoldState && Body.ElapsedS >= Body.DoubledUntilS && Body.ElapsedS < UntilS && !Body.IsArmHeld(Hand) && Body.PalmRun[Hand].bOn &&
-			Body.UpdatePalm(Hand, DeltaTime))
+		if (bCan && Body.States.Now == HoldState && Body.ElapsedS >= Body.DoubledUntilS && Body.ElapsedS < UntilS && !Body.PartBodyPalms->IsArmHeld(Hand) && Body.PalmRun[Hand].bOn &&
+			Body.PartBodyPalms->UpdatePalm(Hand, DeltaTime))
 		{
 			Body.BehaviourView.HurtTrunkPalmS += DeltaTime;
 			return;
 		}
-		Body.ReleasePalm(Hand);
+		Body.PartBodyPalms->ReleasePalm(Hand);
 		HandSide = -1;
 		return;
 	}
@@ -90,16 +91,16 @@ void FSandboxHurtTrunk::Tick(double DeltaTime)
 	int32 Side = StruckSide == 0 ? 1 : StruckSide == 1 ? 0 : Across > MiddleCm ? 1 : Across < -MiddleCm ? 0 :
 		Body.PartBodyPose->IdleDraw(FSandboxChance::EPurpose::HurtTrunk, Draws) < 0.5 ? 0 : 1;
 	// Decision 517: a lying body does not send the arm it lies on (as the cover's palms and the held face do not); the other, if free of it.
-	if (bLying && Body.ArmCarries(Side))
+	if (bLying && Body.PartBodyPalms->ArmCarries(Side))
 	{
-		if (Body.ArmCarries(1 - Side))
+		if (Body.PartBodyPalms->ArmCarries(1 - Side))
 		{
 			bTried = true;
 			return;
 		}
 		Side = 1 - Side;
 	}
-	if (Body.IsArmHeld(Side) || !Body.IsHandFree(Side) || Body.GuardSide == Side || Body.PalmRun[Side].bOn || Body.PalmRun[Side].bLetting)
+	if (Body.PartBodyPalms->IsArmHeld(Side) || !Body.PartBodyPalms->IsHandFree(Side) || Body.GuardSide == Side || Body.PalmRun[Side].bOn || Body.PalmRun[Side].bLetting)
 	{
 		return;
 	}
@@ -118,7 +119,7 @@ void FSandboxHurtTrunk::Tick(double DeltaTime)
 	// Decision 517: a lying body's belly or chest is one surface with the trunk's other bodies, as for the cover's palms (on the struck
 	// body's own shape alone the hand on a lying belly stayed 4 cm over it).
 	FName OnBone = StruckBone;
-	const bool bFound = FarCm <= Body.ArmLengthCm[Side] + PalmMiddleCm && !Out.IsNearlyZero() && (bLying && IsTrunkBone(StruckBone) ? Body.FindTrunkSurface(PointCm, Out, OnBone, On, Way) : Body.FindSurface(*Struck->Engine, PointCm, Out, On, Way));
+	const bool bFound = FarCm <= Body.ArmLengthCm[Side] + PalmMiddleCm && !Out.IsNearlyZero() && (bLying && IsTrunkBone(StruckBone) ? Body.PartBodyPalms->FindTrunkSurface(PointCm, Out, OnBone, On, Way) : Body.PartBodyPalms->FindSurface(*Struck->Engine, PointCm, Out, On, Way));
 	const FSandboxSensedBody* OnBody = bFound ? Body.SenseBody(OnBone) : nullptr;
 	if (!OnBody || !OnBody->IsValidBodyInstance())
 	{
@@ -126,7 +127,7 @@ void FSandboxHurtTrunk::Tick(double DeltaTime)
 		return;
 	}
 	const FTransform OnNow = OnBody->GetUnrealWorldTransform();
-	Body.StartPalm(Side, OnBone, OnNow.InverseTransformPositionNoScale(On), OnNow.InverseTransformVectorNoScale(Way), /*bBehind*/ false);
+	Body.PartBodyPalms->StartPalm(Side, OnBone, OnNow.InverseTransformPositionNoScale(On), OnNow.InverseTransformVectorNoScale(Way), /*bBehind*/ false);
 	Body.PalmRun[Side].TiltDeg = Body.Tuning.Life.HurtPalmTiltDeg;
 	// Decision 372 (life.hurt_trunk_elbow_*): the elbow out before the chest. (Down and back by the side, the palm's own way for
 	// a place under the shoulder, the forearm came round the chest's corner and lay against it, 351 contacts in 2.2 s, and the
@@ -134,9 +135,9 @@ void FSandboxHurtTrunk::Tick(double DeltaTime)
 	Body.PalmRun[Side].PoleOwn = FVector(Life.HurtTrunkElbowOut, Life.HurtTrunkElbowFore, -Life.HurtTrunkElbowDown);
 	UE_LOG(LogSandbox, Display, TEXT("Body controller: lays its %s hand on the struck %s at %.3f s (%.0f cm from the shoulder%s)"), Side == 0 ? TEXT("left") : TEXT("right"),
 		*StruckBone.ToString(), Body.ElapsedS, FarCm, bLying ? TEXT(", lying") : TEXT(""));
-	if (!Body.UpdatePalm(Side, DeltaTime))
+	if (!Body.PartBodyPalms->UpdatePalm(Side, DeltaTime))
 	{
-		Body.ReleasePalm(Side);
+		Body.PartBodyPalms->ReleasePalm(Side);
 		return;
 	}
 	HandSide = Side;

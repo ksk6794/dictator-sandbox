@@ -1,4 +1,5 @@
 #include "SandboxPerception.h"
+#include "SandboxBodyPalms.h"
 #include "SandboxBodyPose.h"
 
 #include "SandboxBodyController.h"
@@ -248,7 +249,7 @@ void FSandboxPerception::TickGuard()
 	const FSandboxSeen* Thing = Body.Sense.Seen.FindByPredicate([this](const FSandboxSeen& Each) { return Each.Name == GuardOn; });
 	if (Body.ElapsedS >= GuardUntilS || !Body.IsUpright() || Body.States.Now == ESandboxBodyState::GetUp || Body.IsPosedFromOutside() || !Head || (!Thing && !bGuardPlaced))
 	{
-		Body.StopGuard();
+		Body.PartBodyPalms->StopGuard();
 		return;
 	}
 	// Toward the threat as it is now, guard_reach_cm from the face; where it was last if it is no longer told.
@@ -267,7 +268,7 @@ void FSandboxPerception::TickGuard()
 		const auto PointOf = [&](int32 Side) { return Face + Toward * Look.GuardNearCm + Left * (Side == 0 ? Look.GuardSpreadCm : -Look.GuardSpreadCm) + FVector::UpVector * Look.GuardUpCm; };
 		// A guarding arm that a hand takes hold of is let go to that hand (R2's held arm answers it): the second at once, the first with
 		// the whole guard. (A guard that held its arm against the hand that holds it would pull against the hand.)
-		if (Body.GuardSecond >= 0 && Body.IsArmHeld(Body.GuardSecond))
+		if (Body.GuardSecond >= 0 && Body.PartBodyPalms->IsArmHeld(Body.GuardSecond))
 		{
 			if (Body.bGuardSecondPlaced && Animation)
 			{
@@ -282,15 +283,15 @@ void FSandboxPerception::TickGuard()
 			Body.bGuardSecondPlaced = false;
 			Body.bGuardSecondBlocked = true;
 		}
-		if (Body.IsArmHeld(Body.GuardSide))
+		if (Body.PartBodyPalms->IsArmHeld(Body.GuardSide))
 		{
 			++Body.PerceptionView.GuardArmsHeld;
-			Body.StopGuard();
+			Body.PartBodyPalms->StopGuard();
 			return;
 		}
 		// The second arm, if nothing else has it (a hold, a palm, a catch, a hand that holds it).
 		const int32 Other = 1 - Body.GuardSide;
-		if (Body.GuardSecond < 0 && !Body.bGuardSecondBlocked && Body.IsHandFree(Other) && !Body.IsArmHeld(Other) && Other != Body.FaceHold->Hand() && !Body.BellyHold->IsOn() && !Body.PalmRun[Other].bLetting &&
+		if (Body.GuardSecond < 0 && !Body.bGuardSecondBlocked && Body.PartBodyPalms->IsHandFree(Other) && !Body.PartBodyPalms->IsArmHeld(Other) && Other != Body.FaceHold->Hand() && !Body.BellyHold->IsOn() && !Body.PalmRun[Other].bLetting &&
 			!Body.bHoldReleasing[Other] && !(Body.FallRunner->State().bActive && Body.FallRunner->State().bCatching[Other]))
 		{
 			Body.GuardSecond = Other;
@@ -311,7 +312,7 @@ void FSandboxPerception::TickGuard()
 			bool bWrote = false;
 			if (!bPlaced)
 			{
-				bWrote = Body.PlaceArm(ESandboxLimbUser::Guard, Hands[Side], Point, 1.0, Look.GuardBlendS, /*bElbowDown*/ true);
+				bWrote = Body.PartBodyPalms->PlaceArm(ESandboxLimbUser::Guard, Hands[Side], Point, 1.0, Look.GuardBlendS, /*bElbowDown*/ true);
 				if (bWrote)
 				{
 					FSandboxPoseRig::ReadJointLimits(Body.Mesh, Hands[Side], Body.PalmWristLimits[Side]);
@@ -335,7 +336,7 @@ void FSandboxPerception::TickGuard()
 	if (!bGuardPlaced)
 	{
 		// (AQ-12, the night's review: placed only once the claims let it.)
-		bGuardPlaced = Body.PlaceArm(ESandboxLimbUser::Guard, Hands[Body.GuardSide], Point, 1.0, Look.GuardBlendS, /*bElbowDown*/ true);
+		bGuardPlaced = Body.PartBodyPalms->PlaceArm(ESandboxLimbUser::Guard, Hands[Body.GuardSide], Point, 1.0, Look.GuardBlendS, /*bElbowDown*/ true);
 	}
 	else if (Animation && End != INDEX_NONE)
 	{
@@ -405,7 +406,7 @@ void FSandboxPerception::TickGradedGuard(double DeltaTime)
 			continue;
 		}
 		// An arm that something else has taken is that user's from this tick: its levels go to nothing, its limb is not touched.
-		if (!Body.IsGradedArmFree(Side))
+		if (!Body.PartBodyPalms->IsGradedArmFree(Side))
 		{
 			Body.GradedReady[Side] = 0.0;
 			Body.GradedFace[Side] = 0.0;
@@ -447,7 +448,7 @@ void FSandboxPerception::TickGradedGuard(double DeltaTime)
 			const FVector HandAt = HandBody && HandBody->IsValidBodyInstance() ? HandBody->GetUnrealWorldTransform().GetLocation() : ReadyPoint;
 			const FSandboxSensedBody* HipsAt = Body.SenseBody(Body.Tuning.Rig.Pelvis);
 			Body.GradedRestLocal[Side] = (HipsAt && HipsAt->IsValidBodyInstance() ? HipsAt->GetUnrealWorldTransform() : Chest->GetUnrealWorldTransform()).InverseTransformPositionNoScale(HandAt);
-			Body.PlaceArm(ESandboxLimbUser::Guard, Hands[Side], HandAt, 1.0, Look.GuardRiseS, /*bElbowDown*/ true);
+			Body.PartBodyPalms->PlaceArm(ESandboxLimbUser::Guard, Hands[Side], HandAt, 1.0, Look.GuardRiseS, /*bElbowDown*/ true);
 			// The elbow back, down and a little out, across the line to the hand wherever it is: the guard's "down" lies along that line for a
 			// hand that hangs below its shoulder, the bend was undefined, and the lowered hand was thrown out to the side.
 			Animation->SetLimbBend(End, FVector(Side == 0 ? Look.GuardElbowOut : -Look.GuardElbowOut, -Look.GuardElbowBack, -Look.GuardElbowDown).GetSafeNormal(),

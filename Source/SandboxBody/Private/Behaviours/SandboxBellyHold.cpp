@@ -1,4 +1,5 @@
 #include "SandboxBellyHold.h"
+#include "SandboxBodyPalms.h"
 
 #include "SandboxBodyController.h"
 #include "SandboxCore.h"
@@ -25,11 +26,11 @@ void FSandboxBellyHold::Tick(double DeltaTime)
 		{
 			if (Body.PalmRun[Side].bOn)
 			{
-				Body.ReleasePalm(Side);
+				Body.PartBodyPalms->ReleasePalm(Side);
 			}
 			else
 			{
-				Body.ReleaseHoldHand((Body.PalmRun[Side].bOn ? ESandboxLimbUser::Palm : ESandboxLimbUser::Guard), Side, PointCm[Side], Life.BellyHoldBlendS);
+				Body.PartBodyPalms->ReleaseHoldHand((Body.PalmRun[Side].bOn ? ESandboxLimbUser::Palm : ESandboxLimbUser::Guard), Side, PointCm[Side], Life.BellyHoldBlendS);
 			}
 		}
 		bOn = false;
@@ -42,7 +43,7 @@ void FSandboxBellyHold::Tick(double DeltaTime)
 	}
 	// Both hands free first: an arm still being let go by the face hold or the guard waits until its weight has gone (a new point at the
 	// weight it has would make its hand's target jump).
-	if (!bPlaced && (!Body.IsHandFree(0) || !Body.IsHandFree(1)))
+	if (!bPlaced && (!Body.PartBodyPalms->IsHandFree(0) || !Body.PartBodyPalms->IsHandFree(1)))
 	{
 		return;
 	}
@@ -68,7 +69,7 @@ void FSandboxBellyHold::Tick(double DeltaTime)
 		const FSandboxSensedBody* Left = Body.SenseBody(Shoulders[0]);
 		bSwap = Left && FVector::DistSquared(Left->GetCOMPosition(), Points[1]) < FVector::DistSquared(Left->GetCOMPosition(), Points[0]);
 	}
-	if (Life.PalmHold > 0.5 && (Body.IsArmHeld(0) || Body.IsArmHeld(1) || (bPlaced && !(Body.PalmRun[0].bOn && Body.PalmRun[1].bOn))))
+	if (Life.PalmHold > 0.5 && (Body.PartBodyPalms->IsArmHeld(0) || Body.PartBodyPalms->IsArmHeld(1) || (bPlaced && !(Body.PalmRun[0].bOn && Body.PalmRun[1].bOn))))
 	{
 		// L3: not while a hand from outside holds either arm, before the hands are placed or after (the independent reading of 29
 		// November: asked only as they were placed, a grab in the middle of the hold left the held arm at twice its strength); and a
@@ -77,15 +78,15 @@ void FSandboxBellyHold::Tick(double DeltaTime)
 		{
 			if (Body.PalmRun[Side].bOn)
 			{
-				Body.ReleasePalm(Side);
+				Body.PartBodyPalms->ReleasePalm(Side);
 			}
 			else
 			{
-				Body.ReleaseHoldHand((Body.PalmRun[Side].bOn ? ESandboxLimbUser::Palm : ESandboxLimbUser::Guard), Side, PointCm[Side], Life.BellyHoldBlendS);
+				Body.PartBodyPalms->ReleaseHoldHand((Body.PalmRun[Side].bOn ? ESandboxLimbUser::Palm : ESandboxLimbUser::Guard), Side, PointCm[Side], Life.BellyHoldBlendS);
 			}
 		}
-		Body.ReleasePalm(0);
-		Body.ReleasePalm(1);
+		Body.PartBodyPalms->ReleasePalm(0);
+		Body.PartBodyPalms->ReleasePalm(1);
 		bOn = false;
 		bPlaced = false;
 		return;
@@ -119,14 +120,14 @@ void FSandboxBellyHold::Tick(double DeltaTime)
 				FVector Way = Away;
 				FName OnBone = StruckBone;
 				const FSandboxSensedBody* OnBody = Struck;
-				if (Body.FindTrunkSurface(Near, Away, OnBone, On, Way))
+				if (Body.PartBodyPalms->FindTrunkSurface(Near, Away, OnBone, On, Way))
 				{
 					OnBody = Body.SenseBody(OnBone);
 				}
 				const FTransform OnNow = OnBody->GetUnrealWorldTransform();
-				Body.StartPalm(Side, OnBone, OnNow.InverseTransformPositionNoScale(On), OnNow.InverseTransformVectorNoScale(Way), /*bBehind*/ false);
+				Body.PartBodyPalms->StartPalm(Side, OnBone, OnNow.InverseTransformPositionNoScale(On), OnNow.InverseTransformVectorNoScale(Way), /*bBehind*/ false);
 			}
-			bBoth = Body.UpdatePalm(Side, DeltaTime) && bBoth;
+			bBoth = Body.PartBodyPalms->UpdatePalm(Side, DeltaTime) && bBoth;
 			PointCm[Side] = Body.PalmRun[Side].WristCm;
 		}
 		if (!bPlaced && bBoth)
@@ -145,8 +146,8 @@ void FSandboxBellyHold::Tick(double DeltaTime)
 			return;
 		}
 		// A palm that cannot be laid: both hands are let go, and the hold is over.
-		Body.ReleasePalm(0);
-		Body.ReleasePalm(1);
+		Body.PartBodyPalms->ReleasePalm(0);
+		Body.PartBodyPalms->ReleasePalm(1);
 		bOn = false;
 		bPlaced = false;
 		return;
@@ -154,8 +155,8 @@ void FSandboxBellyHold::Tick(double DeltaTime)
 	if (bPlaced && (Body.PalmRun[0].bOn || Body.PalmRun[1].bOn))
 	{
 		// (The palm's switch went off in the middle of a hold by the palms: let go.)
-		Body.ReleasePalm(0);
-		Body.ReleasePalm(1);
+		Body.PartBodyPalms->ReleasePalm(0);
+		Body.PartBodyPalms->ReleasePalm(1);
 		bOn = false;
 		bPlaced = false;
 		return;
@@ -179,7 +180,7 @@ void FSandboxBellyHold::Tick(double DeltaTime)
 		const FVector Point = Points[(Side == 0) == !bSwap ? 0 : 1];
 		if (!bPlaced)
 		{
-			Body.PlaceArm((Body.PalmRun[Side].bOn ? ESandboxLimbUser::Palm : ESandboxLimbUser::Guard), Hands[Side], Point, 1.0, Life.BellyHoldBlendS, /*bElbowDown*/ true, /*bAnatomicHinge*/ true);
+			Body.PartBodyPalms->PlaceArm((Body.PalmRun[Side].bOn ? ESandboxLimbUser::Palm : ESandboxLimbUser::Guard), Hands[Side], Point, 1.0, Life.BellyHoldBlendS, /*bElbowDown*/ true, /*bAnatomicHinge*/ true);
 		}
 		else
 		{

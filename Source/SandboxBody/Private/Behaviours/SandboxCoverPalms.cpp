@@ -1,4 +1,5 @@
 #include "SandboxCoverPalms.h"
+#include "SandboxBodyPalms.h"
 
 #include "SandboxBodyController.h"
 #include "SandboxCover.h"
@@ -48,7 +49,7 @@ void FSandboxCoverPalms::Tick(double DeltaTime)
 			// The trunk's own ways when they can be had; otherwise the world's up and the way out of the place.
 			FVector OwnUp;
 			FVector OwnFront;
-			if (Body.TrunkOwnWays(OwnUp, OwnFront))
+			if (Body.PartBodyPalms->TrunkOwnWays(OwnUp, OwnFront))
 			{
 				Up = OwnUp;
 				Front = OwnFront;
@@ -71,10 +72,10 @@ void FSandboxCoverPalms::Tick(double DeltaTime)
 					FVector::Dist(Forearm->GetUnrealWorldTransform().GetLocation(), Hand->GetUnrealWorldTransform().GetLocation()) + Life.PalmAlongCm;
 				// Within the arm's reach, short of the straight arm a palm cannot lie flat with (a fixed design constant, decision 261).
 				constexpr double ReachShare = 0.95;
-				bUse[Side] = !Body.IsArmHeld(Side) && !Body.ArmCarries(Side) && FVector::Dist(ShoulderAt, Place) <= ReachShare * ReachCm;
+				bUse[Side] = !Body.PartBodyPalms->IsArmHeld(Side) && !Body.PartBodyPalms->ArmCarries(Side) && FVector::Dist(ShoulderAt, Place) <= ReachShare * ReachCm;
 				// A hand that could come but is still being let go by another hold (the face held after a knockdown) is waited
 				// for: the palms are laid together.
-				bWait = bWait || (bUse[Side] && !Body.IsHandFree(Side));
+				bWait = bWait || (bUse[Side] && !Body.PartBodyPalms->IsHandFree(Side));
 			}
 			if (bWait || (!bUse[0] && !bUse[1]))
 			{
@@ -98,12 +99,12 @@ void FSandboxCoverPalms::Tick(double DeltaTime)
 				FName OnBone = PlaceBone;
 				FVector On;
 				FVector Way;
-				const bool bFound = IsTrunkBone(PlaceBone) ? Body.FindTrunkSurface(Near, Out, OnBone, On, Way) : Body.FindSurface(*Struck->Engine, Near, Out, On, Way);
+				const bool bFound = IsTrunkBone(PlaceBone) ? Body.PartBodyPalms->FindTrunkSurface(Near, Out, OnBone, On, Way) : Body.PartBodyPalms->FindSurface(*Struck->Engine, Near, Out, On, Way);
 				const FSandboxSensedBody* OnBody = bFound ? Body.SenseBody(OnBone) : nullptr;
 				if (OnBody && OnBody->IsValidBodyInstance())
 				{
 					const FTransform OnNow = OnBody->GetUnrealWorldTransform();
-					Body.StartPalm(Side, OnBone, OnNow.InverseTransformPositionNoScale(On), OnNow.InverseTransformVectorNoScale(Way), /*bBehind*/ false, /*bHeadCover*/ bHeadPalms);
+					Body.PartBodyPalms->StartPalm(Side, OnBone, OnNow.InverseTransformPositionNoScale(On), OnNow.InverseTransformVectorNoScale(Way), /*bBehind*/ false, /*bHeadCover*/ bHeadPalms);
 					bPalm[Side] = true;
 					++Laid;
 				}
@@ -148,7 +149,7 @@ void FSandboxCoverPalms::Tick(double DeltaTime)
 	{
 		if (bPalm[Side])
 		{
-			bKeep = !Body.IsArmHeld(Side) && Body.UpdatePalm(Side, DeltaTime);
+			bKeep = !Body.PartBodyPalms->IsArmHeld(Side) && Body.PartBodyPalms->UpdatePalm(Side, DeltaTime);
 		}
 	}
 	if (bKeep)
@@ -159,7 +160,7 @@ void FSandboxCoverPalms::Tick(double DeltaTime)
 	{
 		if (bPalm[Side])
 		{
-			Body.ReleasePalm(Side);
+			Body.PartBodyPalms->ReleasePalm(Side);
 			bPalm[Side] = false;
 		}
 	}
@@ -174,7 +175,7 @@ void FSandboxCoverPalms::Drop()
 	{
 		if (bPalm[Side])
 		{
-			Body.ReleasePalm(Side);
+			Body.PartBodyPalms->ReleasePalm(Side);
 			bPalm[Side] = false;
 		}
 	}

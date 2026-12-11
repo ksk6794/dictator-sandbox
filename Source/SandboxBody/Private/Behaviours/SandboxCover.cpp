@@ -1,4 +1,5 @@
 #include "SandboxCover.h"
+#include "SandboxBodyPalms.h"
 #include "SandboxBodyStateFlow.h"
 #include "SandboxBodyPose.h"
 #include "SandboxBodyMuscles.h"
@@ -53,7 +54,7 @@ void FSandboxCover::Start(USandboxBodyController::ECoverPlace Place, double HitN
 		FVector Front;
 		FVector On;
 		FVector Out;
-		if (Head && Head->IsValidBodyInstance() && Body.TrunkOwnWays(Up, Front) && Body.FindSurface(*Head->Engine, Head->GetCOMPosition(), -Front, On, Out) &&
+		if (Head && Head->IsValidBodyInstance() && Body.PartBodyPalms->TrunkOwnWays(Up, Front) && Body.PartBodyPalms->FindSurface(*Head->Engine, Head->GetCOMPosition(), -Front, On, Out) &&
 			Out.Z > -Body.Tuning.Behaviour.CoverHeadFloorShare)
 		{
 			const FTransform HeadNow = Head->GetUnrealWorldTransform();
@@ -65,7 +66,7 @@ void FSandboxCover::Start(USandboxBodyController::ECoverPlace Place, double HitN
 		const FSandboxSensedBody* Struck = Body.SenseBody(Bone);
 		FVector Up;
 		FVector Front;
-		if (Struck && Struck->IsValidBodyInstance() && Body.TrunkOwnWays(Up, Front))
+		if (Struck && Struck->IsValidBodyInstance() && Body.PartBodyPalms->TrunkOwnWays(Up, Front))
 		{
 			const FVector Middle = Struck->GetCOMPosition();
 			// (Only a point taken in this tick is this blow's: a leg's cover begins protect_leg_wait_s after its blow, the curl after
@@ -85,7 +86,7 @@ void FSandboxCover::Start(USandboxBodyController::ECoverPlace Place, double HitN
 			FName OnBone = Bone;
 			FVector On;
 			FVector Out;
-			const bool bFound = IsTrunkBone(Bone) ? Body.FindTrunkSurface(Near, Way, OnBone, On, Out) : Body.FindSurface(*Struck->Engine, Near, Way, On, Out);
+			const bool bFound = IsTrunkBone(Bone) ? Body.PartBodyPalms->FindTrunkSurface(Near, Way, OnBone, On, Out) : Body.PartBodyPalms->FindSurface(*Struck->Engine, Near, Way, On, Out);
 			const FSandboxSensedBody* OnBody = bFound ? Body.SenseBody(OnBone) : nullptr;
 			// Not a place on the trunk's back: the palms would be aimed at it through the trunk (the reach is a distance only).
 			if (OnBody && OnBody->IsValidBodyInstance() && (!IsTrunkBone(OnBone) || FVector::DotProduct(Out, Front) > -0.2))

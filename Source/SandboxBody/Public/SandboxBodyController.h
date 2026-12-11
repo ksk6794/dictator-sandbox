@@ -57,6 +57,7 @@ class FSandboxLieRest;
 class FSandboxIdleLife;
 class FSandboxHeadLevel;
 class FSandboxArmSwing;
+class FSandboxBodyPalms;
 class FSandboxBodyStateFlow;
 class FSandboxBodyPose;
 class FSandboxBodyMuscles;
@@ -624,6 +625,9 @@ private:
 	 * (MakeBehaviours), never while its switch is 0. The pointers below are into the list (null: not made).
 	 */
 	TArray<TUniquePtr<FSandboxBodyBehaviour>> Behaviours;
+	/** The arms the behaviours lay and the palms they set on a surface: placing, holding, letting go (audit point 9). Made with the controller, not a behaviour of the list. */
+	TUniquePtr<FSandboxBodyBehaviour> PartBodyPalmsOwner;
+	FSandboxBodyPalms* PartBodyPalms = nullptr;
 	/** The body's states: each tick's change of state, what entering and leaving one does, the get-up's attempts and giving up (audit point 9). Made with the controller, not a behaviour of the list. */
 	TUniquePtr<FSandboxBodyBehaviour> PartBodyStateFlowOwner;
 	FSandboxBodyStateFlow* PartBodyStateFlow = nullptr;
@@ -740,6 +744,7 @@ private:
 	friend class FSandboxHeadLevel;
 	friend class FSandboxVary;
 	friend class FSandboxArmSwing;
+	friend class FSandboxBodyPalms;
 	friend class FSandboxBodyStateFlow;
 	friend class FSandboxBodyPose;
 	friend class FSandboxBodyMuscles;
@@ -1385,8 +1390,6 @@ private:
 	FVector GuardSecondPointCm = FVector::ZeroVector;
 	/** The second arm was let go to a hand that took hold of it: not raised again in this guard. */
 	bool bGuardSecondBlocked = false;
-	void StopGuard();
-	bool IsGradedArmFree(int32 Side) const;
 	/** The nearest noticed fist's gap to the face this tick (-1: none), each arm's ready and face levels (0 to 1, eased), placed or not, its point. */
 	double GradedFistGapCm = -1.0;
 	double GradedReady[2] = { 0.0, 0.0 };
@@ -1445,15 +1448,6 @@ private:
 		double ApproachShare = 1.0;
 		double ApproachInFromS = -1.0;
 	};
-	void UpdatePalmLetting(double DeltaTime);
-	/**
-	 * How much stronger the muscles of an arm that lays its palm are (behaviour.palm_arm_strength at the hold's whole weight, 1 with
-	 * none: exact), for the muscle whose child bone this is; and whether any arm is so, for the tick's push to the muscles.
-	 */
-	double PalmArmScale(FName ChildBone) const;
-	/** The hold's share in that arm's muscle, 0 to 1 (0 for every other muscle), as PalmArmScale takes it. */
-	double PalmArmShare(FName ChildBone) const;
-	bool IsPalmArmStrong() const;
 	bool bPalmArmWasStrong = false;
 	FPalmHold PalmRun[2];
 	/** How far the palm's surface is from the hand's own line, measured once on the hand's shape (-1: not yet). cm. */
@@ -1463,43 +1457,13 @@ private:
 	bool bPalmAimCarried[2] = { false, false };
 	FVector PalmAimAlongChest[2] = { FVector::ZeroVector, FVector::ZeroVector };
 	FVector PalmAimPalmChest[2] = { FVector::ZeroVector, FVector::ZeroVector };
-	/** The point of a body's surface that faces FromWay near a point (read only), and the way out of the surface there. */
-	bool FindSurface(const FBodyInstance& Body, const FVector& NearCm, const FVector& FromWay, FVector& OutPointCm, FVector& OutWay) const;
-	void StartPalm(int32 Side, FName Bone, const FVector& PointLocal, const FVector& OutLocal, bool bBehind, bool bHeadCover = false);
-	/** Places or moves a palm that was started; false when it cannot be (the hold is then let go by its user). */
-	bool UpdatePalm(int32 Side, double DeltaTime);
-	void ReleasePalm(int32 Side);
-	/** Whether a hand from outside holds this arm (its hand, forearm or upper arm). */
-	bool IsArmHeld(int32 Side) const;
 	/** When the world last pushed on each arm's hand or forearm with behaviour.palm_carry_n or more (ArmCarries); kept only while a hold on the floor may ask. */
 	double ArmCarriedS[2] = { -1.0e9, -1.0e9 };
-	/** The trunk's own up and front, from its shoulders and its pelvis (for a body that lies); false if they cannot be told. */
-	bool TrunkOwnWays(FVector& OutUp, FVector& OutFront) const;
-	/** The trunk's outermost surface near a point, seen from a way: which of its three bodies has it, the point and the way out. */
-	bool FindTrunkSurface(const FVector& NearCm, const FVector& FromWay, FName& OutBone, FVector& OutPointCm, FVector& OutWay) const;
-	/**
-	 * Whether an arm carries the body: the world has pushed on its hand or its forearm with behaviour.palm_carry_n or more within
-	 * the last palm_carry_hold_s, or the body lies on its side with this arm under it. Such a hand is not taken for a hold on the
-	 * floor; one that only lies there is.
-	 */
-	bool ArmCarries(int32 Side) const;
 	/**
 	 * A hold's hand being let go (the face's or the belly's), carried with the chest until its weight has gone, as R3's released catch
 	 * is, unless another placement takes the hand: whether, where in the chest's frame, and the weight last seen.
 	 */
 	bool bHoldReleasing[2] = { false, false };
-	FVector HoldReleaseLocal[2] = { FVector::ZeroVector, FVector::ZeroVector };
-	/** behaviour.palm_in_chest: whether the palm's arm was last solved in the chest's frame, and so whether its release is too. */
-	bool bPalmFramed[2] = { false, false };
-	bool bHoldReleaseFramed[2] = { false, false };
-	double HoldReleaseWeight[2] = { 0.0, 0.0 };
-	/** AQ-12: the user whose hand is being let go and carried (a palm's, or a hold's at the face or the belly). */
-	ESandboxLimbUser HoldReleaseUser[2] = { ESandboxLimbUser::Palm, ESandboxLimbUser::Palm };
-	void ReleaseHoldHand(ESandboxLimbUser User, int32 Side, const FVector& PointCm, double BlendS);
-	void FramePalm(int32 Side, int32 End, const FVector& WristCm);
-	void CarryHoldReleases();
-	/** Whether a hand is free for a new placement: no weight now and none asked for, and not a hold's hand being let go. */
-	bool IsHandFree(int32 Side) const;
 	/**
 	 * R5 (behaviour.look_at_blow): the head turned toward who struck: from when and until when (-1 none), the point the blow came from
 	 * (the world, at the head's height), and whether it looks at the player's head this time.
@@ -1547,11 +1511,6 @@ private:
 	double BellyCurlNs = 0.0;
 	FName BellyCurlBone;
 	ECoverPlace BellyCurlPlace = ECoverPlace::Trunk;
-	/**
-	 * An arm's hand placed at a point by a user, as SetFootTarget does, but not one of the placed feet (which keep the body from
-	 * stepping). False if the claims refuse the user the arm (behaviour.limbs_by_claims): its bend is not touched then.
-	 */
-	bool PlaceArm(ESandboxLimbUser User, FName Hand, const FVector& WorldLocation, double Weight, double BlendS, bool bElbowDown = false, bool bAnatomicHinge = false);
 	/**
 	 * AQ-12: every hand's and foot's target written to the animation instance goes through here or MoveLimb, by its user and with the
 	 * name of its writer: the claims count a write against them and refuse it with behaviour.limbs_by_claims at 1 (false then, and

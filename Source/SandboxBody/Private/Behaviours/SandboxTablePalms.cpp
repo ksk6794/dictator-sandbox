@@ -1,4 +1,5 @@
 #include "SandboxTablePalms.h"
+#include "SandboxBodyPalms.h"
 #include "SandboxBodyStateFlow.h"
 #include "SandboxBodyPose.h"
 #include "SandboxBodyMuscles.h"
@@ -358,7 +359,7 @@ void FSandboxTablePalms::Update(double DeltaTime)
 			continue;
 		}
 		// A hand taken hold of is the hold's to answer: the palm leaves the tabletop.
-		if (Body.IsArmHeld(Side))
+		if (Body.PartBodyPalms->IsArmHeld(Side))
 		{
 			ReleasePalm(Side);
 			continue;

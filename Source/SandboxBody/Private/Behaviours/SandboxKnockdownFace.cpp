@@ -1,4 +1,5 @@
 #include "SandboxKnockdownFace.h"
+#include "SandboxBodyPalms.h"
 
 #include "SandboxBodyController.h"
 #include "SandboxCover.h"
@@ -42,7 +43,7 @@ void FSandboxKnockdownFace::Tick(double DeltaTime)
 		}
 		// (After the later of the two, the body lying and the blow: a head that strikes while the body already lies waits too.)
 		else if (bLies && bFree && Body.ElapsedS - FMath::Max(Body.States.EnteredS, PendingS) >= Life.KnockdownFaceAfterS && !FaceLocal.IsNearlyZero() &&
-			(Body.IsHandFree(0) || Body.IsArmHeld(0) || Body.ArmCarries(0)) && (Body.IsHandFree(1) || Body.IsArmHeld(1) || Body.ArmCarries(1)))
+			(Body.PartBodyPalms->IsHandFree(0) || Body.PartBodyPalms->IsArmHeld(0) || Body.PartBodyPalms->ArmCarries(0)) && (Body.PartBodyPalms->IsHandFree(1) || Body.PartBodyPalms->IsArmHeld(1) || Body.PartBodyPalms->ArmCarries(1)))
 		{
 			const FTransform HeadNow = Head->GetUnrealWorldTransform();
 			const FVector Face = HeadNow.GetRotation().RotateVector(FaceLocal);
@@ -69,14 +70,14 @@ void FSandboxKnockdownFace::Tick(double DeltaTime)
 					{
 						FVector On;
 						FVector Out;
-						if (!Free(Ways[Way]) || !Body.FindSurface(*Head->Engine, Head->GetCOMPosition(), Ways[Way], On, Out))
+						if (!Free(Ways[Way]) || !Body.PartBodyPalms->FindSurface(*Head->Engine, Head->GetCOMPosition(), Ways[Way], On, Out))
 						{
 							continue;
 						}
 						for (int32 Side = 0; Side < 2; ++Side)
 						{
 							const FSandboxSensedBody* Shoulder = Body.SenseBody(Side == 0 ? FName(TEXT("upperarm_l")) : FName(TEXT("upperarm_r")));
-							if (!Shoulder || !Shoulder->IsValidBodyInstance() || !Body.IsHandFree(Side) || Body.IsArmHeld(Side) || Body.ArmCarries(Side))
+							if (!Shoulder || !Shoulder->IsValidBodyInstance() || !Body.PartBodyPalms->IsHandFree(Side) || Body.PartBodyPalms->IsArmHeld(Side) || Body.PartBodyPalms->ArmCarries(Side))
 							{
 								continue;
 							}
@@ -99,7 +100,7 @@ void FSandboxKnockdownFace::Tick(double DeltaTime)
 					{
 						bPalm[0] = FallSide == 0;
 						bPalm[1] = FallSide == 1;
-						Body.StartPalm(FallSide, Body.Tuning.Rig.Head, HeadNow.InverseTransformPositionNoScale(BestOn), HeadNow.InverseTransformVectorNoScale(BestOut), /*bBehind*/ BestWay == 1);
+						Body.PartBodyPalms->StartPalm(FallSide, Body.Tuning.Rig.Head, HeadNow.InverseTransformPositionNoScale(BestOn), HeadNow.InverseTransformVectorNoScale(BestOut), /*bBehind*/ BestWay == 1);
 					}
 					else
 					{
@@ -135,11 +136,11 @@ void FSandboxKnockdownFace::Tick(double DeltaTime)
 					const FVector OwnSide = Side == 0 ? Left : -Left;
 					FVector On;
 					FVector Way;
-					bPalm[Side] = Body.IsHandFree(Side) && !Body.IsArmHeld(Side) && !Body.ArmCarries(Side) &&
-						Body.FindSurface(*Head->Engine, Head->GetCOMPosition() + Face * 4.0 - Top * 3.0 + OwnSide * Life.KnockdownFaceSpreadCm, Face + OwnSide * 0.4, On, Way);
+					bPalm[Side] = Body.PartBodyPalms->IsHandFree(Side) && !Body.PartBodyPalms->IsArmHeld(Side) && !Body.PartBodyPalms->ArmCarries(Side) &&
+						Body.PartBodyPalms->FindSurface(*Head->Engine, Head->GetCOMPosition() + Face * 4.0 - Top * 3.0 + OwnSide * Life.KnockdownFaceSpreadCm, Face + OwnSide * 0.4, On, Way);
 					if (bPalm[Side])
 					{
-						Body.StartPalm(Side, Body.Tuning.Rig.Head, HeadNow.InverseTransformPositionNoScale(On), HeadNow.InverseTransformVectorNoScale(Way), /*bBehind*/ false);
+						Body.PartBodyPalms->StartPalm(Side, Body.Tuning.Rig.Head, HeadNow.InverseTransformPositionNoScale(On), HeadNow.InverseTransformVectorNoScale(Way), /*bBehind*/ false);
 						++Laid;
 					}
 				}
@@ -169,7 +170,7 @@ void FSandboxKnockdownFace::Tick(double DeltaTime)
 	{
 		if (bPalm[Side])
 		{
-			bKeep = !Body.IsArmHeld(Side) && Body.UpdatePalm(Side, DeltaTime);
+			bKeep = !Body.PartBodyPalms->IsArmHeld(Side) && Body.PartBodyPalms->UpdatePalm(Side, DeltaTime);
 			NearestCm = Body.PalmRun[Side].GapCm >= 0.0 ? FMath::Min(NearestCm, Body.PalmRun[Side].GapCm) : NearestCm;
 		}
 	}
@@ -199,7 +200,7 @@ void FSandboxKnockdownFace::Tick(double DeltaTime)
 	{
 		if (bPalm[Side])
 		{
-			Body.ReleasePalm(Side);
+			Body.PartBodyPalms->ReleasePalm(Side);
 			bPalm[Side] = false;
 		}
 	}

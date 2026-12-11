@@ -1,4 +1,5 @@
 #include "SandboxHoldHand.h"
+#include "SandboxBodyPalms.h"
 
 #include "SandboxBodyController.h"
 #include "SandboxBodyShared.h"
@@ -82,12 +83,12 @@ void FSandboxHoldHand::Tick(double DeltaTime)
 	{
 		// The hand is out: it stays while the hold does, for hold_hand_s at most, and while the palm can be laid.
 		const int32 Side = HandSide;
-		if (bStands && Body.ElapsedS - FeltS < OverS && Body.ElapsedS < UntilS && !Body.IsArmHeld(Side) && Body.PalmRun[Side].bOn && Body.UpdatePalm(Side, DeltaTime))
+		if (bStands && Body.ElapsedS - FeltS < OverS && Body.ElapsedS < UntilS && !Body.PartBodyPalms->IsArmHeld(Side) && Body.PalmRun[Side].bOn && Body.PartBodyPalms->UpdatePalm(Side, DeltaTime))
 		{
 			Body.BehaviourView.HoldHandS += DeltaTime;
 			return;
 		}
-		Body.ReleasePalm(Side);
+		Body.PartBodyPalms->ReleasePalm(Side);
 		HandSide = -1;
 		return;
 	}
@@ -108,7 +109,7 @@ void FSandboxHoldHand::Tick(double DeltaTime)
 	{
 		const FSandboxSensedBody* Shoulder = Body.SenseBody(Shoulders[Side]);
 		const bool bShoulder = Shoulder && Shoulder->IsValidBodyInstance();
-		bFree[Side] = SandboxBodyShared::IsArmFreeForPalm(bShoulder, Body.IsArmHeld(Side), Body.IsHandFree(Side), Body.GuardSide == Side, Body.PalmRun[Side].bOn,
+		bFree[Side] = SandboxBodyShared::IsArmFreeForPalm(bShoulder, Body.PartBodyPalms->IsArmHeld(Side), Body.PartBodyPalms->IsHandFree(Side), Body.GuardSide == Side, Body.PalmRun[Side].bOn,
 			Body.PalmRun[Side].bLetting);
 		FarSq[Side] = bFree[Side] ? FVector::DistSquared(Shoulder->GetCOMPosition(), PointCm) : 0.0;
 	}
@@ -124,18 +125,18 @@ void FSandboxHoldHand::Tick(double DeltaTime)
 	const FVector Out = (PointCm - Held->GetCOMPosition()).GetSafeNormal();
 	FVector On = PointCm;
 	FVector Way = Out;
-	if (Out.IsNearlyZero() || !Body.FindSurface(*Held->Engine, PointCm, Out, On, Way))
+	if (Out.IsNearlyZero() || !Body.PartBodyPalms->FindSurface(*Held->Engine, PointCm, Out, On, Way))
 	{
 		UE_LOG(LogSandbox, Display, TEXT("Body controller: no surface of %s for a hand at %.3f s"), *Bone.ToString(), Body.ElapsedS);
 		return;
 	}
 	const FTransform HeldNow = Held->GetUnrealWorldTransform();
-	Body.StartPalm(Chosen, Bone, HeldNow.InverseTransformPositionNoScale(On), HeldNow.InverseTransformVectorNoScale(Way), /*bBehind*/ false);
+	Body.PartBodyPalms->StartPalm(Chosen, Bone, HeldNow.InverseTransformPositionNoScale(On), HeldNow.InverseTransformVectorNoScale(Way), /*bBehind*/ false);
 	UE_LOG(LogSandbox, Display, TEXT("Body controller: brings its %s hand to %s, held or pressed since %.2f s, at %.3f s"), Chosen == 0 ? TEXT("left") : TEXT("right"), *Bone.ToString(), SinceS, Body.ElapsedS);
 	// Counted once it could be laid (the independent reading: counted before, a hand that never came was one that had).
-	if (!Body.UpdatePalm(Chosen, DeltaTime))
+	if (!Body.PartBodyPalms->UpdatePalm(Chosen, DeltaTime))
 	{
-		Body.ReleasePalm(Chosen);
+		Body.PartBodyPalms->ReleasePalm(Chosen);
 		return;
 	}
 	HandSide = Chosen;

@@ -1,4 +1,5 @@
 #include "SandboxBodyMuscles.h"
+#include "SandboxBodyPalms.h"
 #include "SandboxBodyStateFlow.h"
 #include "SandboxBodyController.h"
 #include "SandboxBodyClips.h"
@@ -385,7 +386,7 @@ void FSandboxBodyMuscles::UpdateTone(double DeltaTime)
 	// (An arm a hand holds is placed toward it, UpdateHeldArms, and so counts as used: kept relaxed, the held arm of
 	// grab_pull_standing took a command jump of 461 N*m, past C25's 439; the review of 7 December. The yanked arm that leads the
 	// chest, decision 232's, is relaxed only until its placement begins.)
-	const bool bArmsUsed = Tone.RelaxedCalmOnly > 0.5 && (!Body.IsHandFree(0) || !Body.IsHandFree(1));
+	const bool bArmsUsed = Tone.RelaxedCalmOnly > 0.5 && (!Body.PartBodyPalms->IsHandFree(0) || !Body.PartBodyPalms->IsHandFree(1));
 	for (int32 Group = 0; Group < 5; ++Group)
 	{
 		// A level asked for from outside, or the standing level of the group. (The states' own strengths are the states'.)
@@ -610,7 +611,7 @@ void FSandboxBodyMuscles::PushTuningToControls()
 		// L2 (reactions.knee_give): the hip and the knee of a leg whose knee gives (1 for every other muscle: exact).
 		HeldArm *= KneeGiveScale(Muscle.ChildBone);
 		// L3 (behaviour.palm_arm_strength): the arm that lays its palm on a struck place (1 for every other muscle: exact).
-		HeldArm *= Body.PalmArmScale(Muscle.ChildBone);
+		HeldArm *= Body.PartBodyPalms->PalmArmScale(Muscle.ChildBone);
 		// Decision 202 (getup.table_palm_strength): the arm whose palm lies on the tabletop (1 for every other muscle: exact).
 		HeldArm *= Body.TablePalms->StrengthScale(Muscle.ChildBone);
 		double Spring = Group.StiffnessNmPerRad * JointStiffness * MuscleScale(Muscle.Group) * HeldArm * SwingScale * TorqueToUnreal / ChaosAngularDriveStiffnessScale();
@@ -624,7 +625,7 @@ void FSandboxBodyMuscles::PushTuningToControls()
 		// Its strength scales the spring and the damping together: a lying body's arm (0.8 s) took 2 s to come to its face at any strength.
 		if (Body.Tuning.Behaviour.PalmArmDampingS > 0.0 && Muscle.Group == ESandboxMuscleGroup::Arms)
 		{
-			const double PalmShare = Body.PalmArmShare(Muscle.ChildBone);
+			const double PalmShare = Body.PartBodyPalms->PalmArmShare(Muscle.ChildBone);
 			if (PalmShare > 0.0)
 			{
 				// (From the spring without the joint's and the tone's factor on stiffness, as above: the reading of 30 November, evening.)

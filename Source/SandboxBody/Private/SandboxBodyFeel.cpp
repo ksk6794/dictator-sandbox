@@ -1,4 +1,5 @@
 #include "SandboxBodyFeel.h"
+#include "SandboxBodyPalms.h"
 #include "SandboxBodyStateFlow.h"
 #include "SandboxBodyClips.h"
 #include "SandboxBodyController.h"
@@ -846,7 +847,7 @@ void FSandboxBodyFeel::Frame(double DeltaTime)
 					{
 						Near += TrunkAhead * 4.0 - FVector::UpVector * 7.0;
 					}
-					const bool bFound = HeadBody && HeadBody->IsValidBodyInstance() && Body.FindSurface(*HeadBody->Engine, Near, -HitNs, On, Way);
+					const bool bFound = HeadBody && HeadBody->IsValidBodyInstance() && Body.PartBodyPalms->FindSurface(*HeadBody->Engine, Near, -HitNs, On, Way);
 					if (bFound)
 					{
 						const FTransform HeadNow = HeadBody->GetUnrealWorldTransform();

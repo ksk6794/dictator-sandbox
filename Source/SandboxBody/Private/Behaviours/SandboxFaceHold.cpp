@@ -1,4 +1,5 @@
 #include "SandboxFaceHold.h"
+#include "SandboxBodyPalms.h"
 
 #include "SandboxBodyController.h"
 #include "SandboxBellyHold.h"
@@ -20,7 +21,7 @@ void FSandboxFaceHold::Tick(double DeltaTime)
 	// (L3: nor while a hand from outside holds the arm that holds, the palm's hold only.)
 	const bool bCan = Life.FaceHold > 0.5 && Body.IsUpright() && Body.States.Now != ESandboxBodyState::GetUp && !Body.IsPosedFromOutside() && Head &&
 		Head->IsValidBodyInstance() && (HandSide < 0 || Body.GuardSide != HandSide) &&
-		(HandSide < 0 || !Body.PalmRun[HandSide].bOn || !Body.IsArmHeld(HandSide));
+		(HandSide < 0 || !Body.PalmRun[HandSide].bOn || !Body.PartBodyPalms->IsArmHeld(HandSide));
 	USandboxAnimInstance* Animation = Body.AnimInstance();
 	const FReferenceSkeleton& Skeleton = Body.Mesh->GetSkeletalMeshAsset()->GetRefSkeleton();
 	if (DueS >= 0.0 && Body.ElapsedS >= DueS - KINDA_SMALL_NUMBER)
@@ -52,11 +53,11 @@ void FSandboxFaceHold::Tick(double DeltaTime)
 			}
 			// Not a hand placed by anything, now or asked for in this tick (a guard placed earlier in the tick has its goal but no weight
 			// yet), nor one being let go.
-			if (!Animation || Chosen < 0 || Skeleton.FindBoneIndex(Hands[Chosen]) == INDEX_NONE || !Body.IsHandFree(Chosen))
+			if (!Animation || Chosen < 0 || Skeleton.FindBoneIndex(Hands[Chosen]) == INDEX_NONE || !Body.PartBodyPalms->IsHandFree(Chosen))
 			{
 				Chosen = -1;
 			}
-			if (Chosen >= 0 && bByPalm && Body.IsArmHeld(Chosen))
+			if (Chosen >= 0 && bByPalm && Body.PartBodyPalms->IsArmHeld(Chosen))
 			{
 				Chosen = -1;
 			}
@@ -69,7 +70,7 @@ void FSandboxFaceHold::Tick(double DeltaTime)
 				Body.BehaviourView.FaceHoldHand = Chosen;
 				if (bByPalm)
 				{
-					Body.StartPalm(Chosen, Body.Tuning.Rig.Head, PointLocal, OutLocal, bBehind);
+					Body.PartBodyPalms->StartPalm(Chosen, Body.Tuning.Rig.Head, PointLocal, OutLocal, bBehind);
 				}
 				UE_LOG(LogSandbox, Display, TEXT("Body controller: holds its face with its %s hand after a hit of %.1f N*s at %.3f s"), HandSide == 0 ? TEXT("left") : TEXT("right"), HitNs, Body.ElapsedS);
 			}
@@ -84,11 +85,11 @@ void FSandboxFaceHold::Tick(double DeltaTime)
 	{
 		if (Body.PalmRun[HandSide].bOn)
 		{
-			Body.ReleasePalm(HandSide);
+			Body.PartBodyPalms->ReleasePalm(HandSide);
 		}
 		else if (bPlaced && Animation && End != INDEX_NONE)
 		{
-			Body.ReleaseHoldHand((Body.PalmRun[HandSide].bOn ? ESandboxLimbUser::Palm : ESandboxLimbUser::Guard), HandSide, PointCm, Life.FaceHoldBlendS);
+			Body.PartBodyPalms->ReleaseHoldHand((Body.PalmRun[HandSide].bOn ? ESandboxLimbUser::Palm : ESandboxLimbUser::Guard), HandSide, PointCm, Life.FaceHoldBlendS);
 		}
 		HandSide = -1;
 		bPlaced = false;
@@ -97,9 +98,9 @@ void FSandboxFaceHold::Tick(double DeltaTime)
 	if (Body.PalmRun[HandSide].bOn)
 	{
 		// L3: the palm on the struck place of the head, kept on the head as it moves.
-		if (!Body.UpdatePalm(HandSide, DeltaTime))
+		if (!Body.PartBodyPalms->UpdatePalm(HandSide, DeltaTime))
 		{
-			Body.ReleasePalm(HandSide);
+			Body.PartBodyPalms->ReleasePalm(HandSide);
 			HandSide = -1;
 			bPlaced = false;
 			return;
@@ -119,7 +120,7 @@ void FSandboxFaceHold::Tick(double DeltaTime)
 	{
 		// The elbow bent about its own anatomical axis, as R3's catch and the offered hand (see where the hold begins for what was measured).
 		// (AQ-12, the night's review: placed only once the claims let it.)
-		bPlaced = Body.PlaceArm((Body.PalmRun[HandSide].bOn ? ESandboxLimbUser::Palm : ESandboxLimbUser::Guard), Hands[HandSide], Point, 1.0, Life.FaceHoldBlendS, /*bElbowDown*/ true, /*bAnatomicHinge*/ true);
+		bPlaced = Body.PartBodyPalms->PlaceArm((Body.PalmRun[HandSide].bOn ? ESandboxLimbUser::Palm : ESandboxLimbUser::Guard), Hands[HandSide], Point, 1.0, Life.FaceHoldBlendS, /*bElbowDown*/ true, /*bAnatomicHinge*/ true);
 	}
 	else
 	{
