@@ -11484,3 +11484,8 @@ and the known failure, every hash as `aq20_set10` (the set under `-Tune`); basel
 against `aq20_files`: the rows read from the whole suite (C35 to C51) were the files' under `-Tune` and are now 1's: C43 out, the
 cover of a rising body's trunk (`protect_hit_rising_trunk`) its palm 4.95 cm from the place for 0.98 at 0 (the human figure 3 cm); C42
 2.3 to 5.6 cm for 0.9 to 3.7, within; C25 326 N*m. Open: C43.
+
+**C43 at 1 is chance.** `protect_hit_rising_trunk`'s right palm on the struck trunk in five 0.001 cm nudges: at 1 4.95, 0.77, 0.72,
+0.83, 0.83 cm; at 0 (`-Tune solver.decide_before_pose=0`, the rest as the files) 0.98, 2.98, 3.75, 1.31, 1.40 cm. The files' run is the
+one nudge of five that misses; at 1 the palm comes nearer than at 0 in the other four. Nothing to refit; the scorecard's C43 stands
+out on the files' run alone (the human figure 3 cm).
