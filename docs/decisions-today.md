@@ -865,7 +865,9 @@ never run without the owner (CLAUDE.md, "Things that have already bitten").
 - The stick's speed, the snap's angle and the undarkened edges, put in the files "for the owner's first session to judge" (24); which
   physical buttons of the PS VR2 controllers SteamVR binds to A and B (69; X was seen pressed in his session, 94).
 - R10's four switches (`behaviour.fear`, `behaviour.stay_down`, `behaviour.protect`, `behaviour.commands`), kept as switches, "folded once
-  the owner has seen them in the headset" (78, 87); no row says whether they are now folded into the behaviour.
+  the owner has seen them in the headset" (78, 87); no row says whether they are now folded into the behaviour. On 11 December
+  all four are still switches, 1 in the files, read in 21 places of the body's code; by AQ-27 each loses its 0 branch at the next
+  change of its code.
 - The softness judged by his hand (103): the relaxed arms and neck have his "годится" on films (232) but no session by hand; the braced
   level of R4's tone kit, left at 0 by 514 for a fall and a step it adds, felt only if he asks (227, 514); a session with the table in the scene (L8's was without furniture, 193).
 
