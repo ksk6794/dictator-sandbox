@@ -17,6 +17,7 @@
 #include "Behaviours/SandboxHurtLeg.h"
 #include "Behaviours/SandboxFaceHold.h"
 #include "Behaviours/SandboxDownLimbs.h"
+#include "Behaviours/SandboxWrithe.h"
 #include "Behaviours/SandboxLieRest.h"
 #include "Behaviours/SandboxVary.h"
 #include "Animation/AnimSequence.h"
@@ -330,6 +331,16 @@ void FSandboxBodyPose::UpdatePoseTurns()
 		TArray<FSandboxPoseTurn> Bend;
 		Body.PoseRig.BuildTurns(Body.Tuning.Poses.DoubleOver, FMath::SmoothStep(0.0, 1.0, Body.DoubledWeight), Bend);
 		for (const FSandboxPoseTurn& Each : Bend)
+		{
+			MergeTurn(Turns, Each.MeshBoneIndex, Each.Turn);
+		}
+	}
+	// The Morphix comparison (life.writhe): a felled body writhing as it lies, knees up, rocking from side to side.
+	if (Body.Writhe && Body.Writhe->Weight() > 0.0)
+	{
+		TArray<FSandboxPoseTurn> Writhing;
+		Body.Writhe->BuildTurns(Writhing);
+		for (const FSandboxPoseTurn& Each : Writhing)
 		{
 			MergeTurn(Turns, Each.MeshBoneIndex, Each.Turn);
 		}

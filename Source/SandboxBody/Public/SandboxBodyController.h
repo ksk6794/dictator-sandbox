@@ -53,6 +53,7 @@ class FSandboxBellyHold;
 class FSandboxFaceHold;
 class FSandboxProneLegs;
 class FSandboxSupineArms;
+class FSandboxWrithe;
 class FSandboxLieRest;
 class FSandboxIdleLife;
 class FSandboxBodySetup;
@@ -661,6 +662,8 @@ private:
 	FSandboxLieRest* LieRest = nullptr;
 	/** life.supine_arms (decisions 486, 493). */
 	FSandboxSupineArms* SupineArms = nullptr;
+	/** The Morphix comparison (life.writhe): a body felled by a hard blow writhes as it lies. */
+	FSandboxWrithe* Writhe = nullptr;
 	/** Decision 449 (life.prone_legs). */
 	FSandboxProneLegs* ProneLegs = nullptr;
 	/** R5, C37 (behaviour.face_hold): made always. */
@@ -740,6 +743,7 @@ private:
 	friend class FSandboxFaceHold;
 	friend class FSandboxProneLegs;
 	friend class FSandboxSupineArms;
+	friend class FSandboxWrithe;
 	friend class FSandboxLieRest;
 	friend class FSandboxIdleLife;
 	friend class FSandboxVary;

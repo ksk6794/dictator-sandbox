@@ -1373,6 +1373,8 @@ struct FSandboxPoseTuning
 	FSandboxPose FallForward;
 	/** reactions.knee_fell_pose: the fall of legs knocked from under the body, in place of the way's pose. */
 	FSandboxPose FallKnee;
+	/** life.writhe: a felled body's writhe to one side (its mirror to the other). */
+	FSandboxPose Writhe;
 	FSandboxPose FallSide;
 	/** Time over which the target goes from the pose held to the pose of the fall. Seconds. */
 	double FallBlendS = 0.0;
@@ -2566,6 +2568,21 @@ struct FSandboxLifeTuning
 	 *  they go over life.lie_rest_blend_s (their damping, 0.2 s, slowed a head's cover begun 0.5 s after lying, and its elbows stood
 	 *  45.26 cm apart for 44.85, over C43's 45). */
 	double SupineArmsYield = 0.0;
+	/**
+	 * The Morphix comparison (11 December 2026): Writhe 1: a body felled by a blow of WritheFromNs or more, once it has lain WritheAfterS,
+	 * draws its knees up and rocks from side to side (poses.writhe and its mirror in turn, a whole rock in WrithePeriodS) for WritheS,
+	 * in and out over WritheBlendS, with muscles of its own on the legs and the trunk (WritheLegsNmPerRad, WritheSpineNmPerRad,
+	 * WritheDampingS) by its weight; once a fall. 0: none. N*s, s, N*m/rad.
+	 */
+	double Writhe = 0.0;
+	double WritheFromNs = 0.0;
+	double WritheAfterS = 0.0;
+	double WritheS = 0.0;
+	double WritheBlendS = 0.0;
+	double WrithePeriodS = 0.0;
+	double WritheLegsNmPerRad = 0.0;
+	double WritheSpineNmPerRad = 0.0;
+	double WritheDampingS = 0.0;
 	/**
 	 * The neck's reflex (theme T2 of the audit: the head lolls to the neck's end stop while the trunk is thrown about). neck_reflex
 	 * 1: on its feet, as the head is turned from where the pose asks it to be, seen from the chest, by more than neck_reflex_from_deg

@@ -728,7 +728,7 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		}
 	}
 	const TPair<const TCHAR*, const FSandboxPose*> PoseList[] = { { TEXT("stance"), &Poses.Stance }, { TEXT("flinch"), &Poses.Flinch }, { TEXT("double_over"), &Poses.DoubleOver },
-		{ TEXT("fall_back"), &Poses.FallBack }, { TEXT("fall_knockout"), &Poses.FallKnockout }, { TEXT("fall_forward"), &Poses.FallForward }, { TEXT("fall_knee"), &Poses.FallKnee }, { TEXT("fall_side"), &Poses.FallSide },
+		{ TEXT("fall_back"), &Poses.FallBack }, { TEXT("fall_knockout"), &Poses.FallKnockout }, { TEXT("fall_forward"), &Poses.FallForward }, { TEXT("fall_knee"), &Poses.FallKnee }, { TEXT("writhe"), &Poses.Writhe }, { TEXT("fall_side"), &Poses.FallSide },
 		{ TEXT("balance_back"), &Poses.BalanceBack }, { TEXT("balance_forward"), &Poses.BalanceForward }, { TEXT("balance_side"), &Poses.BalanceSide },
 		{ TEXT("roll_to_back"), &Poses.RollToBack }, { TEXT("roll_to_front"), &Poses.RollToFront },
 		{ TEXT("roll_front_support"), &Poses.RollFrontSupport }, { TEXT("roll_back_support"), &Poses.RollBackSupport },

@@ -40,6 +40,7 @@
 #include "Behaviours/SandboxBellyHold.h"
 #include "Behaviours/SandboxFaceHold.h"
 #include "Behaviours/SandboxDownLimbs.h"
+#include "Behaviours/SandboxWrithe.h"
 #include "Behaviours/SandboxLieRest.h"
 #include "Behaviours/SandboxIdleLife.h"
 #include "Behaviours/SandboxVary.h"
@@ -1710,6 +1711,10 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	if (SupineArms)
 	{
 		SupineArms->Tick(DeltaTime);
+	}
+	if (Writhe)
+	{
+		Writhe->Tick(DeltaTime);
 	}
 	if (ProneLegs)
 	{
