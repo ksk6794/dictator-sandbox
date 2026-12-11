@@ -11509,4 +11509,4 @@ hash the same) and `play.ps1 -Smoke`.
 | Step | What moved | `.cpp` lines | Header lines | Suite against `rev582` |
 | --- | --- | --- | --- | --- |
 | 1 | What the body feels of its contacts: `FeelFrame` and `OnBodyHit` (a forwarder stays, the mesh's delegate binds it) with 62 fields, `FSandboxBodyFeel` (1,383 lines) | 8,823 | 2,066 | 440 the same |
-
+| 2 | The clips: reading and keeping them (the process's cache with them), the pose laid over the body and its chain, the lead with its pace and end, the get-up's motion match; 27 functions, the six public ones forwarders, 5 fields, `FSandboxBodyClips` (1,135 lines) | 7,781 | 2,016 | 440 the same |

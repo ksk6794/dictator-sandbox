@@ -1,4 +1,5 @@
 #include "SandboxBodyFeel.h"
+#include "SandboxBodyClips.h"
 #include "SandboxBodyController.h"
 #include "SandboxBodyProbe.h"
 #include "Behaviours/SandboxStir.h"
@@ -37,7 +38,7 @@ void FSandboxBodyFeel::Frame(double DeltaTime)
 		Body.bLeadTripDue = false;
 		if (Body.IsClipLed())
 		{
-			Body.DropClipLead(LeadTripWhy);
+			Body.PartBodyClips->DropClipLead(LeadTripWhy);
 		}
 	}
 
@@ -180,7 +181,7 @@ void FSandboxBodyFeel::Frame(double DeltaTime)
 		{
 			// Decision 274 (balance.clip_lead_finish): the step the clip has under way is finished first, by what the hit leaves of the lead
 			// (once: a lead already finishing is dropped by the next such hit).
-			const int32 Swinging = Body.Tuning.Balance.ClipLeadFinish > 0.5 && Body.ClipLead.FinishSide == INDEX_NONE ? Body.ClipSwingingFoot() : INDEX_NONE;
+			const int32 Swinging = Body.Tuning.Balance.ClipLeadFinish > 0.5 && Body.ClipLead.FinishSide == INDEX_NONE ? Body.PartBodyClips->ClipSwingingFoot() : INDEX_NONE;
 			// Decision 450 (balance.pull_walk_hit_ends): a pull's walk ends as every lead does, its step finished and not walked on to its stop.
 			const bool bPullWalkHit = Body.Tuning.Balance.PullWalkHitEnds > 0.5 && Body.PullWalker->Run.bActive;
 			if (bPullWalkHit && !Body.PullWalker->bPullWalkHitEnded)
@@ -208,7 +209,7 @@ void FSandboxBodyFeel::Frame(double DeltaTime)
 			}
 			else
 			{
-				Body.DropClipLead(FString::Printf(TEXT("a hit of %.1f N*s on %s"), EventHitNs.Size(), *Body.FrameBone.ToString()));
+				Body.PartBodyClips->DropClipLead(FString::Printf(TEXT("a hit of %.1f N*s on %s"), EventHitNs.Size(), *Body.FrameBone.ToString()));
 			}
 		}
 		// R10, step 4 (behaviour.fear): a contact that is a hit (as large as makes a standing body flinch) raises fear by its whole hit,

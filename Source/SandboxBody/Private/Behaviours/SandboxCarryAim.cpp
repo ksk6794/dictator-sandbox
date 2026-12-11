@@ -1,4 +1,5 @@
 #include "SandboxCarryAim.h"
+#include "SandboxBodyClips.h"
 
 #include "SandboxBodyController.h"
 #include "SandboxPullWalk.h"
@@ -56,10 +57,10 @@ void FSandboxCarryAim::Update(double DeltaTime)
 	// longest.
 	if (bClipLed && Body.ClipLead.FinishSide != INDEX_NONE && !Body.ClipLead.bFinishToStop)
 	{
-		const int32 Swinging = Body.ClipSwingingFoot();
+		const int32 Swinging = Body.PartBodyClips->ClipSwingingFoot();
 		if (Swinging != Body.ClipLead.FinishSide || Body.ElapsedS >= Body.ClipLead.FinishUntilS - 1.0e-6)
 		{
-			Body.DropClipLead(Swinging != Body.ClipLead.FinishSide ? FString(TEXT("the step the hit found is finished")) : FString(TEXT("the step the hit found took too long")));
+			Body.PartBodyClips->DropClipLead(Swinging != Body.ClipLead.FinishSide ? FString(TEXT("the step the hit found is finished")) : FString(TEXT("the step the hit found took too long")));
 			return;
 		}
 	}
@@ -141,7 +142,7 @@ void FSandboxCarryAim::Update(double DeltaTime)
 			Body.ClipLead.PendingCm -= Move;
 		}
 		// Decision 247 (balance.clip_lead_trunk_upright): the bodies above the pelvis turned back about the pelvis's target.
-		const FQuat Upright = Body.ClipLeadUpright();
+		const FQuat Upright = Body.PartBodyClips->ClipLeadUpright();
 		FTransform PelvisGoal;
 		const bool bUpright = !Upright.Equals(FQuat::Identity) && Clip->ReachedBodyAt(Body.Tuning.Rig.Pelvis, Body.ClipHold.TimeS, PelvisGoal);
 		if (bUpright)
@@ -339,7 +340,7 @@ void FSandboxCarryAim::Update(double DeltaTime)
 				{
 					Goal.AddToTranslation(FVector(0.0, 0.0, Body.GetUpRunner->State().FitCm));
 				}
-				const double StartOver = bByPart ? Body.StartPartOver(Body.StartPartOf(CarrySkeleton.FindBoneIndex(Body.Carry.BoneAt(Index)))) : WholeOver;
+				const double StartOver = bByPart ? Body.PartBodyClips->StartPartOver(Body.PartBodyClips->StartPartOf(CarrySkeleton.FindBoneIndex(Body.Carry.BoneAt(Index)))) : WholeOver;
 				const FTransform* Lay = StartOver < 1.0 ? Body.GetUpRunner->State().StartBodies.Find(Body.Carry.BoneAt(Index)) : nullptr;
 				if (Lay)
 				{
@@ -463,7 +464,7 @@ void FSandboxCarryAim::Update(double DeltaTime)
 		// Without a clip (the fade after an attempt) every body has its vertical spring back.
 		if (Clip)
 		{
-			Body.FreeVerticals(Verticals);
+			Body.PartBodyClips->FreeVerticals(Verticals);
 		}
 		else
 		{

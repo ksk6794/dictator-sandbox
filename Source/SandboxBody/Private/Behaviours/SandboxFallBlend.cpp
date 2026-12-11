@@ -1,4 +1,5 @@
 #include "SandboxFallBlend.h"
+#include "SandboxBodyClips.h"
 
 #include "SandboxBodyController.h"
 #include "SandboxCore.h"
@@ -50,7 +51,7 @@ void FSandboxFallBlend::Update(double DeltaTime)
 		{
 			FString Path;
 			FString Error;
-			const FSandboxClipPose* Clip = Body.FindOrReadClip(*Paths[Index], Path, Error);
+			const FSandboxClipPose* Clip = Body.PartBodyClips->FindOrReadClip(*Paths[Index], Path, Error);
 			if (!Clip)
 			{
 				UE_LOG(LogSandbox, Error, TEXT("Body controller: the fall's blend is off for this body: %s"), *Error);

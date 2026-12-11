@@ -57,6 +57,7 @@ class FSandboxLieRest;
 class FSandboxIdleLife;
 class FSandboxHeadLevel;
 class FSandboxArmSwing;
+class FSandboxBodyClips;
 class FSandboxBodyFeel;
 class UPhysicalMaterial;
 class UPhysicsControlComponent;
@@ -628,6 +629,9 @@ private:
 	 * (MakeBehaviours), never while its switch is 0. The pointers below are into the list (null: not made).
 	 */
 	TArray<TUniquePtr<FSandboxBodyBehaviour>> Behaviours;
+	/** The clips the body is laid toward: reading, holding, the lead and the get-up's motion match (audit point 9). Made with the controller, not a behaviour of the list. */
+	TUniquePtr<FSandboxBodyBehaviour> PartBodyClipsOwner;
+	FSandboxBodyClips* PartBodyClips = nullptr;
 	/** What the body feels of its contacts: the frame's hit, press and reactions (audit point 9). Made with the controller, not a behaviour of the list. */
 	TUniquePtr<FSandboxBodyBehaviour> PartBodyFeelOwner;
 	FSandboxBodyFeel* PartBodyFeel = nullptr;
@@ -732,6 +736,7 @@ private:
 	friend class FSandboxHeadLevel;
 	friend class FSandboxVary;
 	friend class FSandboxArmSwing;
+	friend class FSandboxBodyClips;
 	friend class FSandboxBodyFeel;
 	/** Audit 10 (life.hold_look): since when the body has been held while upright (-1: it is not), and whether it looks at the hand now. */
 	double HoldLookSinceS = -1.0;
@@ -897,39 +902,20 @@ private:
 		FTransform LastPelvis = FTransform::Identity;
 	};
 	FClipHold ClipHold;
-	/** L6 (getup.start_order): the part a bone belongs to, by its ancestors (0 the trunk and the head, 1 an arm, 2 a leg). */
-	uint8 StartPartOf(int32 MeshBoneIndex) const;
-	/** How far a part's own cross has come at the clip layer's share of the whole (getup.start_arms_at, _legs_at, _part_share). */
-	double StartPartOver(uint8 Part) const;
 	TMap<FString, TSharedRef<const FSandboxClipPose>> Clips;
 	/** A clip this body has taken, by its key; null for none. */
 	const FSandboxClipPose* FindClip(const FString& Key) const { const TSharedRef<const FSandboxClipPose>* Found = Clips.Find(Key); return Found ? &Found->Get() : nullptr; }
-	/** A clip read for this body's joints, from the process's clips or read now and kept there (AQ-2). */
-	TSharedPtr<const FSandboxClipPose> ProcessClip(const FString& Path, const FString& Key, bool bMirror, FString& OutError) const;
 	/** A clip's path as an object's, its key and whether it is read as its mirror image. */
 	static void ClipPathOf(const FString& ClipPath, FString& OutPath, FString& OutKey, bool& bOutMirror);
-	/** The get-up library's clips read into the process's at Start (AQ-2). */
-	void WarmClips();
-	void UpdateClipPose(double DeltaTime);
-	/** The clip at a path, read if it has not been yet; OutPath is the path it is kept by. Null with a reason if it cannot be read. */
-	const FSandboxClipPose* FindOrReadClip(const FString& ClipPath, FString& OutPath, FString& OutError);
-	/** Makes a clip's pose the target (SetClipPose without the rule that the body then leaves its balance alone). */
-	bool HoldClip(const FString& ClipPath, double TimeS, double Rate, FString& OutError);
 	bool IsPosedFromOutside() const { return !ClipHold.Path.IsEmpty() && ClipHold.bOutside; }
 
 	/** The clip's floor for C27's 70 cm and the like: the attempt's own (getup.fit_surface) or the floor last stood on. cm. */
 	double GetUpFloorZ() const;
-	/** What the pelvis lies on now: the height of the first thing a sweep down from it meets, the character left out; false if none. Read only. */
-	bool SurfaceUnderPelvis(double& OutZ) const;
 	/** While a clip is being chosen (getup.fit_surface): the floor the matcher lays it on. */
 	bool bChoosingFloorSet = false;
 	double ChoosingFloorZ = 0.0;
 	/** FR-63 (getup.over_surface): the attempt being chosen is of a body over a surface with its feet on the floor. */
 	bool bChoosingOverSurface = false;
-	/** The fit to the floor at the clip's time (getup.fit_floor; the library's FitCm between keys), cm; 0 without a variant. */
-	double FitAtCm(double TimeS) const;
-	/** getup.fit_free_z: for each body of the carry, what is left of its vertical spring (0 for a body the clip has on its floor that touched the world). */
-	void FreeVerticals(TArray<double>& OutShares) const;
 	/** Which of the mesh's bodies touched the world in the last step (getup.fit_free_z only), by body index. */
 	TArray<bool> TouchedWorld;
 	FSandboxGetUpView GetUpView;
@@ -978,23 +964,7 @@ private:
 	 * pulled by nothing.
 	 */
 	double AssistStateEase() const;
-	/**
-	 * R2, step 8: the motion library's list (text), the library itself (at the first get-up), the matcher's weights, the body as the matcher sees it, and its choice: a clip's key, the time to start
-	 * at and the clip's root in the world. False with a reason.
-	 */
-	FSandboxMotionSpec MotionSpec;
-	bool bMotionSpecTried = false;
-	bool bMotionSpecRead = false;
 	FSandboxMotionLibrary MotionLibrary;
-	bool bMotionLibraryFailed = false;
-	FString MotionLibraryError;
-	bool ReadMotionSpec(FString& OutError);
-	bool BuildMotionLibrary(FString& OutError);
-	FSandboxMatchSettings MatchSettings() const;
-	void MatchBody(FSandboxMatchBody& OutBody) const;
-	bool ChooseByMatch(FString& OutKey, double& OutTimeS, FTransform& OutFrame, FSandboxGetUpStart& InOutStart, FString& OutError);
-	/** How far the clip, laid at Frame from TimeS, stands from the body as it lies (FSandboxGetUpStart's measures). Read only. */
-	void MeasureStart(const FSandboxClipPose& Clip, double TimeS, const FTransform& Frame, FSandboxGetUpStart& InOutStart);
 	/** The plank and the shape at 70 cm, measured while getting up (read only). */
 	void MeasureGetUpShape(const FTransform& PelvisNow, double Ease, double DeltaTime);
 	void GiveUpGetUp(ESandboxGiveUp Kind, const FString& Reason);
@@ -1069,18 +1039,6 @@ private:
 		/** Decision 245 (balance.clip_lead_feet_own): which feet are held where the body's came down (the clip's set down, or the body's touched, clip_lead_touch_mps). */
 		bool bOwnHeld[2] = { false, false };
 	};
-	/**
-	 * Decision 247 (balance.clip_lead_trunk_upright): the turn, in the world, that takes the share of the leading clip's forward lean of the
-	 * trunk away at its time now; identity without a lead or at 0.
-	 */
-	FQuat ClipLeadUpright() const;
-	/**
-	 * R4's steps every way (balance.clip_lead_lay_facing): the way the body faces, level and of length 1, in the world: the start's facing (+y of
-	 * the mesh, as the character stands at Start) turned about the vertical by the feet's mean turn since Start.
-	 */
-	FVector BodyFacing() const;
-	/** Decision 244's trial: 0 while a leading clip waits for the foot it lifts next to unload (balance.clip_lead_unload_share), else 1; moves the shift. */
-	double ClipLeadPace(double DeltaTime);
 	FClipLead ClipLead;
 	/** Decision 244's trial: the clip that leads on after this one (ChainClipPose), and whether the chain's last is let go at its end. */
 	struct FClipChain { FString Path; double LeaveS = -1.0; double FromS = 0.0; bool bReleaseAtEnd = false; };
@@ -1094,12 +1052,6 @@ private:
 	bool IsClipLedAssistOff() const { return Tuning.Balance.ClipLeadAssistOff > 0.5 && IsClipLed(); }
 	/** Whether the last push of the controls had the assist let go for a lead: a change pushes them again (FSandboxCarryAim::Update). */
 	bool bAssistLetForLead = false;
-	/**
-	 * R4 after decision 248 (balance.clip_lead_yield): the lead ends at once and the body is its own: the carry's share goes to 0 in this tick,
-	 * the clip's pose is let go as at a lead's end (ReleaseClipPose: the feet planted where they stand, the assist anchored there), and the
-	 * body judges its balance again in this tick.
-	 */
-	void DropClipLead(const FString& Why);
 	/** (Read only) how many leads a hit or a fall ended, and when the first was (-1 none). */
 	int32 ClipLeadDrops = 0;
 	double ClipLeadDroppedS = -1.0;
@@ -1123,8 +1075,6 @@ private:
 	double ClipLeadBeforeEarlyS = -1.0;
 	/** The drop the calm and the needed steps follow: the last one, or the one before it when the last was an early one. */
 	double ClipLeadDropForStepsS() const { return ClipLeadLastDropS == ClipLeadEarlyDropS ? ClipLeadBeforeEarlyS : ClipLeadLastDropS; }
-	/** Decision 274: the foot the led clip has in the air now (moving along the floor at balance.clip_lead_plant_mps or more), or INDEX_NONE. */
-	int32 ClipSwingingFoot() const;
 	/** Within balance.clip_lead_drop_calm_s of a lead's drop: no balancing arms, the neck steady. */
 	bool IsCalmAfterLeadDrop() const
 	{

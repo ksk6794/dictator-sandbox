@@ -1,4 +1,5 @@
 #include "SandboxPullWalk.h"
+#include "SandboxBodyClips.h"
 
 #include "SandboxBodyController.h"
 #include "SandboxStepper.h"
@@ -56,7 +57,7 @@ void FSandboxPullWalk::Update(double DeltaTime)
 		Run = FSandboxPullWalkRun();
 		if (bWalked)
 		{
-			Body.DropClipLead(TEXT("balance.pull_walk is switched off"));
+			Body.PartBodyClips->DropClipLead(TEXT("balance.pull_walk is switched off"));
 		}
 		return;
 	}
@@ -109,12 +110,12 @@ void FSandboxPullWalk::Update(double DeltaTime)
 				const double PastCm = Held && PelvisBody && PelvisBody->IsValidBodyInstance() ? (FVector2D(PelvisBody->GetUnrealWorldTransform().GetLocation()) - FVector2D(Held->PointCm.X, Held->PointCm.Y)) | Run.Dir : 0.0;
 				if (PastCm > Limits.PullWalkTurnStopPastCm)
 				{
-					const int32 Swinging = Body.ClipSwingingFoot();
+					const int32 Swinging = Body.PartBodyClips->ClipSwingingFoot();
 					UE_LOG(LogSandbox, Display, TEXT("Body controller: the turned walk's stop is %.0f cm past the hand that holds on at %.3f s: %s"), PastCm, Body.ElapsedS,
 						Swinging == INDEX_NONE ? TEXT("its lead is dropped") : Swinging == 0 ? TEXT("its left foot is set down before its lead is dropped") : TEXT("its right foot is set down before its lead is dropped"));
 					if (Swinging == INDEX_NONE)
 					{
-						Body.DropClipLead(TEXT("the hand holds back the body that has passed it"));
+						Body.PartBodyClips->DropClipLead(TEXT("the hand holds back the body that has passed it"));
 						return;
 					}
 					Body.ClipLead.FinishSide = Swinging;
@@ -170,7 +171,7 @@ void FSandboxPullWalk::Update(double DeltaTime)
 					// Not a drop in the middle of a led step (balance.clip_lead_drop_*'s rules): the body answers the throw with its chosen
 					// step and the other foot's follow.
 					const double BeforeS = Body.ClipLeadDropForStepsS();
-					Body.DropClipLead(TEXT("the hand let go as the walk began"));
+					Body.PartBodyClips->DropClipLead(TEXT("the hand let go as the walk began"));
 					Body.ClipLeadEarlyDropS = Body.ClipLeadLastDropS;
 					Body.ClipLeadBeforeEarlyS = BeforeS;
 					Body.bLeadDroppedEarly = false;
@@ -240,7 +241,7 @@ void FSandboxPullWalk::Update(double DeltaTime)
 				// In its first step it sets the foot it has in the air down, led, and its lead is dropped then (decision 274's finish, its
 				// whole share, not through the stop): the stop after a tug of 30 cm walked the body 1.3 m on, and dropped with a foot in the
 				// air, half turned, it stood in a lunge and stepped about for five seconds.
-				const int32 Swinging = Run.bTurned && !bBackNow && Limits.PullWalkTurnStop > 0.5 ? Body.ClipSwingingFoot() : INDEX_NONE;
+				const int32 Swinging = Run.bTurned && !bBackNow && Limits.PullWalkTurnStop > 0.5 ? Body.PartBodyClips->ClipSwingingFoot() : INDEX_NONE;
 				if (Swinging != INDEX_NONE)
 				{
 					Body.ClipLead.FinishSide = Swinging;
@@ -256,7 +257,7 @@ void FSandboxPullWalk::Update(double DeltaTime)
 				}
 				Body.bTurnedRelease = Run.bTurned;
 				Run = FSandboxPullWalkRun();
-				Body.DropClipLead(bBackNow ? TEXT("the hand holds back the body that has passed it") : TEXT("the hand has stopped and holds on"));
+				Body.PartBodyClips->DropClipLead(bBackNow ? TEXT("the hand holds back the body that has passed it") : TEXT("the hand has stopped and holds on"));
 				Body.bTurnedRelease = false;
 				return;
 			}
@@ -364,7 +365,7 @@ void FSandboxPullWalk::Update(double DeltaTime)
 	{
 		return;
 	}
-	const FVector Facing = Body.BodyFacing();
+	const FVector Facing = Body.PartBodyClips->BodyFacing();
 	const FVector2D Facing2(Facing.X, Facing.Y);
 	// (The body's left is the facing turned from +y toward +x.)
 	const double AngleDeg = -FMath::RadiansToDegrees(FMath::Atan2(Facing2 ^ Dir, Facing2 | Dir));

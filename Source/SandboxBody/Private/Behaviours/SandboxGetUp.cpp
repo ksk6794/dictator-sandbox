@@ -1,4 +1,5 @@
 #include "SandboxGetUp.h"
+#include "SandboxBodyClips.h"
 
 #include "SandboxBodyController.h"
 #include "SandboxCarryAim.h"
@@ -224,7 +225,7 @@ void FSandboxGetUp::PlaceTurnPalm(int32 Side)
 	const FSandboxSensedBody* Chest = Body.SenseBody(Body.Tuning.Rig.Chest);
 	const int32 End = Body.Mesh->GetBoneIndex(Hands[Side]);
 	double FloorZ = 0.0;
-	if (!Animation || End == INDEX_NONE || !Pelvis || !Pelvis->IsValidBodyInstance() || !Chest || !Chest->IsValidBodyInstance() || !Body.SurfaceUnderPelvis(FloorZ))
+	if (!Animation || End == INDEX_NONE || !Pelvis || !Pelvis->IsValidBodyInstance() || !Chest || !Chest->IsValidBodyInstance() || !Body.PartBodyClips->SurfaceUnderPelvis(FloorZ))
 	{
 		return;
 	}
@@ -519,7 +520,7 @@ bool FSandboxGetUp::StartClip(bool bNewAttempt, FString& OutError, bool bAfterTa
 	Body.bChoosingFloorSet = false;
 	if (Body.Tuning.GetUp.FitSurface > 0.5)
 	{
-		Body.bChoosingFloorSet = Body.SurfaceUnderPelvis(Body.ChoosingFloorZ);
+		Body.bChoosingFloorSet = Body.PartBodyClips->SurfaceUnderPelvis(Body.ChoosingFloorZ);
 	}
 	// FR-63 (getup.over_surface; decision 146): a body bent over a tabletop, or slumped on a seat, with both feet on the floor gets up
 	// by the part of a clip that fits it, laid on the floor under its feet.
@@ -538,7 +539,7 @@ bool FSandboxGetUp::StartClip(bool bNewAttempt, FString& OutError, bool bAfterTa
 	// R2, step 8: the motion library's matcher chooses the clip (a get-up or its mirror image), the time and where it is laid (since
 	// R2's rest the only choice: the rule by the pelvis's lean and getup.clip_* went).
 	Body.bChoosingTableLegs = bAfterTable && Body.bChoosingOverSurface && Body.Tuning.GetUp.TableLegs > 0.5;
-	const bool bMatched = Body.ChooseByMatch(BestPath, StartTimeS, Frame, StartView, OutError);
+	const bool bMatched = Body.PartBodyClips->ChooseByMatch(BestPath, StartTimeS, Frame, StartView, OutError);
 	Body.bChoosingTableLegs = false;
 	if (!bMatched)
 	{
@@ -565,7 +566,7 @@ bool FSandboxGetUp::StartClip(bool bNewAttempt, FString& OutError, bool bAfterTa
 	StartView.Clip = BestPath;
 	StartView.bMirrored = BestPath.EndsWith(FSandboxMotionLibrary::MirrorMark);
 	StartView.TimeS = StartTimeS;
-	Body.MeasureStart(*Best, StartTimeS, Frame, StartView);
+	Body.PartBodyClips->MeasureStart(*Best, StartTimeS, Frame, StartView);
 	const bool bFloorSet = Body.bChoosingFloorSet;
 	const double FloorZ = Body.ChoosingFloorZ;
 	const bool bOverSurfaceStart = Body.bChoosingOverSurface;
@@ -573,7 +574,7 @@ bool FSandboxGetUp::StartClip(bool bNewAttempt, FString& OutError, bool bAfterTa
 	Body.bChoosingFloorSet = false;
 	StartView.FloorOverCm = bFloorSet ? FloorZ - Body.LastSupportHeightCm : 0.0;
 
-	if (!Body.HoldClip(BestPath, StartTimeS, 0.0, OutError))
+	if (!Body.PartBodyClips->HoldClip(BestPath, StartTimeS, 0.0, OutError))
 	{
 		return false;
 	}
@@ -666,7 +667,7 @@ bool FSandboxGetUp::StartClip(bool bNewAttempt, FString& OutError, bool bAfterTa
 				Body.ClipHold.FromPart.Reserve(Body.ClipHold.From.Num());
 				for (const FSandboxPoseBone& Bone : Body.ClipHold.From)
 				{
-					Body.ClipHold.FromPart.Add(Body.StartPartOf(Bone.MeshBoneIndex));
+					Body.ClipHold.FromPart.Add(Body.PartBodyClips->StartPartOf(Bone.MeshBoneIndex));
 				}
 			}
 			Run.bStartBlend = true;
@@ -801,7 +802,7 @@ void FSandboxGetUp::Update(double DeltaTime)
 	// body's shapes, followed over fit_ease_s.
 	if (Limits.FitFloor > 0.0)
 	{
-		const double Wanted = Limits.FitFloor * Body.FitAtCm(Body.ClipHold.TimeS);
+		const double Wanted = Limits.FitFloor * Body.PartBodyClips->FitAtCm(Body.ClipHold.TimeS);
 		Run.FitCm = Limits.FitEaseS > 0.0 ? Run.FitCm + (Wanted - Run.FitCm) * FMath::Min(DeltaTime / Limits.FitEaseS, 1.0) : Wanted;
 		Goal.AddToTranslation(FVector(0.0, 0.0, Run.FitCm));
 		if (Body.GetUpView.Starts.IsValidIndex(Run.StartIndex))
