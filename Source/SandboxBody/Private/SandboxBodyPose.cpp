@@ -245,6 +245,8 @@ void FSandboxBodyPose::UpdatePoseTurns()
 	{
 		return;
 	}
+	// balance.arm_blend_by_lift, read again every tick: a lying body rolled over keeps no side's choice (ApplyPose sets it on an entry).
+	Animation->SetArmBlendByLift(Body.Tuning.Balance.ArmBlendByLift > 0.5 && Body.States.Now == ESandboxBodyState::Lying && Body.TrunkForward().Z >= 0.0);
 	TArray<FSandboxPoseTurn> Turns;
 	// The struck body gives way: its joint turns so that the body moves along the hit, about the axis across the line from
 	// the joint to the body's centre of mass and the hit (a standing body's flinch and, L4, a lying body's).

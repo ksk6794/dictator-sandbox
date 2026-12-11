@@ -1,6 +1,7 @@
 #include "SandboxPullWalk.h"
 #include "SandboxBodyMuscles.h"
 #include "SandboxBodyClips.h"
+#include "SandboxBodyFeel.h"
 
 #include "SandboxBodyController.h"
 #include "SandboxStepper.h"
@@ -478,7 +479,7 @@ bool FSandboxPullWalk::StartPushWalk()
 	const USandboxBodyController::FChosenStep& Chosen = Body.StepChosen;
 	// A step a blow chose in this tick (balance.chosen_step), within the blows that are walked off: lighter ones are the body's own small
 	// step, heavier ones its own stagger and fall.
-	if (!Chosen.bPending || Chosen.bLed || Chosen.bAgain || Chosen.bBegun || Chosen.AskedS < Body.ElapsedS - KINDA_SMALL_NUMBER ||
+	if (!Chosen.bPending || Chosen.bLed || Chosen.Place != 1 || Chosen.bAgain || Chosen.bBegun || Chosen.AskedS < Body.ElapsedS - KINDA_SMALL_NUMBER ||
 		Chosen.Ns < Limits.PushWalkFromNs || Chosen.Ns > Limits.PushWalkToNs || Chosen.Way.IsNearlyZero())
 	{
 		return false;
@@ -550,6 +551,9 @@ bool FSandboxPullWalk::StartPushWalk()
 	Run.Dir = Dir;
 	Run.Pace = Rate;
 	Body.StepChosen.bPending = false;
+	// The contact that brought the blow goes on for a few frames: it is the walk's, not a hit that ends it (FSandboxBodyFeel::Frame).
+	Body.PushWalkContactS = Body.PartBodyFeel->ContactUnderWayBeganS();
+	Body.PushWalkContactNs = Body.PartBodyFeel->ContactUnderWayHitNs();
 	UE_LOG(LogSandbox, Display, TEXT("Body controller: a blow of %.1f N*s at %.3f s is walked off: the way '%s' (%.0f degrees off the blow's), %s to %.2f s and %s from %.2f s, pace %.2f (the blow %.2f m/s)"),
 		Chosen.Ns, Body.ElapsedS, *Way.Name, OffDeg, *Way.Start, Join.LeaveS, *Join.Stop, Join.FromS, Rate, BlowMps);
 	return true;

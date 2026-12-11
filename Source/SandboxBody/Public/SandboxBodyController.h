@@ -1564,6 +1564,8 @@ private:
 		bool bAgain = false;
 		/** R4 (balance.led_*): asked by a pull that leads the body, not by a blow. */
 		bool bLed = false;
+		/** Where a blow's step was asked for: 1 the upper trunk, 2 the face (FSandboxStepper::ChosenPlace); 0 for a lead's. */
+		int32 Place = 0;
 		FVector2D Way = FVector2D::ZeroVector;
 		double LeastCm = 0.0;
 		double Ns = 0.0;
@@ -1581,6 +1583,10 @@ private:
 	 * for getup.carry_* and balance.clip_lead_* until the lead has ended and its carry has gone.
 	 */
 	bool bOwnLead = false;
+	/** balance.push_walk: when the contact whose blow the push walk under way walks off began (FSandboxBodyFeel::ContactUnderWayBeganS), s; -1 otherwise. */
+	double PushWalkContactS = -1.0;
+	/** The hit that contact had brought when the walk began (FSandboxBodyFeel::ContactUnderWayHitNs), N*s. */
+	double PushWalkContactNs = 0.0;
 	/** While the controller itself asks for a clip's pose (a pull's walk, a chain's next clip): SetClipPose called otherwise is an ask from outside, which ends a pull's walk. */
 	bool bLaysOwnClip = false;
 	/** While the pull walk (FSandboxPullWalk::Update) lays its clip (SetClipPose): the facing the clip is laid by, in place of the body's; zero otherwise. */

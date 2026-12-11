@@ -30,6 +30,11 @@
 
 using SandboxBodyShared::IsTrunkBone;
 
+double FSandboxBodyFeel::ContactUnderWayBeganS() const
+{
+	return Body.ElapsedS - EventFeltS > Body.Tuning.Thresholds.FlinchWindowS ? -1.0 : EventBeganS;
+}
+
 void FSandboxBodyFeel::Frame(double DeltaTime)
 {
 	SANDBOX_SCOPE(FeelFrame);
@@ -164,6 +169,8 @@ void FSandboxBodyFeel::Frame(double DeltaTime)
 		if (Body.ElapsedS - EventFeltS > Body.Tuning.Thresholds.FlinchWindowS)
 		{
 			EventHitNs = FVector::ZeroVector;
+			EventBeganS = Body.ElapsedS;
+			Body.PushWalkContactS = -1.0;
 			bEventHitTold = false;
 			Body.bLookContactTold = false;
 			Body.HurtLeg->bTold = false;
@@ -180,7 +187,11 @@ void FSandboxBodyFeel::Frame(double DeltaTime)
 		EventHitNs += HitNs;
 		// R4 after decision 248 (balance.clip_lead_yield): a contact whose hit reaches clip_lead_drop_ns ends a lead before anything below
 		// answers it, so that the knockdowns, the flinch and the balance of this tick are the body's own.
-		if (Body.Tuning.Balance.ClipLeadYield > 0.5 && Body.IsClipLed() && EventHitNs.Size() >= Body.Tuning.Balance.ClipLeadDropNs && (EventHitNs | Felt) > 0.0)
+		// The contact whose blow a push walk walks off (balance.push_walk) ends the walk it began only by what it brings beyond that blow:
+		// a shove goes on for a few frames after the step was chosen, and a heavier one fells as before.
+		const bool bWalksThisContact = Body.PushWalkContactS >= 0.0 && EventBeganS == Body.PushWalkContactS;
+		const double LeadHitNs = bWalksThisContact ? EventHitNs.Size() - Body.PushWalkContactNs : EventHitNs.Size();
+		if (Body.Tuning.Balance.ClipLeadYield > 0.5 && Body.IsClipLed() && LeadHitNs >= Body.Tuning.Balance.ClipLeadDropNs && (EventHitNs | Felt) > 0.0)
 		{
 			// Decision 274 (balance.clip_lead_finish): the step the clip has under way is finished first, by what the hit leaves of the lead
 			// (once: a lead already finishing is dropped by the next such hit).
@@ -600,6 +611,7 @@ void FSandboxBodyFeel::Frame(double DeltaTime)
 						Body.StepChosen.bBegun = false;
 						Body.StepChosen.bAgain = false;
 						Body.StepChosen.bLed = false;
+						Body.StepChosen.Place = Place;
 						Body.StepChosen.Way = Level.GetSafeNormal();
 						Body.StepChosen.Ns = Level.Size();
 						Body.StepChosen.LeastCm = FMath::Max(Body.Tuning.Balance.ChosenStepMinCm, Body.Tuning.Balance.ChosenStepCmPerNs * Body.StepChosen.Ns);

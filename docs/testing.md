@@ -11833,6 +11833,35 @@ The motion library holds walks and get-ups and no step that catches a shove: a w
 for a push is recorded steps of a body caught off balance (one step, the trunk going ahead of it), which the owner's to give (recorded,
 bought, or made as the neighbouring session makes its five motions). Left at 0, its code kept for such clips.
 
+## The night's code read by a reader who did not write it (12 December 2026, 00:20 to 01:00)
+
+The diff of the night (`bc202f0e^` to `4e484652`: decisions 588 to 591 and the stepper's two reads through the sense frame) was read
+by a fresh agent given the code: at 0 nothing differs from before in any of the five switches; at 1 it found four things, and one
+robustness note. Each with what was done:
+
+- **`balance.push_walk`: the contact that brought the blow ended the walk it began.** Confirmed in `Saved\Suites\checks_push1`'s logs: a
+  hand's shove is walked off and its own next frames (`clip_lead_yield`, the lead dropped by a hit of 20 N*s or more) drop the lead
+  0.011 s later (`effector_push_chest_steps`, `effector_shove_knockdown_gets_up`, `getup_carried_stands` and others); an impulse, as the
+  matrix and the film give it, was not touched. Mended: the contact under way when the walk begins
+  (`FSandboxBodyFeel::ContactUnderWayBeganS`) ends it only by what it brings beyond the hit it had brought then; a heavier shove fells
+  as before. A first version that spared that contact whole left five shoves that should fell standing (`Saved\Sweeps\rev_fix_first`).
+- **`balance.push_walk`: a blow on the face could be walked off too.** The step a blow asks for now keeps where it landed
+  (`FChosenStep::Place`) and only the upper trunk's is walked off; the README row says that the walk needs `balance.pull_walk` 1.
+- **`balance.arm_blend_by_lift`: its condition was read when the pose was applied, not every tick,** so a lying body rolled over kept the
+  side it lay on first. It is read every tick now (`FSandboxBodyPose::UpdatePoseTurns`).
+- **`balance.support_height_upright`: the state it reads is the last tick's.** A foot that lands on a seat in the very tick a stagger
+  turns to a fall would still set the floor; and a body that starts lying keeps the floor it was put on. Left as it is: one tick of 11
+  ms, and the scenarios put a body on the floor; the measures of decision 591 stand.
+- **The stepper:** where a foot had no body its pass point fell back to the world's origin; it is now left as it was (a foot always has
+  its body, so nothing runs differently).
+
+Measured after the mends (`Saved\Sweeps\rev_fix2`, the suite's 434 on three settings): the files, every hash as `rev587`'s (and
+`Tools\suite.ps1 -Baseline rev587` after the first mend, 434 the same); `push_walk` with `push_walk_first_step` 18 failing as before,
+two others in place of two (`legs_face_20_half_step` and `prop_bat_two_hands_chest` pass, the face's and a bat's blows no longer walked
+off; `life_felled_from_behind`, its head struck in a fall that a lead of 0.022 s began, and `replay_demo_hands`, a hand's impulse over
+its limit, fail); the whole walk 24. `arm_blend_by_lift` 1: no failure, every hash as before the mend (`Saved\Checks\lift2`). The films
+of decisions 588 and 590 run again with the same hashes. Decision 590's verdict stands.
+
 ## FR-63's case today: the body off the table head first, its legs on the chair (11 December 2026; nothing kept)
 
 <!-- removed: getup.legs_down -->

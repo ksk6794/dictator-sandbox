@@ -21,6 +21,10 @@ public:
 
 	void Frame(double DeltaTime);
 	void OnHit(UPrimitiveComponent* HitComponent, AActor* OtherActor, UPrimitiveComponent* OtherComponent, FVector NormalImpulse, const FHitResult& Hit);
+	/** When the contact that is going on (felt within the flinch's window) began, s; -1 with none going on. */
+	double ContactUnderWayBeganS() const;
+	/** What the contact that is going on has brought as hits so far, N*s. */
+	double ContactUnderWayHitNs() const { return EventHitNs.Size(); }
 
 private:
 	double FrameSlowNs = 0.0;
@@ -54,6 +58,8 @@ private:
 	FVector EventHitNs = FVector::ZeroVector;
 	/** When something was last felt, whether the hit of that contact has been told, and whether its force has stopped rising since. */
 	double EventFeltS = 0.0;
+	/** When the contact EventHitNs sums began, s (-1 before the first): one contact is one hit, as the event's sum counts it. */
+	double EventBeganS = -1.0;
 	bool bEventHitTold = false;
 	bool bEventRiseOver = false;
 	double DoubledFromS = -1.0;

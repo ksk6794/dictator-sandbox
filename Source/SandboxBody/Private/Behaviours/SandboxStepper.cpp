@@ -989,12 +989,11 @@ void FSandboxStepper::StartSwing(const FSandboxStepRecord& Plan, const TArray<FV
 	Body.Swing.LeastMove = FVector2D::ZeroVector;
 	Body.Swing.Cross = Record.Cross;
 	Body.Swing.Pass = Record.Pass;
-	if (Body.Swing.Pass != 0)
+	// The swing passes the other foot's bone this far ahead of it (or behind). AQ-9: as the tick sensed it (a foot always has its body).
+	const FSandboxSensedBody* StanceFoot = Body.Swing.Pass != 0 ? Body.SenseBody(Body.FootBoneName[Other]) : nullptr;
+	if (StanceFoot)
 	{
-		// The swing passes the other foot's bone this far ahead of it (or behind).
-		// AQ-9: as the tick sensed it.
-		const FSandboxSensedBody* StanceFoot = Body.SenseBody(Body.FootBoneName[Other]);
-		const FVector StanceAt = StanceFoot ? StanceFoot->GetUnrealWorldTransform().GetLocation() : FVector::ZeroVector;
+		const FVector StanceAt = StanceFoot->GetUnrealWorldTransform().GetLocation();
 		Body.Swing.PassPoint = FVector2D(StanceAt.X, StanceAt.Y) + CrossForward(Other) * (Body.Swing.Pass * Limits.CrossOffsetCm);
 	}
 	Body.PartBodyFeet->PlaceFoot(Side, USandboxBodyController::EPlacement::Swing, Body.Swing.Point, USandboxBodyController::EFrame::Actual, Body.Swing.EaseS, nullptr, Limits.LiftSmooth > 0.5);
