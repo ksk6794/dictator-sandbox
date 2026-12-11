@@ -47,6 +47,8 @@ struct FSandboxPullWalkRun
 	double BegunFromStandS = -1.0;
 	/** Decision 481: the turned walk's stop is past the hand that holds on and sets its foot in the air down. */
 	bool bPastHeld = false;
+	/** balance.push_walk_first_step: a blow's walk let go on its start at StopStandsS. */
+	bool bPushFirst = false;
 };
 
 /**

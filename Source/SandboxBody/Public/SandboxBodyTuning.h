@@ -664,6 +664,8 @@ struct FSandboxBalanceTuning
 	double PushWalkFromNs = 0.0;
 	double PushWalkToNs = 0.0;
 	double PushWalkNsPerJoin = 0.0;
+	/** With push_walk: only the start's first steps, to the chosen join, are led; the body's own legs then stand it (no recorded stop). */
+	double PushWalkFirstStep = 0.0;
 	/**
 	 * R4, the walk after a pull turned to the hand (decision 434): with pull_walk_turn 1 a pull to a side, whose way in the list has a
 	 * turned walk (a way with "turn" true and the same angle_deg), is walked as a person pulled by the wrist walks, facing where the hand

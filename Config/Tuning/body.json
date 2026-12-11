@@ -665,6 +665,7 @@
     "push_walk_from_ns": 20,
     "push_walk_to_ns": 120,
     "push_walk_ns_per_join": 60,
+    "push_walk_first_step": 0,
     "pull_walk_turn": 1,
     "pull_walk_turn_first_share": 0.4,
     "pull_walk_turn_s": 0.8,

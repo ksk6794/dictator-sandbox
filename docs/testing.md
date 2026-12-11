@@ -11802,3 +11802,33 @@ not the breath. A wait for a palm still let go before the get-up (a value built 
 none beyond its tolerance but that one; `getup_phase_crouch_hit`'s rest after its last fall 16.7 to 24.9 s, `getup_phase_rise_hit`'s
 gain 25.4 to 11.8 J. On `breath_phase_hit`'s 45 blow times nothing changed (`Saved\Sweeps\arm_d`). Switched on, the scenario's limit
 moves to 98 with this account. Its film for the owner: `hand_045`, two halves (`Saved\Films\d589_breath`).
+
+## Decision 590: R4 by recorded motion, a blow walked off through the pull walk's clips (11 December 2026; built at 0, not to be switched on)
+
+Decision 237's way 2 for a push: a blow into the upper trunk that asks for a step (`balance.chosen_step`) leads the body through the
+recorded walk of its way (`Specs/pull_walks.json`, the pull walk's list; the own lead's values, within the carry's budget), laid along
+the blow. `balance.push_walk` with `push_walk_from_ns` 20, `push_walk_to_ns` 120, `push_walk_ns_per_join` 60 and
+`push_walk_first_step`, all at 0 in the files; at 0 nothing moves (`Saved\Checks\files588`). Measured on the matrix's pushes into the
+chest at 10, 30 and 80 N*s from eight directions on three seeds (72 runs a setting, `Saved\Tools\r4push`):
+
+| Setting (`Saved\Sweeps\r4a`, `r4b`, `r4c`) | Steps at 30 N*s, least/median/most | At 80 N*s | Falls |
+| --- | --- | --- | --- |
+| The files (the body's own steps) | 1 / 2 / 5 | 2 / 3 / 7 | 0 |
+| The walk's start and its recorded stop, at the blow's pace (0.45 of the clip's at 30 N*s) | 5 / 5 / 7 | 4 / 5 / 6 | 0 |
+| The same at the clip's own pace | 3 / 5.5 / 6 | 3 / 5 / 5 | 0 |
+| The start's first steps only, to its first join, then the body's own legs (`push_walk_first_step`) | 2 / 3 / 3 | 1 / 3 / 3 | 0 |
+
+The first steps alone are the same on every seed and cut the 80 N*s row's tail (7 steps to 3; straight back 1), but a walk's start is
+two steps: the 30 N*s row, by the owner's decision 96 one step for balance, takes three. With it on (`Saved\Checks\push1`): the push
+matrix fails 5 of that row's cells (the chest at 45, 90, 135, 225 and 315 degrees, each "stepped" with 2 to 3); the
+suite fails 18 of 434: 14 that count the controller's own recovery, chosen or following steps (`legs_chest_30_steps`,
+`legs_chest_80_stays`, `push_chest_80_steps` and others: the clip's steps are not theirs), and four that the lead changes in kind:
+`life_neck_reflex` (the neck's reflex 0.01 for 0.9: the lead holds the head to the clip), `legs_back_40_steps` (the feet travel 87 cm
+for 40), `push_chest_80_steps` (a joint at 35.3 rad/s for 30), `prop_stick_two_hands_fells` (one hit for two); C25's largest command jump
+676 N*m for 439 (`replay_demo_hands`). The scorecard: C10 unmeasured (no step of its own), C18 the files'. The film (`Saved\Films\r4_push80`,
+80 N*s from behind, two halves): today the body lunges, wide, bent over the step; led, it walks off upright and calm, the blow hardly
+read in the trunk.
+
+The motion library holds walks and get-ups and no step that catches a shove: a walk's start is a walk begun on purpose. What way 2 needs
+for a push is recorded steps of a body caught off balance (one step, the trunk going ahead of it), which the owner's to give (recorded,
+bought, or made as the neighbouring session makes its five motions). Left at 0, its code kept for such clips.

@@ -128,7 +128,7 @@ void FSandboxPullWalk::Update(double DeltaTime)
 				}
 			}
 			// A stop that only stands leads nothing any more: the body is its own again, and a new pull can lead it.
-			if (Body.ClipChain.Path.IsEmpty() && Body.ClipHold.Path != Run.StartPath && Body.ClipHold.TimeS >= Run.StopStandsS)
+			if (Body.ClipChain.Path.IsEmpty() && (Body.ClipHold.Path != Run.StartPath || Run.bPushFirst) && Body.ClipHold.TimeS >= Run.StopStandsS)
 			{
 				UE_LOG(LogSandbox, Display, TEXT("Body controller: the walk's stop stands at %.3f s (%.2f s of it): the lead is let go"), Body.ElapsedS, Body.ClipHold.TimeS);
 				Body.ReleaseClipPose();
@@ -503,10 +503,12 @@ bool FSandboxPullWalk::StartPushWalk()
 		return false;
 	}
 	const FSandboxWalkWay& Way = WalkSpec.Ways[WayIndex];
-	// The pace: the speed the blow gives the whole body against the walk's own.
+	const bool bFirstOnly = Limits.PushWalkFirstStep > 0.5;
+	// The pace: the speed the blow gives the whole body against the walk's own; the first steps alone at the clip's own pace (a step
+	// caught after a shove is quick: led slower, at 0.45 of it, it took two steps more forward).
 	const double MassKg = Body.WeightN / FMath::Max(Body.GravityCmS2 * 0.01, KINDA_SMALL_NUMBER);
 	const double BlowMps = MassKg > 0.0 ? Chosen.Ns / MassKg : 0.0;
-	const double Rate = FMath::Clamp(BlowMps / FMath::Max(Way.SpeedMps, KINDA_SMALL_NUMBER), Limits.PullWalkRateMin, Limits.PullWalkRateMax);
+	const double Rate = bFirstOnly ? 1.0 : FMath::Clamp(BlowMps / FMath::Max(Way.SpeedMps, KINDA_SMALL_NUMBER), Limits.PullWalkRateMin, Limits.PullWalkRateMax);
 	// How far: a later join of the start for a harder blow.
 	const int32 JoinIndex = Limits.PushWalkNsPerJoin > 0.0 ? FMath::Clamp(FMath::FloorToInt32(Chosen.Ns / Limits.PushWalkNsPerJoin), 0, Way.Joins.Num() - 1) : 0;
 	const FSandboxWalkJoin& Join = Way.Joins[JoinIndex];
@@ -532,13 +534,17 @@ bool FSandboxPullWalk::StartPushWalk()
 		UE_LOG(LogSandbox, Warning, TEXT("Body controller: the blow's walk cannot be led: %s"), *Error);
 		return false;
 	}
-	Body.ChainClipPose(WalkSpec.ClipPath(Join.Stop), Join.LeaveS, Join.FromS, true);
+	if (!bFirstOnly)
+	{
+		Body.ChainClipPose(WalkSpec.ClipPath(Join.Stop), Join.LeaveS, Join.FromS, true);
+	}
 	Body.ClipHold.Rate = Rate;
 	Body.PartBodyMuscles->PushTuningToControls();
 	// Walked to its stop from the start: the stop's end lets the lead go (Update's stopping branch), a hit or a fall drops it.
 	Run.bActive = true;
 	Run.bStopping = true;
-	Run.StopStandsS = Join.StandsS;
+	Run.StopStandsS = bFirstOnly ? Join.LeaveS : Join.StandsS;
+	Run.bPushFirst = bFirstOnly;
 	Run.StartPath = Body.ClipHold.Path;
 	Run.Way = WayIndex;
 	Run.Dir = Dir;
