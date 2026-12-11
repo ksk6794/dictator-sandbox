@@ -11880,7 +11880,15 @@ trial 45) the clip stands at its end waiting for a body the table's edge holds b
 Its 12% (21 of 173 attempts; 8% of 164 at `bench_hashes_aq27b`, 11 December 16:01) is one fall more than then: seed 2 trial 43, at the
 chair, stood after 5 attempts then and lies to the end after 13 now, each attempt given up at once with the pelvis 40 to 47 cm from
 where the clip has it, the body propped on the chair: the case of FR-63 (the section "FR-63's case today" above), a body over a
-piece of furniture, which no get-up of today's reaches. Four other trials moved by one attempt. Which change of 585 to 587 moved
+piece of furniture, which no get-up of today's reaches. Four other trials moved by one attempt. Every attempt over the first, 23 of them, is at a piece of furniture (8 at the table, 15
+at the chair, 12 of those trial 43's), none on the bare floor (78 falls) or at the wall (24): C19's share is the get-up beside and
+over furniture alone. In trial 43 the clip is laid on the floor under the pelvis (`getup.fit_surface`'s sweep finds the floor)
+while the pelvis lies propped on the chair 40 to 47 cm over it, so each attempt is given up in its first tick. Found beside it:
+for the first six attempts the floor last stood on, `LastSupportHeightCm`, was 93 cm over the floor (`control.get_up.starts[].floor_over_cm`
+-93): a foot thrown onto the furniture in the fall pushed up hard enough to count as standing, and the height stayed until a
+foot touched the floor again (the series' `com_height_cm` reads -50 and then 45 for the same body). The clip's floor did not take it
+(the sweep under the pelvis wins), but the other readers of that height do (`IsOverSurface`'s floor when no surface is found, the
+moments of a push about the support): a defect to look into with FR-63, not measured further. Which change of 585 to 587 moved
 trial 43 was not run down: one trial on one seed (the chair's stand alone, `-Only chair`, draws other blows: on the files
 and with `fall.blend` 0 its eight falls all stand, `Saved\Matrix\getup_seeds\t43_files`, `t43_blend0`).
 
