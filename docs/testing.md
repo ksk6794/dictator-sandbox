@@ -11201,7 +11201,8 @@ AQ-20 as a part of its own). At the end: every tool's hashes the same as at the 
 `aq28` as before the night (601 changed, all older); `ship-check.ps1 -SkipCook` 15 of 15; the gate OK on `8f6da1e`; `clean-saved.ps1
 -Keep` with the night's films, 4.4 GB freed.
 
-**The extension** (the owner's «Продолжай автономную работу еще 5 часов!», 2026-12-11 02:34:20, to about 07:34): ended at 2026-12-11 03:26:13 by
+**The extension** (the owner's «Продолжай автономную работу еще 5 часов!», 2026-12-11 02:34:20, to about 07:34): ended at 2026-12-11 03:53:20 by (first written at 03:26:13, the work then went on with the checks for the owner's
+three questions, the plan's R4 item and the stance knee tried, all below)
 `Get-Date`. Done in it: R4's hold at 75 and its levers, the body's flight in a stagger, C25's jumps sorted, the set of five and AQ-12
 at 1 under the owner's eleven recorded sessions (all above in "R4: a hanging following foot set down"), the plan document in Claude
 Docs brought in step with `811f1a98` (rows 483 to 576), row 575's stray pipe, a pitfall (a pipe's status in bash), two items of
