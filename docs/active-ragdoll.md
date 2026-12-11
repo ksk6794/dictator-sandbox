@@ -757,7 +757,7 @@ One part, one new baseline, because every table moves with it.
   the knee that folds under a kick from behind (441, answering 116; on by 455); a placed arm's twist held within its range (446; on
   by 455). Turned back and not offered again: a stumble after a shove into a runner's back (268, 395).
 - **What the night of 10 to 11 December 2026 found** (under the owner's delegation; decisions 573 to 576; `docs/testing.md`, "R4 after
-  the review" and the sections after it). *The step bound at 80 N*s* (two steps into the chest or the pelvis, one at 30 N*s on the
+  the review" and the sections after it). *The step bound at 80 N\*s* (two steps into the chest or the pelvis, one at 30 N*s on the
   head): five values at 0 (the allowance after a caught step, the regrouping share after a narrow one, a farther regroup soon, a
   hanging following foot set down) bring the push matrix on three seeds from 12 of 48 cells over to 1, on two seeds not chosen on from
   4 of 32 to 1, with every table, the stand and the scorecard as the files and the owner's recorded sessions within chance; films
