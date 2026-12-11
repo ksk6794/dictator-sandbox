@@ -11103,6 +11103,13 @@ N*s 92 for 104, falls 28 and 28; the head at 30 N*s one step at most on both.
 (the push matrix's cell of the pelvis at 180 degrees and 80 N*s, with the blow at 2.40 s), the files on the left and the set of five on the right: on the files the body steps
 on to 6.2 s, nine steps; with the set it takes two and stands still from about 4.7 s. The stills show no fault on either side.
 
+**The world's hold on a staggering pelvis brought down under the set** (R4's next piece by the eighth window's finding:
+`states.stagger.assist.pelvis.max_torque_nm`, 150 in the files; the push matrix on three seeds, `Saved\Sweeps\r4_hold`): falls at
+80 N*s of 120 cells 42 on the files and 42 with the set at 150, 44 and 49 at 75, 61 and 62 at 50 (at 200 N*s 101 at 150, 115 to 119
+lower); none at 30 N*s at any. The set of five makes the steps shorter and fewer; it does not make them catch a body less held up,
+and at 75 it falls five times more than the files. The hold stays at 150 and the steps that catch without it stay R4's work. Every
+tool's hashes at the files (`bench.ps1 -Hashes -Label night_end2 -Against night_end`): SAME, 2211 runs and files.
+
 ## The night's second review (11 December 2026, the night, decision 574)
 
 A second reviewer that had not written it read the code added after the first review (`git diff 8cdc3cf3..HEAD -- Source Tools
