@@ -11916,3 +11916,11 @@ attempts over the first at the chair 6 for 15; trial 43 stands at its fourth att
 scorecard (`shu1q`): its own rows as the files'. Film (`Saved\Films\shu_chair43\pair.mp4`, trial 43 from 6 to 25 s, «сейчас» |
 «новое»): now the legs are thrown up onto the chair at every attempt and the body lies on; new, the legs come down by 17 s and it
 stands by 23 s. At 0 nothing moves. Waits for the owner's yes on the film.
+
+**What is left at the furniture with it at 1** (`Saved\Matrix\getup_seeds\checks_shu1`, the 14 attempts over the first): two kinds,
+each a get-up beside or over a piece of furniture that today's clips on the floor do not reach. A clip laid on the floor under a
+pelvis the furniture holds 40 to 61 cm up, given up at once (seed 2 trials 35 and 40 at the table, 43 at the chair); and a clip run
+to its end (2.61 s) with one foot caught on the furniture, 36 to 85 cm from its place and carrying nothing from the floor, waited
+for 3 s and given up (seed 1 trials 42 and 44, seed 2 trial 36, seed 3 trial 45): in seed 2 trial 36 the left foot is off the
+floor through the whole rise while the world's carry pulls 1.3 to 2.2 body weights. Both are FR-63's, a get-up that frees a foot
+and pushes off the furniture with the hands, the owner's to shape (decision 185).
