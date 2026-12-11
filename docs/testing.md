@@ -11449,3 +11449,13 @@ pushes as without it in all five, the thigh kick and the wall's braces pass in a
 (`Saved\Suites\aq20_set8`): 14 fail, every one among the 16 the owner accepted and FR-63's, no limit of the whole set broken (C25
 kept for the first time at 1); 6 scenarios moved against `aq20_set6`. At 0 with 800 alone: `strike_punch_forearm` ends staggering
 (four of five nudges fail at 0, none at 1): the rule goes on only with 1. At the files every hash of `rev579`.
+
+**The scorecard at 1 with the set (`natural.ps1 -Quick -Tune`, against `aq20_files`).** With `settle_drop_most_cm` 2 (`aq20_set8`):
+C18 in (a lying body still for 1.6 s at most at the files, 0.0), C7 out (9.0% of upright time at the cap, `foot_l` in
+`strike_punch_torso`), C46 out (feet 4.0 cm from the stance's width for 4). C7 at 1 is chance: five nudges of `strike_punch_torso`
+at 1 without the settle rule 2.6 to 7.7%, with it at 2 cm 2.9 to 9.0, 3 cm 1.4 to 9.9, 4 cm 2.0 to 2.2, 5 cm 1.8 to 3.3; at 0 0.4 to
+1.0. At 4 cm the thigh kick's jump was 260 to 398 N*m in five nudges and the wall's braces kept every hash (above). The set with 4 cm
+(`aq20_set9`): the suite 15 fail, all among the 16 the owner accepted and FR-63's, no limit of the whole set broken; the scorecard C7
+in (3.8%), C18 in, C46 out. C46's 4.0 cm is `push_080_090` (an 80 N*s blow from the side): its five nudges give 4.01, 2.02, 6.77,
+0.99, 1.45 cm at plain 1 and with every part of the set alike (the set does not touch it), and 1.0 to 1.5 cm at 0. A loss of 1
+itself, to be looked into.
