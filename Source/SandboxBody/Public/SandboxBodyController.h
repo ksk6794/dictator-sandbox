@@ -57,6 +57,7 @@ class FSandboxLieRest;
 class FSandboxIdleLife;
 class FSandboxHeadLevel;
 class FSandboxArmSwing;
+class FSandboxBodySetup;
 class FSandboxBodyLimbs;
 class FSandboxBodyGaze;
 class FSandboxBodySupport;
@@ -610,6 +611,9 @@ private:
 	 * (MakeBehaviours), never while its switch is 0. The pointers below are into the list (null: not made).
 	 */
 	TArray<TUniquePtr<FSandboxBodyBehaviour>> Behaviours;
+	/** The body's start: the mesh, the muscles, the assist, the behaviours made (audit point 9). Made with the controller, not a behaviour of the list. */
+	TUniquePtr<FSandboxBodyBehaviour> PartBodySetupOwner;
+	FSandboxBodySetup* PartBodySetup = nullptr;
 	/** The limbs' one writer: the claims on each hand and foot and the targets written through them (audit point 9). Made with the controller, not a behaviour of the list. */
 	TUniquePtr<FSandboxBodyBehaviour> PartBodyLimbsOwner;
 	FSandboxBodyLimbs* PartBodyLimbs = nullptr;
@@ -707,8 +711,6 @@ private:
 	FSandboxStrategies* Strategies = nullptr;
 	/** N5: what the body sees, its anticipation and guard: made always. */
 	FSandboxPerception* Perceiver = nullptr;
-	/** bAtStart: as the body starts (a behaviour made later, its switch having come on, may begin otherwise). */
-	void MakeBehaviours(bool bAtStart = false);
 	friend class FSandboxStir;
 	friend class FSandboxPerception;
 	friend class FSandboxStrategies;
@@ -741,6 +743,7 @@ private:
 	friend class FSandboxHeadLevel;
 	friend class FSandboxVary;
 	friend class FSandboxArmSwing;
+	friend class FSandboxBodySetup;
 	friend class FSandboxBodyLimbs;
 	friend class FSandboxBodyGaze;
 	friend class FSandboxBodySupport;
