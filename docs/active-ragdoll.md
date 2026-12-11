@@ -756,6 +756,21 @@ One part, one new baseline, because every table moves with it.
   while the hand drives it (442; 450 turned back by 455); the relaxed arms and neck held while the body reacts (232, 440; on by 455);
   the knee that folds under a kick from behind (441, answering 116; on by 455); a placed arm's twist held within its range (446; on
   by 455). Turned back and not offered again: a stumble after a shove into a runner's back (268, 395).
+- **What the night of 10 to 11 December 2026 found** (under the owner's delegation; decisions 573 to 576; `docs/testing.md`, "R4 after
+  the review" and the sections after it). *The step bound at 80 N*s* (two steps into the chest or the pelvis, one at 30 N*s on the
+  head): five values at 0 (the allowance after a caught step, the regrouping share after a narrow one, a farther regroup soon, a
+  hanging following foot set down) bring the push matrix on three seeds from 12 of 48 cells over to 1, on two seeds not chosen on from
+  4 of 32 to 1, with every table, the stand and the scorecard as the files and the owner's recorded sessions within chance; films
+  `Saved\Films\r4_pair`, `r4_pair2` for his yes. What is left over is a first step across behind the other foot, cut to the reach,
+  when the other foot cannot step at all. *The hold brought down*: the set does not let the stagger's hold come down (falls at 80
+  N*s 42 at 150 N*m, 49 at 75); at 75 the suite fails 18 (26 in the eighth window), of them five falls no value moves (both punches
+  into the trunk, the bat, the stick, the wall's brace): the first step lands with the capture point 10 to 16 cm out, the second, cut
+  by the reach, never lands. The body also leaves the floor in a stagger, both feet up for up to 0.26 s in half the pushes at 80 N*s,
+  the stance foot loaded to two body weights as the push comes; with no foot down only the world's hold can turn the trunk. None of a
+  higher fall's tilt, the tilt counted against a doubled-over pose, a longer or quicker step, the trunk righted or damped by the hips,
+  the hold given by the legs, a slower pelvis or softer legs in a stagger takes the hold's place. *Next, in order:* (1) the stance foot
+  kept on the floor through a stagger's first step (the push taken by the stance knee and ankle, not a leap); (2) the two steps planned
+  as one when the first is cut to the reach (item (1) of the eighth window's list); then the hold at 100 and 75 measured again.
 
 ### R5. Reactions from recorded people
 
