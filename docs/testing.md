@@ -11328,7 +11328,7 @@ named DLSS 5 on GitHub are not NVIDIA's and were not installed. The newest model
 15.64 ms where preset E took 6.75 in the same conditions; the face a little crisper in the wrinkles, otherwise as E's
 (`Saved\Films\d580_dlss\face_presets.png`). Not offered for the headset: twice the frame.
 
-## AQ-20's part: the palms, the shoulder's half turn (11 December 2026, from 09:35, decision 579)
+## AQ-20's part: the palms, the shoulder's half turn (11 December 2026, decision 579)
 
 The owner's «Да, начинай» on AQ-20 as a part of its own. On today's files (R4's set and AQ-12 on), `solver.decide_before_pose=1`
 fails the same 20 scenarios as on 10 December and C25's limit with 482.8 N*m in `strike_kick_thigh` (`Saved\Suites\aq20_579`).
@@ -11351,7 +11351,7 @@ today); at 1 with AQ-20 it takes the 50-degree way and `strike_kick_head_knockdo
 all of `rev579`; the value alone 440 of 440, 3 scenarios moved (`breath_front_hit`, `breath_lying_front`, `getup_laid_front`, all
 passing); with AQ-20 19 fail (`strike_kick_head_knockdown` passes) and C25's 482.8. 128 unit tests.
 
-**The 19 still failing, by mechanism (the same day, to about 10:40).** Each of the 21 scenarios (the 19, the head kick and
+**The 19 still failing, by mechanism (the same day, to 09:55).** Each of the 21 scenarios (the 19, the head kick and
 `strike_kick_thigh`) nudged four ways by 0.001 cm as `pack-check` does, at 0 and at 1 with the new value
 (`Saved\Sweeps\aq20_nudge`, 210 runs in 84 s), passes of five:
 
