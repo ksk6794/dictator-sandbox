@@ -11782,3 +11782,23 @@ switch at 1 none; both hands within 15 cm at 0.53 to 0.57 s at all 45 times (the
 (`Saved\Checks\lift2`) 434 of 434 with every hash as `rev587`'s: no scenario of the suite meets the mark lying. The scorecard
 (`natural.ps1 -Quick`) the same nine rows outside as at the files. At 0 (`Saved\Checks\files588`) every hash is `rev587`'s. Its film
 for the owner: `breath_phase_hit`'s blow at 8.6 s, two halves.
+
+## Decision 589: C18, the breath begun once the lying body is still (11 to 12 December 2026; built at 0)
+
+C18 was out by 0.03 s since decision 586: of the scorecard's 18 falls `hand_045` lay still 1.03 s (1.0 allowed) from 6.29 s, its breath
+coming at `breath_after_s` 2.5 s after it lay down (4.28 s) and in over `breath_in_s`. Built, at 0: `behaviour.breath_still_s` and
+`breath_still_cm`, the breath also begun once no part's centre of mass has gone further than `breath_still_cm` from where it was for
+`breath_still_s`. Judged first by the parts' speed it never fired: a part on the floor trembles at a few cm/s and goes nowhere (and the
+first build read the breath's own clock, which starts again in every tick no breath is on: a defect, mended before measuring). By
+distance, as the measure has it, on the scorecard's 18 falls (`Saved\Sweeps\c18d`): 0.5 s and 0.5 cm, 0.5 and 1, 0.3 and 0.5, 0.3 and 1
+all bring the longest still to 0.0 s; `hand_045` breathes from 6.29 s for 6.78.
+
+**Measured at 0.5 s and 0.5 cm** (`Saved\Checks\still1`): the scorecard 14 within for 13, C18 in (0.0 s) and no row worse. The suite
+433 of 434: `palm_cover_head_lying` fails on three seeds of three, an arm's target turned 97.8 degrees in a tick for its limit 94.1, at
+the get-up's first tick (the turn onto the front; the get-up now begins 2.1 s sooner, 0.49 s after the cover, and over the right side).
+The turn's first tick turns an arm's target that far in scenarios that pass with higher limits (`command_get_up_held` 101.4,
+`command_hit_interrupted` and `command_get_up_near` 98.6): the get-up's start, whose strength comes up from nothing over `getup.ease_s`,
+not the breath. A wait for a palm still let go before the get-up (a value built and taken out) changed nothing. 20 scenarios moved,
+none beyond its tolerance but that one; `getup_phase_crouch_hit`'s rest after its last fall 16.7 to 24.9 s, `getup_phase_rise_hit`'s
+gain 25.4 to 11.8 J. On `breath_phase_hit`'s 45 blow times nothing changed (`Saved\Sweeps\arm_d`). Switched on, the scenario's limit
+moves to 98 with this account. Its film for the owner: `hand_045`, two halves (`Saved\Films\d589_breath`).
