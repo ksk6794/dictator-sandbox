@@ -877,7 +877,8 @@ never run without the owner (CLAUDE.md, "Things that have already bitten").
 - A kick under the knee that throws the leg forward instead of bending the knee (116, "not quite"), the lean forward from the ankles
   after a step back (115, 152), the legs of the crooked pose against a wall (122, 153), the bound of one or two steps at 80 N*s into the
   chest and the pelvis and one step at 30 N*s on the head (127, 128, 150): each left "to the soft legs", which decisions 237 and 243 did
-  not make (see the first question below). **The kick under the knee answered by 441, on by his yes (455).**
+  not make (see the first question below). **The kick under the knee answered by 441, on by his yes (455).** **The bound of steps at
+  80 N*s answered by the set of five values of 573, 575 and 576, at 0 until his yes on `Saved\Films\r4_pair` and `r4_pair2`.**
 - The wide stance after a second blow, "left to R4's stumbles" (379), which decision 395 refused the same day. Read again on 7 December: the
   feet are wide for the last second of nine steps and the stance is closed by 7 s (`docs/testing.md`, "The wide stance after a second blow, read again").
 - What two hands may lift: 300 N a hand was taken under the delegation, and "the figure is then put to the owner" (46).
@@ -894,7 +895,9 @@ never run without the owner (CLAUDE.md, "Things that have already bitten").
   5 moments of 14; what fails is the fall from the knees itself (the covering hand lands and carries, the head comes down at 2 to 2.6
   m/s), and a palm laid during that fall was tried and taken back (`docs/testing.md`, "The cover of a struck thigh from the knees, tried and left").
 - C25's limit itself (the aim 60 N*m), to be set once the jumps are sorted; given to R4 on 26 November and nobody's task since 237
-  (T15).
+  (T15). Sorted on 11 December at the files (`docs/testing.md`, "C25's jumps sorted, R4's item"): the largest 386 N*m, ten of the
+  thirteen largest the damping's answer to a sole striking the floor, three a target changed by design, no defect; 60 N*m is out of
+  reach of today's legs, and the limit stays 439 until the owner sets another.
 - Which tables judge R4 now that it keeps the hold and steps by recorded motion (4, 237).
 - Whether the get-up still meets "held by one hand 20 to 60 of 150 pull free, by two at most 5" after decision 455's changes to the
   body: counted on 7 December before them, 33 and 0 of 150 (437); counted again that evening after decisions 467 to 472, 30 and 0 of
