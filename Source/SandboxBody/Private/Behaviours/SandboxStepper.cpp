@@ -615,7 +615,11 @@ void FSandboxStepper::Update(double DeltaTime)
 		// A swing that ran out of time without touching the floor has not landed where its bone hangs: it settles from where its leg
 		// was solved for. (Settled from the bone, 11 cm over the point the leg was going to, the target rose that much in a tick, the
 		// next step of the same foot began there, and the thigh's command jumped by 502 N*m: FR-67, the get-up held by two hands.)
-		Body.Placement[Body.Swing.Side].SettleCm = (Limits.SettleSmooth > 0.5 || !bTouched) ? WasPoint[Body.Swing.Side].Z - Body.Swing.Target.Z : FMath::Max(Record.Landed.Z - Body.Swing.Target.Z, 0.0);
+		// (AQ-20's part, balance.settle_from_higher: from the higher of the two, so that a foot that touched halfway through its swing
+		// does not have its leg's target dropped from the swing's height in a tick: the knee's target 29 degrees in a frame, 483 N*m.)
+		const double TouchedOverCm = FMath::Max(Record.Landed.Z - Body.Swing.Target.Z, 0.0);
+		Body.Placement[Body.Swing.Side].SettleCm = (Limits.SettleSmooth > 0.5 || !bTouched) ? WasPoint[Body.Swing.Side].Z - Body.Swing.Target.Z
+			: Limits.SettleFromHigher > 0.5 ? FMath::Max(TouchedOverCm, WasPoint[Body.Swing.Side].Z - Body.Swing.Target.Z) : TouchedOverCm;
 		Body.Placement[Body.Swing.Side].SettleS = Limits.StepSettleS;
 		// The planned sole where the foot landed: what the decisions count as its support while it settles.
 		Body.LandedSole = Body.Swing.TargetSole;

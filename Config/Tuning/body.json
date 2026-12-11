@@ -724,6 +724,7 @@
     "reaim_max_cm_per_s": 1000,
     "lift_smooth": 1,
     "settle_smooth": 0,
+    "settle_from_higher": 0,
     "release_smooth": 1,
     "land_ease_s": 0.05,
     "fall_ease_s": 0.1,

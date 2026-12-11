@@ -11417,3 +11417,15 @@ scenario moved (`fall_hurt_wall_side`); at the files every hash of `rev579`.
 **The owner on films 4 and 8 after the fixes** (`Saved\Films\aq20_review\fixes.html`, ПРОБА with the set of `Saved\Suites\aq20_set4`):
 «Посмотрел, стало лучше». Left for AQ-20: C25's jump at 1 (482.8 N*m in `strike_kick_thigh`, the landing's height), then the 15
 checks the owner found only different, reset to 1's figures, before 1 goes into the files.
+
+**C25 at 1: the landing's height (`strike_kick_thigh`, 482.8 N*m).** The probe of the right leg: the step after the kick touched
+the floor 23 cm short of its target, halfway through its swing; the landed foot settles from the height its bone touched at, so
+the point its leg was solved for dropped from the swing's height to the floor in a tick: the knee's target 29 degrees in a frame
+(3.356 s). `balance.settle_smooth` (from the solved height) broke six standing scenarios on 10 December. New,
+`balance.settle_from_higher` (0 in the files: the suite at the files all of `rev579`'s hashes, 128 unit tests): from the higher of
+the two. With the set at 1 (`Saved\Suites\aq20_set5`): `strike_kick_thigh`'s jump 214.2 N*m (0's figure), 15 fail for 16,
+`strike_punch_belly_steps` and `life_second_blow_gathers` pass, `fall_wall_side_braces` fails again (the body falls after its
+catch, the hash moved). At 0 alone (`settle_only`) `legs_chest_80_stays` fails by 0.27 cm (8.27 for 8), which passes at 1.
+C25 at 1 is now 476.9 N*m in `prop_chair_strikes_back`, a jump that was there under the larger one and that this value does not
+touch: three ticks into its second step (3.389 s) the left knee's target straightens 44 degrees in a frame while the body falls
+forward over the chair. Not the swing's frame switching from the decision's component to the animation's (tried: the same jump).
