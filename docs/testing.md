@@ -11871,7 +11871,7 @@ the last full scorecard on the files (`files_full`, 11 December 03:37) one verdi
 | C22 | 17.6 mm/s | The owner's eye: the stance natural as it is (decision 95) |
 | C32 | the standing throw no further with the swing's speed | A hand's 300 N (decision 46, under a delegation, put to the owner, decisions-today, Open): the hands lag a faster swing; as on 11 December |
 | C41 | within 1 cm for 0.00 s | Kept so by the owner's word (decision 511); as on 11 December |
-| C43 | the trunk's palm 4.95 cm for 3 | The rising body's palm on its trunk, which is chance on five nudges since AQ-20 (decision 582); within on 11 December at 2.7 |
+| C43 | the trunk's palm 4.95 cm for 3; the head's cover's elbows 45.5 cm apart for 45 | The rising body's palm on its trunk, which is chance on five nudges since AQ-20 (decision 582); within on 11 December at 2.7 and 45.0 (the elbows a hair over, one cover of the head) |
 | C49 | the hand 2.98 m/s at the 90th for 2.6 | Every lever of the clip's start tried on 7 December, none offered ("C49: the clip waits for a body that lags it", above); decision 460 |
 
 **C19, read again.** Its 3.0 s is no pose held by choice: in four table falls (seed 1 trials 42 and 44, seed 2 trial 36, seed 3
