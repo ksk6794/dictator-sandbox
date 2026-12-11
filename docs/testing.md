@@ -11386,4 +11386,4 @@ with `balance.arm_blend_by_reference=1`; two room films shot again from inside, 
 His words on three, verbatim: on 4, `fall_wall_side_braces`, «Да, лучше чтобы при таком ударе рука около стены пыталась смягчить
 удар об стену»; on 8, `legs_kick_knee_outside_steps`, «Очень странное и неестественное падение! Он уже восстановил равновесие, затем
 что-то сделал с ногой и упал!»; on 17, `getup_one_foot_stands` (at 1 the get-up climbs onto the table and ends standing on its top),
-«Подъем на столе крайне неестественный! Так невозможно встать!». The other 16 he did not name.
+«Подъем на столе крайне неестественный! Так невозможно встать!». Asked of the other 16 (1, the kneel with the forehead on the wall, among them): «Yes, acceptable», they only differ.
