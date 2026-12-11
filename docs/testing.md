@@ -11158,6 +11158,13 @@ over 439 N*m in 1, 0 and 2 sessions on the files, 2, 0 and 1 with the set. A rec
 outcomes move as far with a friction's last bit as with the set: under a person's hands the set is within chance.
 **AQ-12 at 1 under the owner's hands** (`behaviour.limbs_by_claims=1`, the same eleven sessions, sweep `owner_sessions_aq12`): every
 hash the files' at the files' friction, and every count the files' at both nudges: under his hands no write was refused.
+**For the owner's three questions, measured again on the night's last code** (after the extension's journal was first written; the
+work went on): AQ-12 at 1 through the whole check set (`checks.ps1 -Label aq12_full`): every tool ok, each summary the files' (the
+stand 50 of 50, the seeds 150 of 150 with 142 at the first attempt, the kicks 4 of 8 falling at 7 m/s, the pulls 93 of 93); AQ-20 at
+1 on the suite (`Saved\Suites\aq20_today`): 20 of 440 fail and C25's limit (483 N*m in `strike_kick_thigh`), 19 of them the 20 of
+10 December (`effector_hold_chest` passes now, `prop_stick_two_hands_fells` fails); R4's set of five on the whole scorecard with the
+stand of 150 falls (`natural.ps1`, `files_full` and `r4set_full`): every verdict the files', 22 within, 13 outside, 16 not judged;
+three readings differ (C7 4.0% to 3.9%, C46's feet fore and aft at the end 6.8 cm to 7.8, C47 in its last figures).
 
 ## The night's second review (11 December 2026, the night, decision 574)
 
