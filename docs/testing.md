@@ -11140,6 +11140,16 @@ the falls 42, 42 and 43; `leg_extension_max` 0.95 for 0.995 to 312 frames with 5
 down (48 and 63). Not a criterion yet; no value changed.
 On film (`Saved\Films\air_pair`, the chest pushed from the side at 80 N*s, the files against `lower_s` 0.6) the flight is a
 stumble's few centimetres for a tenth of a second, not a hop; nothing for the owner.
+The legs softer while the body flinches and staggers (the legs' stiffness in the stagger's and the flinch's own muscles, by `-Tune`, 500 and
+300 for 800; sweep `air2`): the frames in the air at 80 N*s 490 and 398 for 592, the falls 42 and 44 at 150, 68 and 67 at 75: a soft
+stance knee does not keep the foot down, as the eighth window found of the soft legs.
+**C25's jumps sorted, R4's item** (the suite at the files, `Saved\Suites\files_jumps`, 440 of 440): the largest jump of a command 386
+N*m (`life_regroup_soon`), four scenarios over 300, twelve over 250, of 427 measured. Of the thirteen largest, ten come at a step's
+landing or a hit with no target jumping in that frame (the calf or the foot as the sole strikes the floor: the damping's answer to
+the impact, physics); three come with a target that jumps in the same frame, each by design: a foot target the scenario sets
+(`stand_foot_moved`, 37 degrees at 4.0 s), the fall's pose as a fall begins (`run_push_back`, the thigh 22 degrees at 5.39 s), a
+step asked for taken at once (`prop_chair_slides_into_back`, the calf 26 degrees at 4.59 s). No defect among them; the limit of
+439 N*m stays as it is, the files 53 N*m under it.
 
 ## The night's second review (11 December 2026, the night, decision 574)
 
