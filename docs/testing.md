@@ -11208,3 +11208,22 @@ at 1 under the owner's eleven recorded sessions (all above in "R4: a hanging fol
 Docs brought in step with `811f1a98` (rows 483 to 576), row 575's stray pipe, a pitfall (a pipe's status in bash), two items of
 `docs/decisions-today.md`'s Open. No value changed, no decision taken; the next is 577. Ended before its time because what is left
 of R4 needs steps of another kind or the owner's answers, and the night's sweeps showed no lever that a value alone moves.
+
+## The owner's yes of 11 December: R4's set and AQ-12 on, AQ-20 a part (decisions 577 to 579)
+
+The owner's answer to the night's three questions (about 07:38): «На все 3 вопроса - да, можно включить. Но это это не выглядит
+естественно, до этого еще очень далеко! Но хуже чем было не стало, может быть где-то немного лучше.» Switched on in the files: R4's set of
+five (`balance.recoverable_after_step_cm` 8, `balance.regroup_inside_after_step` 0.3, `life.regroup_soon_max_cm` 70 for 60,
+`balance.regroup_inside_margin_cm` 6, `balance.regroup_land_when_needed` 1) and `behaviour.limbs_by_claims` 1; `solver.decide_before_pose`
+stays 0, AQ-20 a part of its own.
+
+Measured with all six on: 128 unit tests; the check set (`Saved\Checks\on579`) every tool ok: the suite 440 of 440, the push matrix,
+the knockdowns 8 of 8, the stand 50 of 50 (48 at the first attempt), the seeds 150 of 150 (142), the pulls 93 of 93, the kicks 4 of 8
+falling at 7 m/s, the compliance; the scorecard (`natural.ps1 -Quick -Label on579q`, after a whole suite) 23 within, 11 outside, 17 not
+judged, as before (the check set's own scorecard read a smoke tier as the latest suite and judged 29 criteria not measured: the order of
+runs, not the values). Against `aq20_start`: 26 scenarios with other hashes (R4's 25 of decision 576 and AQ-12's
+`getup_phase_crouch_hit`), 8 with an outcome beyond its tolerance, all passing: `push_chest_80_steps` 6 steps to 4 and its drift 77 cm
+to 52, `legs_wall_side_stands` drift 71 to 52, `fall_wall_side_braces` 7 steps to 9, `getup_phase_rise_hold` 4 to 10,
+`stagger_rest_off_support` 4 to 7, `life_second_blow_gathers`, `strike_punch_forearm` and `walk_slow_slap` a longer drift. The new suite
+baseline `rev579` (named in `CLAUDE.md`). The sessions (`Saved\Tools\aq_sessions\sessions.ps1`) as their references but the grab's
+count of grabs, 3 for 2, its reference renewed; `play.ps1 -Smoke` 15 of 15 rendered and not; `ship-check.ps1 -SkipCook` SHIP OK.
