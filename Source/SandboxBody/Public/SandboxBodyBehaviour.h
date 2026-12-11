@@ -17,7 +17,8 @@ struct FSandboxStateTransition;
 	friend class FSandboxBodyMuscles; \
 	friend class FSandboxBodyPose; \
 	friend class FSandboxBodyStateFlow; \
-	friend class FSandboxBodyPalms;
+	friend class FSandboxBodyPalms; \
+	friend class FSandboxBodyFeet;
 
 /** A pose a behaviour asks to be laid over the body's target, by a share (AQ-11; the arbiters of AQ-12 decide between them). */
 struct FSandboxPoseAsk

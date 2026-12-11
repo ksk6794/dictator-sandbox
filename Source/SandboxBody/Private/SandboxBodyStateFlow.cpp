@@ -1,4 +1,5 @@
 #include "SandboxBodyStateFlow.h"
+#include "SandboxBodyFeet.h"
 #include "SandboxBodyController.h"
 #include "SandboxBodyPose.h"
 #include "SandboxBodyMuscles.h"
@@ -602,7 +603,7 @@ void FSandboxBodyStateFlow::EnteredFallingFeet(const FSandboxStateTransition& Tr
 		// reading: asked there, no foot was ever in the air; and a get-up given up is no fall from the feet).
 		Body.FallSwingSide = Body.Swing.bActive ? static_cast<int32>(Body.Swing.Side) : -1;
 		Body.bFallFromFeet = OldState == ESandboxBodyState::Standing || OldState == ESandboxBodyState::Flinch || OldState == ESandboxBodyState::Stagger;
-		Body.ReleaseFootTargets();
+		Body.PartBodyFeet->ReleaseFootTargets();
 	}
 }
 
@@ -666,7 +667,7 @@ void FSandboxBodyStateFlow::EnteredAssist(const FSandboxStateTransition& Transit
 		// The feet are anchored where they stand: without the assist's pull they may have turned or slid a little.
 		// (After a flinch too: a foot that had slid 7 cm under a push to the pelvis was pulled back by its spring, and
 		// the pelvis's anchor was taken from where the feet had been.)
-		Body.AnchorFeet(INDEX_NONE);
+		Body.PartBodyFeet->AnchorFeet(INDEX_NONE);
 		FVector SupportLocation;
 		FQuat SupportRotation;
 		Body.SupportFrame(SupportLocation, SupportRotation);
@@ -688,7 +689,7 @@ void FSandboxBodyStateFlow::EnteredAssist(const FSandboxStateTransition& Transit
 			Now.SetLocation(FVector(Now.GetLocation().X, Now.GetLocation().Y, Assist.FollowTo.GetLocation().Z));
 			Assist.FollowFrom = Now;
 			Assist.FollowElapsedS = 0.0;
-			Assist.FollowS = Body.GlideSeconds(Assist.FollowFrom.GetLocation(), Assist.FollowTo.GetLocation(),
+			Assist.FollowS = Body.PartBodyFeet->GlideSeconds(Assist.FollowFrom.GetLocation(), Assist.FollowTo.GetLocation(),
 				OldState == ESandboxBodyState::GetUp && Body.Tuning.Balance.GlideLoadedSoles > 0.5);
 			// Decision 115: after a stagger, over balance.settle_follow_s when it is set, whatever room the support leaves. (Bounded
 			// by balance.anchor_room_share, the anchors took a body that had stepped back from a blow into its thigh five seconds
@@ -734,7 +735,7 @@ void FSandboxBodyStateFlow::EnteredAssist(const FSandboxStateTransition& Transit
 					Now = FVector(Assist.Target.GetLocation().X, Assist.Target.GetLocation().Y, Was.Z);
 				}
 			}
-			Body.PlaceFoot(Side, USandboxBodyController::EPlacement::Planted, Now, USandboxBodyController::EFrame::Anchor, Body.Tuning.Balance.AnchorFollowS, nullptr, true);
+			Body.PartBodyFeet->PlaceFoot(Side, USandboxBodyController::EPlacement::Planted, Now, USandboxBodyController::EFrame::Anchor, Body.Tuning.Balance.AnchorFollowS, nullptr, true);
 			Foot.GlideFrom = Was;
 			Foot.GlideElapsedS = 0.0;
 			Foot.GlideS = Body.Tuning.Balance.AnchorFollowS;

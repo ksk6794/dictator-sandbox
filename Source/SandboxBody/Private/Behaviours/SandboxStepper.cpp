@@ -1,4 +1,5 @@
 #include "SandboxStepper.h"
+#include "SandboxBodyFeet.h"
 #include "SandboxBodyMuscles.h"
 
 #include "SandboxBodyController.h"
@@ -51,9 +52,9 @@ void FSandboxStepper::Update(double DeltaTime)
 			// lift below is judged on this target, the one the foot will go to.
 			FVector FootAt[2];
 			FVector Stance;
-			Body.StanceError(FootAt, Stance);
+			Body.PartBodyFeet->StanceError(FootAt, Stance);
 			const int32 StanceSide = 1 - Pending.Plan.Side;
-			const FVector StanceAt = Body.FlatFootPoint(StanceSide);
+			const FVector StanceAt = Body.PartBodyFeet->FlatFootPoint(StanceSide);
 			const FVector NewTarget = Pending.Plan.Side == 0 ? StanceAt - Stance : StanceAt + Stance;
 			const FVector2D Moved(NewTarget.X - Pending.Plan.Target.X, NewTarget.Y - Pending.Plan.Target.Y);
 			for (FVector2D& Corner : Pending.TargetSole)
@@ -230,7 +231,7 @@ void FSandboxStepper::Update(double DeltaTime)
 			{
 				// The foot the follow comes to is anchored where it stands as the other lifts (the target above was taken from there).
 				const int32 StanceSide = 1 - Pending.Plan.Side;
-				Body.AnchorFeet(StanceSide);
+				Body.PartBodyFeet->AnchorFeet(StanceSide);
 			}
 			Pending.Plan.CapturePoint = Body.CaptureWithHeldPush(Body.Sense.Balance);
 			Pending.Plan.CaptureAtLanding = Landing;
@@ -273,10 +274,10 @@ void FSandboxStepper::Update(double DeltaTime)
 		FVector2D LeastMoves[2] = { LeastMove, LeastMove };
 		if (bChosenNow && Body.StepChosen.bAgain && Body.StepLog.Num() > 0)
 		{
-			const FVector Last = Body.FlatFootPoint(Body.StepLog.Last().Side);
+			const FVector Last = Body.PartBodyFeet->FlatFootPoint(Body.StepLog.Last().Side);
 			for (int32 Each = 0; Each < 2; ++Each)
 			{
-				const FVector Here = Body.FlatFootPoint(Each);
+				const FVector Here = Body.PartBodyFeet->FlatFootPoint(Each);
 				const double BehindCm = FVector2D::DotProduct(FVector2D(Last.X - Here.X, Last.Y - Here.Y), Body.StepChosen.Way);
 				LeastMoves[Each] = Body.StepChosen.Way * (Body.StepChosen.LeastCm + FMath::Max(BehindCm, 0.0));
 			}
@@ -416,8 +417,8 @@ void FSandboxStepper::Update(double DeltaTime)
 			PendingLeastMove = LeastMoves[Side];
 			for (int32 Each = 0; Each < 2; ++Each)
 			{
-				const FVector Point = Body.Placement[Each].Mode != USandboxBodyController::EPlacement::None ? Body.Placement[Each].Point : Body.FlatFootPoint(Each);
-				Body.PlaceFoot(Each, USandboxBodyController::EPlacement::Planted, Point, USandboxBodyController::EFrame::Stance, Limits.StepEaseS);
+				const FVector Point = Body.Placement[Each].Mode != USandboxBodyController::EPlacement::None ? Body.Placement[Each].Point : Body.PartBodyFeet->FlatFootPoint(Each);
+				Body.PartBodyFeet->PlaceFoot(Each, USandboxBodyController::EPlacement::Planted, Point, USandboxBodyController::EFrame::Stance, Limits.StepEaseS);
 			}
 			UE_LOG(LogSandbox, Display, TEXT("Body controller: %s will make the chosen step, for %s %.1f %s (at least %.1f cm the way of the push); the weight goes over first, at %.3f s"),
 				*Body.FootBoneName[Side].ToString(), Body.StepChosen.bLed ? TEXT("a pull of") : TEXT("a blow of"), Body.StepChosen.Ns, Body.StepChosen.bLed ? TEXT("N") : TEXT("N*s"), Body.StepChosen.LeastCm, Body.ElapsedS);
@@ -611,7 +612,7 @@ void FSandboxStepper::Update(double DeltaTime)
 		// had its leg's target jump by that much, and the next step lifted that leg from there.)
 		const FVector WasPoint[2] = { Body.Placement[0].GlidedPoint(), Body.Placement[1].GlidedPoint() };
 		const bool bWasPlaced[2] = { Body.Placement[0].Mode != USandboxBodyController::EPlacement::None, Body.Placement[1].Mode != USandboxBodyController::EPlacement::None };
-		Body.PlaceFoot(Body.Swing.Side, USandboxBodyController::EPlacement::Planted, FVector(Record.Landed.X, Record.Landed.Y, Body.Swing.Target.Z), Planted, Limits.AnchorFollowS, nullptr, true);
+		Body.PartBodyFeet->PlaceFoot(Body.Swing.Side, USandboxBodyController::EPlacement::Planted, FVector(Record.Landed.X, Record.Landed.Y, Body.Swing.Target.Z), Planted, Limits.AnchorFollowS, nullptr, true);
 		// From the height the bone touched at down to the planted one: the sole comes down onto the floor.
 		// A swing that ran out of time without touching the floor has not landed where its bone hangs: it settles from where its leg
 		// was solved for. (Settled from the bone, 11 cm over the point the leg was going to, the target rose that much in a tick, the
@@ -632,7 +633,7 @@ void FSandboxStepper::Update(double DeltaTime)
 		Body.LandedSoleUntilS = Body.ElapsedS + Limits.StepSettleS;
 		Body.LandedSoleAtS = Body.ElapsedS;
 		Body.bLandedSoleTouched = bTouched;
-		Body.PlaceFoot(Other, USandboxBodyController::EPlacement::Planted, FVector(OtherAt.X, OtherAt.Y, Body.FlatFootPoint(Other).Z), Planted, Limits.AnchorFollowS, nullptr, true);
+		Body.PartBodyFeet->PlaceFoot(Other, USandboxBodyController::EPlacement::Planted, FVector(OtherAt.X, OtherAt.Y, Body.PartBodyFeet->FlatFootPoint(Other).Z), Planted, Limits.AnchorFollowS, nullptr, true);
 		for (int32 Each = 0; Each < 2; ++Each)
 		{
 			if (bWasPlaced[Each])
@@ -649,7 +650,7 @@ void FSandboxStepper::Update(double DeltaTime)
 		// guidance in the same tick overwrote it).
 		if (Landed && Landed->IsValidBodyInstance())
 		{
-			Body.AnchorFeet(Body.Swing.Side);
+			Body.PartBodyFeet->AnchorFeet(Body.Swing.Side);
 		}
 		Body.PartBodyMuscles->PushTuningToControls();
 		UE_LOG(LogSandbox, Display, TEXT("Body controller: step %d landed at %.3f s, %.1f cm from its target%s"),
@@ -954,7 +955,7 @@ void FSandboxStepper::StartSwing(const FSandboxStepRecord& Plan, const TArray<FV
 	if (Limits.StepEaseKneeDegPerS > 0.0 && Body.LegLengthCm[Side] > 0.0)
 	{
 		const USandboxBodyController::FFootPlacement& Placed = Body.Placement[Side];
-		const FTransform FromFrame = Placed.bHasLastFrame ? Placed.LastFrame : Body.FrameTransform(USandboxBodyController::EFrame::Stance, Side);
+		const FTransform FromFrame = Placed.bHasLastFrame ? Placed.LastFrame : Body.PartBodyFeet->FrameTransform(USandboxBodyController::EFrame::Stance, Side);
 		const double LengthCm = Body.LegLengthCm[Side];
 		const double ReachCm = Limits.LegExtensionMax * LengthCm;
 		const auto KneeBendDeg = [&](const FTransform& Frame)
@@ -993,10 +994,10 @@ void FSandboxStepper::StartSwing(const FSandboxStepRecord& Plan, const TArray<FV
 		const FVector StanceAt = Body.Mesh->GetBodyInstance(Body.FootBoneName[Other])->GetUnrealWorldTransform().GetLocation();
 		Body.Swing.PassPoint = FVector2D(StanceAt.X, StanceAt.Y) + CrossForward(Other) * (Body.Swing.Pass * Limits.CrossOffsetCm);
 	}
-	Body.PlaceFoot(Side, USandboxBodyController::EPlacement::Swing, Body.Swing.Point, USandboxBodyController::EFrame::Actual, Body.Swing.EaseS, nullptr, Limits.LiftSmooth > 0.5);
+	Body.PartBodyFeet->PlaceFoot(Side, USandboxBodyController::EPlacement::Swing, Body.Swing.Point, USandboxBodyController::EFrame::Actual, Body.Swing.EaseS, nullptr, Limits.LiftSmooth > 0.5);
 	// The other leg carries the body while the foot is in the air.
-	const FVector StancePoint = Body.Placement[Other].Mode != USandboxBodyController::EPlacement::None ? Body.Placement[Other].Point : Body.FlatFootPoint(Other);
-	Body.PlaceFoot(Other, USandboxBodyController::EPlacement::Planted, StancePoint, USandboxBodyController::EFrame::Stance, Limits.StepEaseS);
+	const FVector StancePoint = Body.Placement[Other].Mode != USandboxBodyController::EPlacement::None ? Body.Placement[Other].Point : Body.PartBodyFeet->FlatFootPoint(Other);
+	Body.PartBodyFeet->PlaceFoot(Other, USandboxBodyController::EPlacement::Planted, StancePoint, USandboxBodyController::EFrame::Stance, Limits.StepEaseS);
 	Body.PartBodyMuscles->PushTuningToControls();
 	UE_LOG(LogSandbox, Display, TEXT("Body controller: step %d with %s at %.3f s, %.1f cm toward (%.1f, %.1f)%s%s"),
 		Record.Number, *Record.Foot.ToString(), Body.ElapsedS, (Record.Target - Record.From).Size2D(), Record.Target.X, Record.Target.Y,

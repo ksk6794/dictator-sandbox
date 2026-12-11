@@ -1,4 +1,5 @@
 #include "SandboxBodyClips.h"
+#include "SandboxBodyFeet.h"
 #include "SandboxBodyStateFlow.h"
 #include "SandboxBodyController.h"
 #include "SandboxBodyFeel.h"
@@ -200,7 +201,7 @@ bool FSandboxBodyClips::SetClipPose(const FString& ClipPath, double TimeS, doubl
 			Body.ClipLead.Share = LeadShare;
 			Body.ClipLead.Scale = Scale;
 			// The legs are the clip's: the feet's placements, laid over the pose after it, are let go.
-			Body.ReleaseFootTargets();
+			Body.PartBodyFeet->ReleaseFootTargets();
 			// (Read only: the clip's feet and pelvis over its length, in its own space, for choosing where two clips join.)
 			for (double At = 0.0; At <= Clip->GetLengthS() + 1.0e-6; At += 0.05)
 			{
@@ -424,7 +425,7 @@ void FSandboxBodyClips::ReleaseClipPose()
 		Body.bPlacingAfterLead = !Body.bLeadDroppedEarly;
 		for (int32 Each = 0; Each < 2; ++Each)
 		{
-			Body.PlaceFoot(Each, USandboxBodyController::EPlacement::Planted, Body.FlatFootPoint(Each), USandboxBodyController::EFrame::Anchor, Body.Tuning.Balance.AnchorFollowS);
+			Body.PartBodyFeet->PlaceFoot(Each, USandboxBodyController::EPlacement::Planted, Body.PartBodyFeet->FlatFootPoint(Each), USandboxBodyController::EFrame::Anchor, Body.Tuning.Balance.AnchorFollowS);
 		}
 		Body.bPlacingAfterLead = false;
 		// The anchors where the body stands now, as a body that stands after a stagger has them (EnterState).

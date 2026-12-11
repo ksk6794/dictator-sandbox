@@ -57,6 +57,7 @@ class FSandboxLieRest;
 class FSandboxIdleLife;
 class FSandboxHeadLevel;
 class FSandboxArmSwing;
+class FSandboxBodyFeet;
 class FSandboxBodyPalms;
 class FSandboxBodyStateFlow;
 class FSandboxBodyPose;
@@ -625,6 +626,9 @@ private:
 	 * (MakeBehaviours), never while its switch is 0. The pointers below are into the list (null: not made).
 	 */
 	TArray<TUniquePtr<FSandboxBodyBehaviour>> Behaviours;
+	/** Where the feet are put: their targets, frames, placements, glides and lowering, and the step asked (audit point 9). Made with the controller, not a behaviour of the list. */
+	TUniquePtr<FSandboxBodyBehaviour> PartBodyFeetOwner;
+	FSandboxBodyFeet* PartBodyFeet = nullptr;
 	/** The arms the behaviours lay and the palms they set on a surface: placing, holding, letting go (audit point 9). Made with the controller, not a behaviour of the list. */
 	TUniquePtr<FSandboxBodyBehaviour> PartBodyPalmsOwner;
 	FSandboxBodyPalms* PartBodyPalms = nullptr;
@@ -744,6 +748,7 @@ private:
 	friend class FSandboxHeadLevel;
 	friend class FSandboxVary;
 	friend class FSandboxArmSwing;
+	friend class FSandboxBodyFeet;
 	friend class FSandboxBodyPalms;
 	friend class FSandboxBodyStateFlow;
 	friend class FSandboxBodyPose;
@@ -1163,8 +1168,6 @@ public:
 private:
 	/** Feet the pose has been asked to place (SetFootTarget), by mesh bone index, with their points. */
 	TMap<int32, FVector> PlacedFeet;
-	/** Lets every placed foot go back to the pose, eased out. */
-	void ReleaseFootTargets();
 
 	/**
 	 * The frames a leg's placement can be solved in (see FSandboxLimbTarget::Frame):
@@ -1178,19 +1181,8 @@ private:
 	 * Upright frames are lowered for the given leg (Side) as far as it needs to reach its planted foot.
 	 */
 	enum class EFrame : uint8 { Actual, Here, Stance, Anchor };
-	FTransform FrameTransform(EFrame Frame, int32 Side, bool bLowered = true) const;
-	/** How far an upright frame's pelvis has to come down for a leg to reach Foot with balance.leg_extension_max of its length, cm. */
-	double LoweringFor(const FTransform& Frame, int32 Leg, const FVector& Foot) const;
-	/**
-	 * How long an anchor takes to glide from one point to another over the floor: balance.anchor_follow_s, or
-	 * longer, so that a body pulled along keeps its capture point (v / omega ahead of it) within
-	 * balance.anchor_room_share of the way from the glide's end to the edge of the support, along the glide. bLoadedSoles: the
-	 * support is the soles that carry weight (decision 201, the glide that ends a get-up).
-	 */
-	double GlideSeconds(const FVector& From, const FVector& To, bool bLoadedSoles = false) const;
 	/** How far the upright frames are lowered now, cm, following what the planted (and the swinging) legs need. */
 	double LowerCm = 0.0;
-	void UpdateLowering(double DeltaTime);
 
 	/** What the pose does with one foot of the controller's own (feet placed from outside are in PlacedFeet). */
 	enum class EPlacement : uint8 { None, Swing, Planted };
@@ -1250,29 +1242,8 @@ private:
 	/** Each leg's hip (the thigh bone) in the reference pose, component space, and its length from hip to ankle, cm. */
 	FVector HipReferenceCs[2] = { FVector::ZeroVector, FVector::ZeroVector };
 	double LegLengthCm[2] = { 0.0, 0.0 };
-	/**
-	 * Puts a foot under the controller's placement (or changes its frame), easing in what changes over BlendS.
-	 * From names the frame the change starts from when it is not the one the foot is in now; bFromLast starts it
-	 * from the frame the leg was last solved in, held where it was (for a change that moves the frames themselves,
-	 * as the anchors' jump to the body when it stands again).
-	 */
-	void PlaceFoot(int32 Side, EPlacement Mode, const FVector& Point, EFrame Frame, double BlendS, const EFrame* From = nullptr, bool bFromLast = false);
-	/**
-	 * Where the assist plants a foot that stands where it is now: over the floor where its bone is, turned only
-	 * about the vertical, flat, at the height its bone had over the floor at Start. A foot on its toe or edge is
-	 * not to be held so (the pelvis's anchor and the next step's height are taken from the feet's anchors).
-	 */
-	FTransform FlatFootTransform(const FAssist& Assist) const;
-	/** Anchors a foot's assist (or both, INDEX_NONE) where the foot stands now, flat on the floor (FlatFootTransform). */
-	void AnchorFeet(int32 Side);
 	/** The capture point moved by the push held on the body (SustainedMomentNCm over the weight): where a step is aimed and judged. */
 	FVector2D CaptureWithHeldPush(const FSandboxBalanceView& View) const;
-	/**
-	 * The point a leg holds a foot at that stands where it is: over the floor where its bone is, at the height its
-	 * bone has standing flat on the floor. (Taken from the bone as it was, with the heels up after a push forward the
-	 * stance leg held its foot 1.5 cm above the floor for most of a second.)
-	 */
-	FVector FlatFootPoint(int32 Side) const;
 	/** Height of each foot's bone over the lowest point of its sole at Start, standing flat, cm. */
 	double FootStandHeightCm[2] = { 0.0, 0.0 };
 	int32 AskedTone = -1;
@@ -1572,10 +1543,6 @@ private:
 	/** The rig as the tuning files give it (Tuning.Rig may carry the head of an asset that has one of its own). */
 	FSandboxBodyRig TunedRig;
 
-	/** Lets a foot of the controller's go back to the pose, eased out. */
-	void ReleaseFoot(int32 Side, double BlendS);
-	/** Hands every placement its point and frame for this tick. */
-	void UpdatePlacements(double DeltaTime);
 
 	/** The step under way. */
 	struct FSwing
@@ -1646,8 +1613,6 @@ private:
 	TArray<FSandboxStepRecord> StepLog;
 	/** Steps made in the current stagger. */
 	int32 StaggerSteps = 0;
-	/** The right foot's place from where the stance would have it beside the left one; the feet's places and the stance's vector with it (world, cm). */
-	FVector StanceError(FVector OutFootAt[2], FVector& OutStance) const;
 	int32 RegroupLeft = 0;
 	/**
 	 * L2 (balance.chosen_step; decision 96): a step that is chosen, not needed. One contact's sum on the upper trunk or on
@@ -1761,7 +1726,6 @@ private:
 	/** Decision 532: the foot pulled out stays out; the other closes the stance, at the next regrouping within a while of the pull. */
 	int32 PullFootPulledSide = -1;
 	double PullFootPulledS = -1.0;
-	void UpdatePullFoot();
 	/** Decision 530: whether the look due, and the next one, is down at a struck leg (counted once the head turns, as the looks are). */
 	bool bLookBlowDown = false;
 	bool bLookBlowNextDown = false;

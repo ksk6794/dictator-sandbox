@@ -1,4 +1,5 @@
 #include "SandboxCarryAim.h"
+#include "SandboxBodyFeet.h"
 #include "SandboxBodyStateFlow.h"
 #include "SandboxBodyMuscles.h"
 #include "SandboxBodyClips.h"
@@ -97,7 +98,7 @@ void FSandboxCarryAim::Update(double DeltaTime)
 				// (balance.clip_lead_feet_held) The assist's foot is anchored where the body's foot is as the clip sets it down, and at the lead's start.
 				if (bPlanted && (!Body.ClipLead.bPlantsSeen || !Body.ClipLead.bPlanted[Side]) && Body.Tuning.Balance.ClipLeadFeetHeld > 0.5)
 				{
-					Body.AnchorFeet(Side);
+					Body.PartBodyFeet->AnchorFeet(Side);
 				}
 				// (balance.clip_lead_feet_own) Where the body's foot is as the clip sets it down, or as the body's touches while the clip's slows
 				// (clip_lead_touch_mps), and at the lead's start.
@@ -120,11 +121,11 @@ void FSandboxCarryAim::Update(double DeltaTime)
 					{
 						const FVector World = Body.ClipLead.Frame.TransformPosition(Now.GetLocation() * Body.ClipLead.Scale);
 						const double Lift = Body.Tuning.Balance.ClipLeadSwingLiftCm * FMath::Clamp((SpeedMps - Body.Tuning.Balance.ClipLeadPlantMps) / 0.5, 0.0, 1.0);
-						Body.PlaceFoot(Side, USandboxBodyController::EPlacement::Swing, World + FVector(0.0, 0.0, Lift), USandboxBodyController::EFrame::Actual, Body.Tuning.Balance.ClipLeadFootIkBlendS);
+						Body.PartBodyFeet->PlaceFoot(Side, USandboxBodyController::EPlacement::Swing, World + FVector(0.0, 0.0, Lift), USandboxBodyController::EFrame::Actual, Body.Tuning.Balance.ClipLeadFootIkBlendS);
 					}
 					else if (!Body.ClipLead.bPlantsSeen || !Body.ClipLead.bPlanted[Side])
 					{
-						Body.PlaceFoot(Side, USandboxBodyController::EPlacement::Planted, Body.FlatFootPoint(Side), USandboxBodyController::EFrame::Actual, Body.Tuning.Balance.ClipLeadFootIkBlendS);
+						Body.PartBodyFeet->PlaceFoot(Side, USandboxBodyController::EPlacement::Planted, Body.PartBodyFeet->FlatFootPoint(Side), USandboxBodyController::EFrame::Actual, Body.Tuning.Balance.ClipLeadFootIkBlendS);
 					}
 				}
 				if (Body.Tuning.Balance.ClipLeadAnchorS > 0.0 && bPlanted && (Body.ClipLead.bPlantsSeen ? !Body.ClipLead.bPlanted[Side] : Body.ClipLead.bContinued))

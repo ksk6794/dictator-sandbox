@@ -1,4 +1,5 @@
 #include "SandboxRegroup.h"
+#include "SandboxBodyFeet.h"
 
 #include "SandboxBodyController.h"
 #include "SandboxBodyProbe.h"
@@ -71,8 +72,8 @@ void FSandboxRegroup::TickFollow(double DeltaTime)
 	{
 		FVector QuickFootAt[2];
 		FVector QuickStance;
-		Body.StanceError(QuickFootAt, QuickStance);
-		const FVector SteppedAt = Body.FlatFootPoint(1 - Body.FollowSide);
+		Body.PartBodyFeet->StanceError(QuickFootAt, QuickStance);
+		const FVector SteppedAt = Body.PartBodyFeet->FlatFootPoint(1 - Body.FollowSide);
 		const FVector QuickTarget = Body.FollowSide == 0 ? SteppedAt - QuickStance : SteppedAt + QuickStance;
 		const FSandboxSensedBody* Foot = Body.SenseBody(Body.FootBoneName[Body.FollowSide]);
 		const double AwayCm = Foot && Foot->IsValidBodyInstance() ? FVector::Dist2D(Foot->GetUnrealWorldTransform().GetLocation(), QuickTarget) : 0.0;
@@ -155,7 +156,7 @@ void FSandboxRegroup::TickFollow(double DeltaTime)
 				Body.FollowDueS = -1.0;
 				++Body.StaggerFollows;
 				// The foot it comes to is anchored where it stands now, as for the slow follow.
-				Body.AnchorFeet(1 - Body.FollowSide);
+				Body.PartBodyFeet->AnchorFeet(1 - Body.FollowSide);
 				Body.Stepper->LetShiftGo();
 				UE_LOG(LogSandbox, Display, TEXT("Body controller: %s follows at once, %.1f cm to beside the foot that stepped (the capture point %.1f cm inside the support to come), at %.3f s; a recovery step would go to (%.1f, %.1f), set down at (%.1f, %.1f); the capture point (%.1f, %.1f), the body going (%.2f, %.2f) m/s"),
 					*Body.FootBoneName[Body.FollowSide].ToString(), AwayCm, MarginCm, Body.ElapsedS, RecoveryAt.X, RecoveryAt.Y, CatchTarget.X, CatchTarget.Y,
@@ -170,10 +171,10 @@ void FSandboxRegroup::TickFollow(double DeltaTime)
 	// The foot that stepped is anchored where it stands now: its anchor was set as it touched the floor, and a foot that
 	// touches while the body still travels slides on (15 cm after a push of 80 N*s; the other foot then came to where
 	// the anchor was, 18 cm behind the foot it was to stand beside, and a regrouping step had to put that right).
-	Body.AnchorFeet(1 - Body.FollowSide);
+	Body.PartBodyFeet->AnchorFeet(1 - Body.FollowSide);
 	FVector FootAt[2];
 	FVector Stance;
-	const FVector Off = Body.StanceError(FootAt, Stance);
+	const FVector Off = Body.PartBodyFeet->StanceError(FootAt, Stance);
 	// After the second of two blows (decision 124) the passed foot comes back unless it is within balance.follow_quick_width_cm
 	// already: 9 to 12 cm off counted as beside it by the regrouping step's tolerance, the body stood, and a regrouping step
 	// brought the foot back 0.7 s later, the pause the owner had asked away ("at the end the right foot set back to the left").
@@ -240,7 +241,7 @@ void FSandboxRegroup::Update(double DeltaTime)
 	}
 	FVector FootAt[2];
 	FVector Stance;
-	const FVector Off = Body.StanceError(FootAt, Stance);
+	const FVector Off = Body.PartBodyFeet->StanceError(FootAt, Stance);
 	// (R4, balance.clip_lead_drop_regroup_wait_s: soon after a lead's drop, a stance not too wide is closed sooner, as the end of the step the
 	// hit broke off rather than a step of its own after it.)
 	const bool bSoon = Limits.ClipLeadDropRegroupWaitS > 0.0 && Body.IsNeededStepsOnly() && Off.Size2D() <= Limits.ClipLeadDropRegroupMaxCm;

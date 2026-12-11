@@ -1,4 +1,5 @@
 #include "SandboxBodyController.h"
+#include "SandboxBodyFeet.h"
 #include "SandboxBodyPalms.h"
 #include "SandboxBodyStateFlow.h"
 #include "SandboxBodyPose.h"
@@ -84,6 +85,8 @@ using SandboxUnits::TorqueToUnreal;
 
 USandboxBodyController::USandboxBodyController()
 {
+	PartBodyFeetOwner = MakeUnique<FSandboxBodyFeet>(*this);
+	PartBodyFeet = static_cast<FSandboxBodyFeet*>(PartBodyFeetOwner.Get());
 	PartBodyPalmsOwner = MakeUnique<FSandboxBodyPalms>(*this);
 	PartBodyPalms = static_cast<FSandboxBodyPalms*>(PartBodyPalmsOwner.Get());
 	PartBodyStateFlowOwner = MakeUnique<FSandboxBodyStateFlow>(*this);
@@ -1705,285 +1708,7 @@ void USandboxBodyController::ApplyImpulse(FName Bone, const FVector& ImpulseNs)
 
 bool USandboxBodyController::SetFootTarget(FName Foot, const FVector& WorldLocation, double Weight, FString& OutError, double BlendS)
 {
-	USandboxAnimInstance* Animation = bStarted ? AnimInstance() : nullptr;
-	if (!Animation)
-	{
-		OutError = TEXT("The body is not started, or its mesh has no sandbox animation instance");
-		return false;
-	}
-	const FReferenceSkeleton& Skeleton = Mesh->GetSkeletalMeshAsset()->GetRefSkeleton();
-	const int32 End = Skeleton.FindBoneIndex(Foot);
-	const int32 Middle = End != INDEX_NONE ? Skeleton.GetParentIndex(End) : INDEX_NONE;
-	const int32 Root = Middle != INDEX_NONE ? Skeleton.GetParentIndex(Middle) : INDEX_NONE;
-	if (Root == INDEX_NONE || !Mesh->GetBodyInstance(Foot) || !Mesh->GetBodyInstance(Skeleton.GetBoneName(Middle)) ||
-		!Mesh->GetBodyInstance(Skeleton.GetBoneName(Root)))
-	{
-		OutError = FString::Printf(TEXT("'%s' is not the end of two segments with bodies"), *Foot.ToString());
-		return false;
-	}
-	// An arm bends its elbow back and out, a leg its knee forward. (A knee's numbers are the ones the placement always had.)
-	if (GroupOf(Foot) == ESandboxMuscleGroup::Arms)
-	{
-		const bool bLeft = BoneTable.SideOf(Foot) == 0;
-		Animation->SetLimbBend(End, FVector(bLeft ? 0.4 : -0.4, -1.0, -0.3).GetSafeNormal(), FVector::XAxisVector);
-		FSandboxJointLimits Shoulder;
-		FSandboxJointLimits Elbow;
-		if (FSandboxPoseRig::ReadJointLimits(Mesh, Skeleton.GetBoneName(Root), Shoulder) && FSandboxPoseRig::ReadJointLimits(Mesh, Skeleton.GetBoneName(Middle), Elbow))
-		{
-			Animation->SetLimbRanges(End, Shoulder, Elbow);
-		}
-	}
-	WriteLimbTarget(ESandboxLimbUser::Script, TEXT("SetFootTarget"), *Animation, End, WorldLocation, Weight, BlendS >= 0.0 ? BlendS : Tuning.Poses.BlendS);
-	PlacedFeet.Remove(End);
-	if (Weight > 0.0)
-	{
-		PlacedFeet.Add(End, WorldLocation);
-	}
-	return true;
-}
-
-void USandboxBodyController::ReleaseFootTargets()
-{
-	USandboxAnimInstance* Animation = Mesh ? AnimInstance() : nullptr;
-	if (Animation)
-	{
-		// Eased out like any placement: a leg let go in one step would snap back. As fast as the fall's pose comes in:
-		// let go more slowly, the legs of a body that fell after a step were still straight when it met the floor.
-		for (const TPair<int32, FVector>& Placed : PlacedFeet)
-		{
-			WriteLimbTarget(ESandboxLimbUser::Script, TEXT("ReleaseFootTargets"), *Animation, Placed.Key, Placed.Value, 0.0, Tuning.Poses.FallBlendS);
-		}
-	}
-	PlacedFeet.Reset();
-	// The controller's own placements too, and a step under way ends where it is.
-	for (int32 Side = 0; Side < 2; ++Side)
-	{
-		ReleaseFoot(Side, Tuning.Poses.FallBlendS);
-	}
-	Swing.bActive = false;
-	Stepper->Pending.bActive = false;
-	Stepper->bShiftHeld = false;
-}
-
-FTransform USandboxBodyController::FrameTransform(EFrame Frame, int32 Side, bool bLowered) const
-{
-	const FTransform Component = Mesh->GetComponentTransform();
-	const FAssist* PelvisAssist = FindPelvisAssist();
-	const FSandboxSensedBody* Body = PelvisAssist ? SenseBody(PelvisAssist->Bone) : nullptr;
-	if (Frame == EFrame::Actual || !Body || !Body->IsValidBodyInstance())
-	{
-		return Component;
-	}
-	// The component sits on the simulated pelvis: carry that relation over to a pelvis where it should be.
-	FTransform PelvisNow = Body->GetUnrealWorldTransform();
-	PelvisNow.SetScale3D(FVector::OneVector);
-	const FTransform Relative = Component.GetRelativeTransform(PelvisNow);
-	FTransform Pelvis = AssistGoal(*PelvisAssist);
-	// A weight shift before a step moves the goal toward the stance foot.
-	Pelvis.AddToTranslation(FVector(Stepper->ShiftCm, 0.0));
-	if (Frame == EFrame::Here || Frame == EFrame::Stance)
-	{
-		const FVector Goal = Pelvis.GetLocation();
-		const FVector Now = PelvisNow.GetLocation();
-		// L2, decision 123: from a chosen step's blow until its foot lands the planted legs may yield, so that the body goes
-		// with the push and the step catches it (balance.chosen_step_brake, chosen_step_hold; 1 and 1 are every stagger's).
-		// (Braked and pulled back as in every stagger, the body pushed with 40 N*s into the back went 0.56 m/s at the blow
-		// and 0.07 m/s as the foot came down: the step landed ahead of a body that had stopped, "a push and then a step".)
-		const bool bChosenUnderWay = StepChosen.bPending || (Swing.bActive && StepLog.Num() > 0 && StepLog.Last().bChosen);
-		// While the quick follow swings, the leg ahead brakes the body (a brake goes by the speed and cannot turn it round)
-		// and does not pull it back toward the stance it left: the anchors have not yet glided to the new support, and
-		// that pull threw the body back 0.1 s into the follow's swing (it stopped and went back at 0.18 m/s, two more steps).
-		// The slow follow after a chosen step too: a body stopped over its front foot by legs that yielded took its weight
-		// shift in 0.011 s, and the pull back toward the stance it had left took it 60 cm back while the follow swung.
-		const bool bQuickFollowSwing = Swing.bActive && StepLog.Num() > 0 && (StepLog.Last().bQuickFollow || (StepLog.Last().bFollow && bFollowAfterChosen));
-		double Hold = (bChosenUnderWay || bQuickFollowSwing) ? Tuning.Balance.ChosenStepHold : 1.0;
-		// And after such a step lands the pull comes back over balance.chosen_step_hold_back_s, as the anchors glide to the
-		// new support. (Back at once as the quick follow came down, the anchor 20 cm behind pulled the body back out of
-		// its new stance: a step of 45 cm back.)
-		if (!Swing.bActive && !StepChosen.bPending && StepLog.Num() > 0 && (StepLog.Last().bChosen || StepLog.Last().bQuickFollow) &&
-			Tuning.Balance.ChosenStepHoldBackS > 0.0 && States.Now == ESandboxBodyState::Stagger)
-		{
-			const double Since = ElapsedS - StepLog.Last().LandS;
-			if (Since >= 0.0 && Since < Tuning.Balance.ChosenStepHoldBackS)
-			{
-				Hold = FMath::Lerp(Tuning.Balance.ChosenStepHold, 1.0, Since / Tuning.Balance.ChosenStepHoldBackS);
-			}
-		}
-		// R4 (balance.asked_step_stance_follow): an asked step that carries the body solves the standing leg nearer to the carried goal.
-		const bool bAskedCarry = Tuning.Balance.AskedStepCarry > 0.0 && Swing.bActive && StepLog.Num() > 0 && StepLog.Last().bAsked &&
-			!StepLog.Last().bChosen && !StepLog.Last().bRegroup;
-		const double StanceFollow = bAskedCarry ? Tuning.Balance.AskedStepStanceFollow : Tuning.Balance.StanceFollow;
-		const double Follow = Frame == EFrame::Here ? 1.0 : (Hold >= 1.0 ? StanceFollow : 1.0 - (1.0 - StanceFollow) * Hold);
-		// In a stagger the planted legs also brake the body: the pelvis is solved for behind where it would be by the
-		// body's speed times balance.stagger_damping_s, so that the leg ahead pushes back while the body moves, and
-		// only the pull toward the anchor is left once it stops. (Without it, a step that caught the capture point
-		// 11 cm inside the new support did not stop the body: the weight stayed on the trailing leg, which pushed the
-		// body on past the leading foot; a pull toward the anchor strong enough to stop it turned the body round and
-		// sent it out the other side.)
-		FVector2D Behind = FVector2D::ZeroVector;
-		if (Frame == EFrame::Stance && States.Now == ESandboxBodyState::Stagger)
-		{
-			Behind = FVector2D(Sense.Balance.Velocity.X, Sense.Balance.Velocity.Y) * (Tuning.Balance.StaggerDampingS * (bChosenUnderWay ? Tuning.Balance.ChosenStepBrake : 1.0));
-		}
-		Pelvis.SetLocation(FVector(FMath::Lerp(Goal.X, Now.X, Follow) - Behind.X, FMath::Lerp(Goal.Y, Now.Y, Follow) - Behind.Y, Goal.Z));
-	}
-	FTransform Solved = Relative * Pelvis;
-
-	// No higher than standing, but low enough for the planted legs to reach their feet (UpdateLowering).
-	if (bLowered && LowerCm > 0.0)
-	{
-		Solved.AddToTranslation(FVector(0.0, 0.0, -LowerCm));
-	}
-	return Solved;
-}
-
-double USandboxBodyController::GlideSeconds(const FVector& From, const FVector& To, bool bLoadedSoles) const
-{
-	const double FollowS = Tuning.Balance.AnchorFollowS;
-	const FVector2D Way(To.X - From.X, To.Y - From.Y);
-	const double DistanceCm = Way.Size();
-	const double HeightCm = StandingComHeightM * 100.0;
-	if (DistanceCm < KINDA_SMALL_NUMBER || Tuning.Balance.AnchorRoomShare <= 0.0 || HeightCm <= 0.0)
-	{
-		return FollowS;
-	}
-	// The support: both soles, each where it lies (a foot just set down may not be quite on the floor yet). Asked so (the glide that
-	// ends a get-up, with balance.glide_loaded_soles; decision 201), only the soles that carry weight when one does: a foot in the
-	// air is no room.
-	const bool bLoadedOnly = bLoadedSoles && Sense.Balance.bValid && (Sense.Balance.FootForceN[0] > 0.0 || Sense.Balance.FootForceN[1] > 0.0);
-	TArray<FVector2D> Points;
-	for (int32 Side = 0; Side < 2; ++Side)
-	{
-		if (bLoadedOnly && Sense.Balance.FootForceN[Side] <= 0.0)
-		{
-			continue;
-		}
-		TArray<FVector2D> Sole;
-		FSandboxBodyProbe::SupportPolygon(Mesh, TArray<FName>{ FootBoneName[Side] }, Tuning.Balance.SoleToleranceCm, Sole);
-		Points.Append(Sole);
-	}
-	TArray<FVector2D> Support;
-	FSandboxBodyProbe::ConvexHull2D(Points, Support);
-	// Standing, where the assist pulls the body along, no less than what the ankles bring back: a glide's end that
-	// lies outside the support as the soles are now (one foot raised on its edge) has no room at all, and was given
-	// the shortest glide instead of the longest (20 cm in 0.5 s, the body carried over the middle of its feet and out
-	// the other side). In a stagger the assist does not pull the body (its anchor only sets the legs' frames), and
-	// slower glides there held the legs to the old stance: more falls in the push matrix, one solver blow-up.
-	double RoomCm = FSandboxBodyProbe::DistanceToEdgeAlong(Support, FVector2D(To.X, To.Y), Way);
-	if (States.Now == ESandboxBodyState::Standing)
-	{
-		RoomCm = FMath::Max(RoomCm, Tuning.Balance.RecoverableCm);
-	}
-	// A smooth step peaks at 1.5 times its mean speed; the capture point runs that speed / omega ahead.
-	const double MaxSpeedCmS = Tuning.Balance.AnchorRoomShare * RoomCm * FMath::Sqrt(GravityCmS2 / HeightCm);
-	return MaxSpeedCmS > 0.0 ? FMath::Max(FollowS, 1.5 * DistanceCm / MaxSpeedCmS) : FollowS;
-}
-
-double USandboxBodyController::LoweringFor(const FTransform& Frame, int32 Leg, const FVector& Foot) const
-{
-	if (LegLengthCm[Leg] <= 0.0)
-	{
-		return 0.0;
-	}
-	const FVector Hip = Frame.TransformPosition(HipReferenceCs[Leg]);
-	const double ReachCm = Tuning.Balance.LegExtensionMax * LegLengthCm[Leg];
-	const double AcrossSquared = FMath::Square(Hip.X - Foot.X) + FMath::Square(Hip.Y - Foot.Y);
-	const double DownCm = FMath::Sqrt(FMath::Max(ReachCm * ReachCm - AcrossSquared, 0.0));
-	return FMath::Max((Hip.Z - Foot.Z) - DownCm, 0.0);
-}
-
-void USandboxBodyController::UpdateLowering(double DeltaTime)
-{
-	SANDBOX_SCOPE(UpdateLowering);
-	// A leg asked to reach further than it can goes straight and lifts its foot off the floor (in a wide stance), so
-	// the pelvis is held as low as the planted leg that needs it most. The same height for both legs, or they would
-	// fight over it. While a foot swings, the swinging leg's reach to its target comes in as the foot travels over:
-	// the stance knee bends before the foot comes down, so that the foot reaches the floor and the height does not
-	// change when it lands. The height follows with a lag either way: a pelvis that drops at once unloads the
-	// stance foot, and one that rises at once (a foot lifted for the next step) throws the body up.
-	double GoalCm = 0.0;
-	for (int32 Leg = 0; Leg < 2; ++Leg)
-	{
-		if (Placement[Leg].Mode == EPlacement::Planted)
-		{
-			double NeedCm = LoweringFor(FrameTransform(Placement[Leg].Frame, Leg, false), Leg, Placement[Leg].Point);
-			// The foot a regrouping step is about to lift holds the pelvis down only by the share of the weight it still
-			// carries: as the weight goes over to the stance foot the body rises on that leg, as a person comes up out
-			// of a lunge. (Held down for a leg that carried nothing, the body sat 15 cm low on the bent stance leg with
-			// its centre of mass over that foot's heel, and could not come further forward.)
-			if (Stepper->Pending.bActive && Stepper->Pending.Plan.bRegroup && Leg == Stepper->Pending.Plan.Side && WeightN > 0.0)
-			{
-				NeedCm *= FMath::Clamp(Sense.Balance.FootForceN[Leg] / (0.5 * WeightN), 0.0, 1.0);
-			}
-			GoalCm = FMath::Max(GoalCm, NeedCm);
-		}
-	}
-	if (Swing.bActive)
-	{
-		GoalCm = FMath::Max(GoalCm, LoweringFor(FrameTransform(EFrame::Stance, Swing.Side, false), Swing.Side, Swing.Target) * Swing.Across);
-	}
-	if (Placement[0].Mode == EPlacement::None && Placement[1].Mode == EPlacement::None)
-	{
-		LowerCm = 0.0;
-		return;
-	}
-	GoalCm = FMath::Min(GoalCm, Tuning.Balance.LowerMaxCm);
-	const double Follow = Tuning.Balance.LowerS > 0.0 ? 1.0 - FMath::Exp(-DeltaTime / Tuning.Balance.LowerS) : 1.0;
-	LowerCm += (GoalCm - LowerCm) * Follow;
-}
-
-void USandboxBodyController::PlaceFoot(int32 Side, EPlacement Mode, const FVector& Point, EFrame Frame, double BlendS, const EFrame* From, bool bFromLast)
-{
-	USandboxAnimInstance* Animation = AnimInstance();
-	if (!Animation || Side < 0 || Side > 1)
-	{
-		return;
-	}
-	FFootPlacement& Foot = Placement[Side];
-	if (Foot.Mode == EPlacement::None)
-	{
-		// (AQ-12, the night's review: a foot the claims refuse is not bent from the pose either; its placement is kept all the same, as the
-		// steps' landing and the legs' lowering read it. Returned at once, a refused first placement left the foot as never placed.)
-		if (MayWriteLimb(ESandboxLimbUser::Balance, FootBoneIndex[Side], FSandboxLimbClaims::EWrite::Place))
-		{
-			// Audit 10 (balance.clip_lead_end_bend): under a clip's pose, as a lead ends, the knee starts where that pose has it.
-			Animation->SetLimbBendFromPose(FootBoneIndex[Side], bPlacingAfterLead && Tuning.Balance.ClipLeadEndBend > 0.5);
-			// From the pose: the placement's weight eases in, in its frame from the start.
-			WriteLimbTarget(ESandboxLimbUser::Balance, TEXT("PlaceFoot"), *Animation, FootBoneIndex[Side], Point, 1.0, BlendS);
-		}
-		Foot.FromFrame = Frame;
-		Foot.FrameElapsedS = 0.0;
-		Foot.FrameBlendS = 0.0;
-		Foot.bFromLastFrame = false;
-	}
-	else if (Foot.Frame != Frame || From || bFromLast)
-	{
-		// From one frame to another: the frame itself goes over, so that the leg's target does not jump.
-		Foot.FromFrame = From ? *From : Foot.Frame;
-		Foot.FrameElapsedS = 0.0;
-		Foot.FrameBlendS = BlendS;
-		Foot.bFromLastFrame = bFromLast && Foot.bHasLastFrame;
-		Foot.FromTransform = Foot.LastFrame;
-	}
-	// A foot that stays planted keeps settling (a new frame or point dropped what was left of it at once, and the
-	// leg stamped the foot down by 4 cm in one frame).
-	if (!(Foot.Mode == EPlacement::Planted && Mode == EPlacement::Planted))
-	{
-		Foot.SettleCm = 0.0;
-		Foot.SettleElapsedS = 0.0;
-		Foot.SettleS = 0.0;
-		Foot.GlideS = 0.0;
-	}
-	Foot.Mode = Mode;
-	Foot.Frame = Frame;
-	Foot.Point = Point;
-}
-
-FVector USandboxBodyController::FlatFootPoint(int32 Side) const
-{
-	const FSandboxSensedBody* Foot = SenseBody(FootBoneName[Side]);
-	const FVector At = Foot && Foot->IsValidBodyInstance() ? Foot->GetUnrealWorldTransform().GetLocation() : Placement[Side].Point;
-	return FVector(At.X, At.Y, Sense.Balance.SupportHeightCm + FootStandHeightCm[Side]);
+	return PartBodyFeet->SetFootTarget(Foot, WorldLocation, Weight, OutError, BlendS);
 }
 
 FVector2D USandboxBodyController::CaptureWithHeldPush(const FSandboxBalanceView& View) const
@@ -1991,210 +1716,16 @@ FVector2D USandboxBodyController::CaptureWithHeldPush(const FSandboxBalanceView&
 	return View.CapturePoint + (WeightN > 0.0 ? SustainedMomentNCm / WeightN : FVector2D::ZeroVector);
 }
 
-void USandboxBodyController::AnchorFeet(int32 Side)
-{
-	for (FAssist& Assist : Assists)
-	{
-		if (Assist.Slot == EAssistSlot::Feet && (Side == INDEX_NONE || Assist.Side == Side))
-		{
-			Assist.Target = FlatFootTransform(Assist);
-			SetAssistTarget(Assist);
-		}
-	}
-}
-
-FTransform USandboxBodyController::FlatFootTransform(const FAssist& Assist) const
-{
-	const FSandboxSensedBody* Foot = SenseBody(Assist.Bone);
-	if (!Foot || !Foot->IsValidBodyInstance() || Assist.Side < 0)
-	{
-		return Assist.Target;
-	}
-	const FTransform At = Foot->GetUnrealWorldTransform();
-	FQuat Tilt, Yaw;
-	(At.GetRotation() * Assist.StartRotation.Inverse()).ToSwingTwist(FVector::UpVector, Tilt, Yaw);
-	// The floor is where the sole's lowest point is, whichever way the foot is tilted.
-	TArray<FVector2D> Sole;
-	const double SoleZ = FSandboxBodyProbe::SupportPolygon(Mesh, TArray<FName>{ Assist.Bone }, Tuning.Balance.SoleToleranceCm, Sole);
-	const FVector Location = At.GetLocation();
-	const double Z = Sole.Num() > 0 ? SoleZ + FootStandHeightCm[Assist.Side] : Location.Z;
-	return FTransform((Yaw * Assist.StartRotation).GetNormalized(), FVector(Location.X, Location.Y, Z));
-}
-
-void USandboxBodyController::ReleaseFoot(int32 Side, double BlendS)
-{
-	FFootPlacement& Foot = Placement[Side];
-	if (Foot.Mode == EPlacement::None)
-	{
-		return;
-	}
-	if (USandboxAnimInstance* Animation = Mesh ? AnimInstance() : nullptr)
-	{
-		// Let go from the leg as it is now, held in the frame of the body as it is now: a point fixed in the
-		// world would have the leg reach for it while the body goes down, and feed the fall.
-		const FSandboxSensedBody* Body = SenseBody(FootBoneName[Side]);
-		FVector Point = Body && Body->IsValidBodyInstance() ? Body->GetUnrealWorldTransform().GetLocation() : Foot.Point;
-		const FTransform Frame = Mesh->GetComponentTransform();
-		if (Tuning.Balance.ReleaseSmooth > 0.5 && Foot.bHasLastFrame)
-		{
-			// From the target the leg was solved for, held in the body: the target itself does not jump, and goes with the
-			// body as it goes down.
-			Point = Frame.TransformPosition(Foot.LastFrame.InverseTransformPosition(Foot.LastPoint));
-			WriteLimbTarget(ESandboxLimbUser::Balance, TEXT("ReleaseFoot"), *Animation, FootBoneIndex[Side], Point, 0.0, BlendS);
-			MoveLimb(ESandboxLimbUser::Balance, *Animation, FootBoneIndex[Side], Point, &Frame, Foot.bHasLastEndFrame ? &Foot.LastEndFrame : nullptr, Foot.LastEndLimitWeight, Tuning.Balance.LegExtensionMax);
-		}
-		else
-		{
-			WriteLimbTarget(ESandboxLimbUser::Balance, TEXT("ReleaseFoot"), *Animation, FootBoneIndex[Side], Point, 0.0, BlendS);
-			MoveLimb(ESandboxLimbUser::Balance, *Animation, FootBoneIndex[Side], Point, &Frame);
-		}
-		// balance.clip_lead_end_bend: the knee that starts from the pose is the placement's after a lead, not the leg's from then on
-		// (the second reading of the night's diff: it stayed set for the leg let go in a later fall and for a foot placed by a scenario
-		// or the get-up's step, which do not go through PlaceFoot).
-		Animation->SetLimbBendFromPose(FootBoneIndex[Side], false);
-	}
-	Foot = FFootPlacement();
-}
-
-void USandboxBodyController::UpdatePlacements(double DeltaTime)
-{
-	SANDBOX_SCOPE(UpdatePlacements);
-	USandboxAnimInstance* Animation = AnimInstance();
-	if (!Animation)
-	{
-		return;
-	}
-	// R4, the legs (balance.leg_anatomic_hinge): every leg's knee placed about its anatomical axis (0: as before, bit for bit).
-	Animation->SetLegAnatomicHinge(Tuning.Balance.LegAnatomicHinge > 0.5);
-	for (int32 Side = 0; Side < 2; ++Side)
-	{
-		FFootPlacement& Foot = Placement[Side];
-		if (Foot.Mode == EPlacement::None)
-		{
-			continue;
-		}
-		Foot.FrameElapsedS += DeltaTime;
-		Foot.SettleElapsedS += DeltaTime;
-		Foot.GlideElapsedS += DeltaTime;
-		const FVector Point = Foot.SettledPoint();
-		const double Weight = Foot.FrameBlendS <= 0.0 || Foot.FrameElapsedS >= Foot.FrameBlendS ? 1.0
-			: FMath::SmoothStep(0.0, 1.0, Foot.FrameElapsedS / Foot.FrameBlendS);
-		// A foot in the air is kept level, as it would be under an upright pelvis, so that it lands flat.
-		const FQuat Level = FrameTransform(EFrame::Here, -1).GetRotation();
-		const FQuat* EndFrame = Foot.Mode == EPlacement::Swing ? &Level : nullptr;
-		// Held to the ankle's range in the air, let go of it as the foot settles on the floor.
-		double EndLimitWeight = Foot.Mode == EPlacement::Swing ? 1.0 : Foot.SettleLeft();
-		FQuat EasedLevel = Level;
-		if (Tuning.Balance.LiftSmooth > 0.5)
-		{
-			// Both come in over the lift, and the level goes out with the settling: whole from the first frame of a swing
-			// they turned the ankle's target at once.
-			const double Ease = Foot.Mode != EPlacement::Swing ? Foot.SettleLeft()
-				: Swing.EaseS > 0.0 ? FMath::SmoothStep(0.0, 1.0, FMath::Min(Swing.ElapsedS / Swing.EaseS, 1.0)) : 1.0;
-			EasedLevel = FQuat::Slerp(Mesh->GetComponentQuat(), Level, Ease).GetNormalized();
-			EndFrame = Ease > 0.0 ? &EasedLevel : nullptr;
-			EndLimitWeight = Ease;
-		}
-		Foot.LastPoint = Point;
-		Foot.LastEndLimitWeight = EndLimitWeight;
-		Foot.bHasLastEndFrame = EndFrame != nullptr;
-		Foot.LastEndFrame = EndFrame ? *EndFrame : FQuat::Identity;
-		if (Weight >= 1.0 && Foot.Frame == EFrame::Actual)
-		{
-			// The component as the animation sees it when it evaluates: the most recent there is.
-			MoveLimb(ESandboxLimbUser::Balance, *Animation, FootBoneIndex[Side], Point, nullptr, EndFrame, EndLimitWeight, Tuning.Balance.LegExtensionMax);
-			Foot.LastFrame = Mesh->GetComponentTransform();
-			Foot.bHasLastFrame = true;
-			continue;
-		}
-		FTransform Frame = FrameTransform(Foot.Frame, Side);
-		if (Weight < 1.0)
-		{
-			const FTransform From = Foot.bFromLastFrame ? Foot.FromTransform : FrameTransform(Foot.FromFrame, Side);
-			Frame = FTransform(FQuat::Slerp(From.GetRotation(), Frame.GetRotation(), Weight).GetNormalized(),
-				FMath::Lerp(From.GetLocation(), Frame.GetLocation(), Weight));
-		}
-		MoveLimb(ESandboxLimbUser::Balance, *Animation, FootBoneIndex[Side], Point, &Frame, EndFrame, EndLimitWeight, Tuning.Balance.LegExtensionMax);
-		Foot.LastFrame = Frame;
-		Foot.bHasLastFrame = true;
-	}
-}
-
 bool USandboxBodyController::RequestStep(FName Foot, const FVector& WorldTarget, FString& OutError)
 {
-	const int32 Side = Foot == FootBoneName[0] ? 0 : Foot == FootBoneName[1] ? 1 : -1;
-	if (!bStarted || !IsUpright() || IsStepUnderWay() || Side < 0 || !AnimInstance())
-	{
-		OutError = Side < 0 ? FString::Printf(TEXT("'%s' is not a foot of the rig"), *Foot.ToString())
-			: TEXT("the body is not upright under control, or a step is under way");
-		return false;
-	}
-	FSandboxStepRecord Plan;
-	TArray<FVector2D> Sole;
-	if (!Stepper->PlanStep(Side, Tuning.Balance.StepTimeS, Plan, Sole))
-	{
-		OutError = TEXT("the feet have no soles to step with");
-		return false;
-	}
-	// The plan's own target is replaced by the one asked for; its sole moves with it.
-	const FVector2D Shift(WorldTarget.X - Plan.Target.X, WorldTarget.Y - Plan.Target.Y);
-	for (FVector2D& Corner : Sole)
-	{
-		Corner += Shift;
-	}
-	Plan.Target = FVector(WorldTarget.X, WorldTarget.Y, Plan.Target.Z);
-	Plan.bReachLimited = false;
-	Plan.bWidthLimited = false;
-	Plan.Cross = 0;
-	Plan.Pass = 0;
-	Plan.bAsked = true;
-	// A step is a step, asked for or not: the body is on one leg while it lasts, and stands again only once its
-	// balance is back (the stagger's own way out).
-	if (States.Now != ESandboxBodyState::Stagger)
-	{
-		RecoveredS = 0.0;
-		StaggerSteps = 0;
-		PartBodyStateFlow->EnterState(ESandboxBodyState::Stagger, FString::Printf(TEXT("a step with %s was asked for"), *Foot.ToString()));
-	}
-	// First the weight goes over onto the other foot (FSandboxStepper::Update lifts this one when the step would hold): both
-	// legs are solved over the pelvis's goal, which moves toward the stance foot.
-	Stepper->Pending.bActive = true;
-	Stepper->Pending.Plan = Plan;
-	Stepper->Pending.TargetSole = Sole;
-	Stepper->Pending.ElapsedS = 0.0;
-	Stepper->Pending.LiftedS = 0.0;
-	const FSandboxBalanceTuning& Limits = Tuning.Balance;
-	for (int32 Each = 0; Each < 2; ++Each)
-	{
-		const FVector Point = Placement[Each].Mode != EPlacement::None ? Placement[Each].Point : FlatFootPoint(Each);
-		PlaceFoot(Each, EPlacement::Planted, Point, EFrame::Stance, Limits.StepEaseS);
-	}
-	return true;
-}
-
-FVector USandboxBodyController::StanceError(FVector OutFootAt[2], FVector& OutStance) const
-{
-	FVector SupportLocation;
-	FQuat SupportRotation;
-	SupportFrame(SupportLocation, SupportRotation);
-	OutFootAt[0] = SupportLocation;
-	OutFootAt[1] = SupportLocation;
-	for (const FAssist& Assist : Assists)
-	{
-		if (Assist.Slot == EAssistSlot::Feet && Assist.Side >= 0)
-		{
-			OutFootAt[Assist.Side] = Assist.Target.GetLocation();
-		}
-	}
-	OutStance = SupportRotation.RotateVector(FVector(StanceRightFromLeft, 0.0));
-	return (OutFootAt[1] - OutFootAt[0]) - OutStance;
+	return PartBodyFeet->RequestStep(Foot, WorldTarget, OutError);
 }
 
 double USandboxBodyController::GetStanceErrorCm() const
 {
 	FVector FootAt[2];
 	FVector Stance;
-	return bStarted ? StanceError(FootAt, Stance).Size2D() : 0.0;
+	return bStarted ? PartBodyFeet->StanceError(FootAt, Stance).Size2D() : 0.0;
 }
 
 bool USandboxBodyController::GetFeetOffsetsCm(FVector2D& OutNow, FVector2D& OutStance) const
@@ -2212,65 +1743,6 @@ bool USandboxBodyController::GetFeetOffsetsCm(FVector2D& OutNow, FVector2D& OutS
 	OutNow = FVector2D(Off.X, Off.Y);
 	OutStance = StanceRightFromLeft;
 	return true;
-}
-
-void USandboxBodyController::UpdatePullFoot()
-{
-	SANDBOX_SCOPE(UpdatePullFoot);
-	// Decision 532 (life.pull_foot_out_cm): the struck foot steps away from where the thing struck it, once the flinch has let the body
-	// be; then the regrouping step closes the stance. Given up half a second after it was due (a body that steps for its balance, falls
-	// or is led has other things to do with its feet).
-	constexpr double GiveUpS = 0.5;
-	if (ElapsedS < PullFootDueS)
-	{
-		return;
-	}
-	// Not while a hand holds the body, the world or a push holds it, or its pose is set from outside: on one leg against what holds it
-	// (the regrouping step's own gate, which a body pushed into a wall fell through).
-	const bool bCan = (States.Now == ESandboxBodyState::Standing || States.Now == ESandboxBodyState::Flinch) && IsUpright() && !IsStepUnderWay() &&
-		!Swing.bActive && !Stepper->Pending.bActive && !StepChosen.bPending && !bStepNeeded && PlacedFeet.Num() == 0 && !ClipLead.bActive && !InMechanics() &&
-		Sense.Holds.IsEmpty() && !IsPushedOrHeld() && !IsPosedFromOutside();
-	const FSandboxSensedBody* Foot = SenseBody(FootBoneName[PullFootSide]);
-	const FSandboxSensedBody* OtherFoot = SenseBody(FootBoneName[1 - PullFootSide]);
-	if (bCan && Foot && Foot->IsValidBodyInstance() && OtherFoot && OtherFoot->IsValidBodyInstance())
-	{
-		const FVector At = Foot->GetUnrealWorldTransform().GetLocation();
-		FVector Way = At - PullFootFromCm;
-		Way.Z = 0.0;
-		// Never toward the other foot (a thing on the foot's outer edge would send it onto or across the other one): what of the way
-		// goes inward is taken out, and with nothing left the foot steps away from the body's middle.
-		FVector Inward = OtherFoot->GetUnrealWorldTransform().GetLocation() - At;
-		Inward.Z = 0.0;
-		Inward = Inward.GetSafeNormal();
-		const double InwardCm = Way | Inward;
-		if (InwardCm > 0.0)
-		{
-			Way -= Inward * InwardCm;
-		}
-		if (Way.SizeSquared() < 1.0)
-		{
-			Way = At - Sense.Balance.CenterOfMass;
-			Way.Z = 0.0;
-		}
-		const FVector Target = At + Way.GetSafeNormal() * Tuning.Life.PullFootOutCm;
-		if (Regroup->RequestRegroupStep(PullFootSide, Target, false))
-		{
-			RegroupLeft = FMath::RoundToInt32(Tuning.Balance.RegroupMaxSteps);
-			PullFootPulledSide = PullFootSide;
-			PullFootPulledS = ElapsedS;
-			++BehaviourView.FootPulls;
-			UE_LOG(LogSandbox, Display, TEXT("Body controller: pulls %s out from under what struck it, %.0f cm, at %.3f s"),
-				*FootBoneName[PullFootSide].ToString(), Tuning.Life.PullFootOutCm, ElapsedS);
-			PullFootSide = -1;
-			return;
-		}
-	}
-	if (ElapsedS - PullFootDueS > GiveUpS)
-	{
-		++BehaviourView.FootPullsDropped;
-		UE_LOG(LogSandbox, Display, TEXT("Body controller: the pull of %s from under what struck it given up at %.3f s"), *FootBoneName[PullFootSide].ToString(), ElapsedS);
-		PullFootSide = -1;
-	}
 }
 
 bool USandboxBodyController::IsPushedOrHeld() const
@@ -3485,7 +2957,7 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	Regroup->TickFollow(DeltaTime);
 	if (PullFootSide >= 0)
 	{
-		UpdatePullFoot();
+		PartBodyFeet->UpdatePullFoot();
 	}
 	Regroup->Update(DeltaTime);
 	Stepper->Update(DeltaTime);
@@ -3516,7 +2988,7 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	PartBodyMuscles->UpdateTone(DeltaTime);
 	PartBodyMuscles->UpdateWeight(DeltaTime);
 	Stepper->TickShift(DeltaTime);
-	UpdateLowering(DeltaTime);
+	PartBodyFeet->UpdateLowering(DeltaTime);
 	PartBodyPose->UpdateIdle(DeltaTime);
 	if (Stir)
 	{
@@ -3551,7 +3023,7 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 		ProneLegs->Tick(DeltaTime);
 	}
 	Strategies->Update(DeltaTime);
-	UpdatePlacements(DeltaTime);
+	PartBodyFeet->UpdatePlacements(DeltaTime);
 	PartBodyClips->UpdateClipPose(DeltaTime);
 	PartBodyPose->UpdatePoseTurns();
 	UpdateAssistLoad();
@@ -3838,7 +3310,7 @@ void USandboxBodyController::FollowSupport(double DeltaTime)
 				{
 					// Flat on the floor: a foot that came down on its toe was planted 4 cm up and tilted, and the
 					// next step of it was aimed that high and never reached the floor.
-					Assist.Target = FlatFootTransform(Assist);
+					Assist.Target = PartBodyFeet->FlatFootTransform(Assist);
 					SetAssistTarget(Assist);
 					bSupportMoved = true;
 					++Telemetry.ReplantCount;
@@ -3873,7 +3345,7 @@ void USandboxBodyController::FollowSupport(double DeltaTime)
 				Assist.FollowFrom.SetLocation(FVector(At.X, At.Y, Assist.FollowTo.GetLocation().Z));
 			}
 			Assist.FollowElapsedS = 0.0;
-			Assist.FollowS = GlideSeconds(Assist.FollowFrom.GetLocation(), Assist.FollowTo.GetLocation());
+			Assist.FollowS = PartBodyFeet->GlideSeconds(Assist.FollowFrom.GetLocation(), Assist.FollowTo.GetLocation());
 		}
 	}
 
