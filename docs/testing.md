@@ -11124,6 +11124,21 @@ pelvis first at 3.3 m/s), as the eighth window found: the hold gives the second 
 step (0.22, 0.19 s) saves the same three (the knee, the wall from the side, the palm at the face) and none of the five (both punches
 into the trunk, the bat, the stick, the wall's brace); a wider margin's goal (12 cm) saves none: the three are an edge any nudge moves.
 
+**The extension of 11 December (02:34 on, the owner's «Продолжай автономную работу еще 5 часов!»).** The hold at 75 looked at further.
+The fall's tilt at 45 degrees for 30 (`Saved\Checks\h75t45`): the trunk's punches, the bat and the belly no longer fall, but the
+three falls at a wall no longer fall either and the suite fails 17 for 18; `thresholds.fall_tilt_by_pose` 0.5 or 1 for 0.2 (the tilt
+of a body doubled over counted against its pose) saves the two punches only (`hold_pose`); `balance.upright_share` 0.5 and 1,
+`upright_damping_s` 0.1 and 0.3, `assist.internal_share` 0.5 and 1 at 75 save the three edge cases and, the damping at 0.3, the stick
+(`hold_lev2`). None is a way down the staircase.
+**The body leaves the floor in a stagger, on the files.** Both feet off the floor while upright (state standing, flinch or stagger) in
+28 of 120 runs of the push matrix at 30 N*s (up to 7 frames) and 63 of 120 at 80 N*s (up to 23 frames, 0.26 s), three seeds (`air.py`
+over `Saved\Sweeps\air1`): the stance foot takes up to two body weights as the push comes (1767 N), the pelvis rises 7.5 cm above
+its standing height and the body is thrown up and back with no foot down; with no foot down only the world's hold can turn the trunk,
+which is why the hold is needed in those staggers (the eighth window's "the hold keeps the pelvis upright while the step is in the
+air"). The pelvis's rise slower (`balance.lower_s` 0.3 and 0.6 for 0.1) takes the frames in the air at 80 N*s from 592 to 502 and 353,
+the falls 42, 42 and 43; `leg_extension_max` 0.95 for 0.995 to 312 frames with 50 falls; at the hold of 75 neither keeps the falls
+down (48 and 63). Not a criterion yet; no value changed.
+
 ## The night's second review (11 December 2026, the night, decision 574)
 
 A second reviewer that had not written it read the code added after the first review (`git diff 8cdc3cf3..HEAD -- Source Tools
