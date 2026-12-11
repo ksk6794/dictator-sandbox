@@ -929,7 +929,7 @@ never run without the owner (CLAUDE.md, "Things that have already bitten").
   thirteen largest the damping's answer to a sole striking the floor, three a target changed by design, no defect; 60 N*m is out of
   reach of today's legs, and the limit stays 439 until the owner sets another.
 - Which tables judge R4 now that it keeps the hold and steps by recorded motion (4, 237).
-- The cooked game's `strike_punch_forearm` takes 14 steps for its limit of 9 (the editor 6, its nudges 5 to 8), so `Tools/pack-check.ps1` says PACK DIFFERS since R4's set went on (577; found at 580, `docs/testing.md`, "The headset's frame, the second audit"): R4's part.
+- The cooked game's `strike_punch_forearm` takes 14 steps for its limit of 9 (the editor 6, its nudges 5 to 8), so `Tools/pack-check.ps1` says PACK DIFFERS since R4's set went on (577; found at 580, `docs/testing.md`, "The headset's frame, the second audit"): R4's part. **Measured again on 12 December after decisions 582 to 590:** `Tools/pack-check.ps1` says PACK OK, 30 of 31; `strike_punch_forearm` passes in the cooked game, and the one that fails there, `drop_passive` (its rest at 5.8 s for 5, the editor's 4.4), is moved as far by a nudge of 0.001 cm in the editor (`docs/testing.md`, "The cooked game again").
 - Whether the get-up still meets "held by one hand 20 to 60 of 150 pull free, by two at most 5" after decision 455's changes to the
   body: counted on 7 December before them, 33 and 0 of 150 (437); counted again that evening after decisions 467 to 472, 30 and 0 of
   150 (`Saved\Matrix\getup_seeds\hold1_472`, `hold2_472`; `docs/testing.md`), and on 8 December after decisions 477 to 481, 30 and 0

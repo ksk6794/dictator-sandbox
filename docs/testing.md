@@ -11881,4 +11881,14 @@ Its 12% (21 of 173 attempts; 8% of 164 at `bench_hashes_aq27b`, 11 December 16:0
 chair, stood after 5 attempts then and lies to the end after 13 now, each attempt given up at once with the pelvis 40 to 47 cm from
 where the clip has it, the body propped on the chair: the case of FR-63 (the section "FR-63's case today" above), a body over a
 piece of furniture, which no get-up of today's reaches. Four other trials moved by one attempt. Which change of 585 to 587 moved
-trial 43 was not run down: one trial on one seed.
+trial 43 was not run down: one trial on one seed (the chair's stand alone, `-Only chair`, draws other blows: on the files
+and with `fall.blend` 0 its eight falls all stand, `Saved\Matrix\getup_seeds\t43_files`, `t43_blend0`).
+
+## The cooked game again (12 December 2026)
+
+`Tools\stage.ps1 -SkipCook` on `6000f400` (the executable rebuilt, the loose files copied, the cooked content of 11 December, no
+asset changed since), then `Tools\pack-check.ps1`: **PACK OK**, 30 of 31 of the smoke tier pass in the cooked Development game, none
+with the editor's hashes (as ever), two outcomes moved, each moved by a nudge of 0.001 cm in the editor too. `strike_punch_forearm`,
+14 steps in the game on 11 December morning, passes (its pelvis's end drift the moved outcome). `drop_passive` fails there: the
+passive body comes to rest at 5.8 s for its limit of 5 (the editor 4.4 s), a passive settling a nudge moves as far. The weekly
+gate's PACK DIFFERS of decision 580's find is gone; `Saved\Pack\last`.
