@@ -234,9 +234,6 @@
     "min_grab_frames": 200,
     "min_held_pelvis_travel_cm": 150,
     "measures": {
-      "control.get_up.given_up_by.dragged": {
-        "min": 1
-      },
       "control.get_up.carry_against_holds_ns": {
         "max": 30
       }

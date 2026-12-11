@@ -94,7 +94,7 @@
     "fell": true,
     "end_state": "lying",
     "max_rest_after_fall_s": 3.0,
-    "max_energy_gain_j": 42.0,
+    "max_energy_gain_j": 43.0,
     "max_joint_stretch_cm": 2.0,
     "measures": {
       "metrics.stillness.longest_still_by_state_s.lying": {

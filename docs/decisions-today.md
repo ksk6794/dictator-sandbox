@@ -2,7 +2,7 @@
 
 The owner's decisions as they hold today, by theme, drawn from [the register](decisions.md) on 6 December 2026 by his word (decision
 433). The register stays the history and this page changes none of it: no row is reworded, merged or removed, and no decision is taken
-back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 581 (its status table and counts held to the register by `Tools\check-links.ps1` since AQ-31, decision 556); a later decision that changes a rule names the
+back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 582 (its status table and counts held to the register by `Tools\check-links.ps1` since AQ-31, decision 556); a later decision that changes a rule names the
 line it changes, and the line is brought up to it.
 
 A line is one rule: what holds; "By:" the values with today's figures, or the file that holds it; "Decisions:" the rows that give it,
@@ -58,6 +58,7 @@ before it.
 - FR-65 stands as a requirement not begun: a hand that is alive and mobile, finger gestures and a hand that moves while the body stands in M4b, gestures that go with speech after M5. By: `docs/PRD.md`. Decisions: 129.
 - The fingers are posed outside the physics: at rest standing and lying, half a fist in a flinch, spread in a fall, flat under a hand the body rises on. By: `poses.fingers.weight` 1. Decisions: 53.
 - Four of N2's jump repairs at a step's lift are on. By: `balance.lift_smooth` 1, `balance.release_smooth` 1, `balance.land_ease_s` 0.05, `balance.fall_ease_s` 0.1. Decisions: T13.
+- The muscles act on the pose decided in the same frame (AQ-20), with what its refit found: an arm near a half turn blends the way nearer its reference; a hanging follow foot set down once the body is inside the support to come; a catch begun late keeps its own blend; a landed foot's target drops 4 cm at most at its landing; a step eases in over its knee's change between the frames; R4's allowance after a step only on two feet. By: `solver.decide_before_pose` 1, `balance.arm_blend_by_reference` 1, `life.follow_lifted_margin_cm` 0, `fall.catch_least_s` 0.05, `balance.settle_from_higher` 1, `balance.settle_drop_most_cm` 4, `balance.step_ease_knee_deg_per_s` 800, `balance.recoverable_after_step_both_feet` 1. Decisions: 582, 579, 563.
 - A step of a body tilted by more than 12.5 degrees eases in over its tilt divided by 250 degrees a second. By: `balance.step_ease_tilt_deg_per_s` 250, `balance.step_ease_s` 0.05. Decisions: 130.
 - Where the pose's bend lies off the knee's anatomical axis the knee is placed about that axis, so that a kick at the leg from outside does not turn the stance thigh's target over. By: `balance.leg_anatomic_hinge` 1; `legs_kick_knee_outside_steps` guards it. Decisions: 230, 222.
 - The sole a foot has just landed on is shifted with a moving support while the foot settles, not only during a swing. By: `balance.step_settle_s` 0.15; the support's carry in `Source/SandboxBody/Private/SandboxBodyController.cpp`. Decisions: 258.
@@ -1034,7 +1035,7 @@ character.
 - **one-off**: a measurement, an order carried out, or a delegation whose window is over; nothing of it binds today.
 - **open**: its question has no answer yet (see [Open](#open)).
 
-Of the register's 582 rows (581 numbers; two rows carry the number 390): 354 in force, 165 revised, 17 turned back, 46 one-off, 0 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
+Of the register's 583 rows (582 numbers; two rows carry the number 390): 352 in force, 168 revised, 17 turned back, 46 one-off, 0 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
 
 | Decision | Date | Theme | Status | What it is |
 | --- | --- | --- | --- | --- |
@@ -1601,14 +1602,14 @@ Of the register's 582 rows (581 numbers; two rows carry the number 390): 354 in 
 | 560 | 12-10 | tools, process | in force | AQ-19: the solver's wait in a session behind tools.headset.solver_in_step (1 in the files); a recording always waits |
 | 561 | 12-10 | tools, process | in force | AQ-21: the face's rig and bones on the animation's threads, at the mesh's level of detail; a face long undrawn not worked out |
 | 562 | 12-10 | tools, process | in force | AQ-23: a cooked Development game held to the editor weekly, by a nudge's yardstick; the clips not converted |
-| 563 | 12-10 | tools, process | in force | AQ-20: the tick split around the mesh's animation behind solver.decide_before_pose, at 0 until the owner's yes |
+| 563 | 12-10 | tools, process | revised by 582 | AQ-20: the tick split around the mesh's animation behind solver.decide_before_pose, at 0 until the owner's yes |
 | 564 | 12-10 | tools, process | revised by 569 | AQ-22: the hand as one body of two shapes behind effectors.hand.one_body, at 0 until the owner's yes |
 | 565 | 12-10 | tools, process | revised by 567 | AQ-17: the world's time with the clock in a headset behind tools.headset.real_time_step, at 0 until the owner's session |
 | 566 | 12-10 | tools, process | revised by 568 | AQ-18: the controllers as OpenXR actions behind tools.headset.xr_actions, at 0 until the owner's session |
 | 567 | 12-10 | tools, process | in force | AQ-17 on (tools.headset.real_time_step 1), AQ-19's wait kept at 1, by the owner's session in the headset |
 | 568 | 12-10 | tools, process | in force | AQ-18 on (tools.headset.xr_actions 1) by the owner's session in the headset |
 | 569 | 12-10 | tools, process | in force | AQ-22 on (effectors.hand.one_body 1) by the owner's yes to its film; the lying hand's gate takes a rounding; walk_slow_slap asks no end state |
-| 570 | 12-10 | tools, process | in force | AQ-20 stays at 0: no common cause between the tick's halves; 13 behaviours lost at 1 go to a part of its own |
+| 570 | 12-10 | tools, process | revised by 582 | AQ-20 stays at 0: no common cause between the tick's halves; 13 behaviours lost at 1 go to a part of its own |
 | 571 | 12-10 | tools, process | revised by 578 | AQ-12: the claims as the limbs' one writer behind behaviour.limbs_by_claims, at 0 until the owner's yes |
 | 572 | 12-10 | tools, process | in force | AQ-30's second step: the pool the one way headless jobs run, a call's or a set's own when none runs; the check set's queue gone |
 | 573 | 12-10 | balance, R4 | revised by 575 | R4's step bound at 80 N*s: two values at 0 (the allowance after a caught step, the regrouping share after one); the set of three waits for the owner's film |
@@ -1617,9 +1618,10 @@ Of the register's 582 rows (581 numbers; two rows carry the number 390): 354 in 
 | 576 | 12-11 | balance, R4 | revised by 577 | R4's set of five: a regrouping foot hanging at the end of its swing set down once a step is needed; the kick table as the files, the film stands |
 | 577 | 12-11 | balance, R4 | in force | R4's set of five on in the files by the owner's yes: no worse, maybe a little better, far from natural by his word; baseline rev579 |
 | 578 | 12-11 | limbs, AQ-12 | in force | AQ-12 on (behaviour.limbs_by_claims 1) by the owner's yes to its film |
-| 579 | 12-11 | tools, process | in force | AQ-20 a part of its own by the owner's yes; solver.decide_before_pose stays 0 until it refits the lost behaviours with films |
+| 579 | 12-11 | tools, process | revised by 582 | AQ-20 a part of its own by the owner's yes; solver.decide_before_pose stays 0 until it refits the lost behaviours with films |
 | 580 | 12-11 | headset | in force | DLSS installed behind its switch (0), the cooked game and Insights for the headset's runs, dynamic resolution's largest size; nothing in HeadsetCVars before his yes |
 | 581 | 12-11 | headset | in force | DLSS preset E at 77% on for every run in the headset by the owner's yes in it: 90 frames a second at SteamVR's 120% |
+| 582 | 12-11 | body, balance | in force | AQ-20 on with its refit by the owner's «Включай»: the pose in its own frame and seven values; 14 checks set to 1's figures; C43 out, open; baseline rev582 |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |

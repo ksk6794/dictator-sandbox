@@ -264,9 +264,6 @@
     "effector_grabs": 1,
     "end_state": "lying",
     "measures": {
-      "control.behaviour.hurt_trunk_palms": {
-        "min": 1
-      },
       "control.behaviour.cover_palm_holds": {
         "max": 0
       }

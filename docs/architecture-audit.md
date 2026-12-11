@@ -353,6 +353,7 @@ CSV rows through a string builder; ring buffers for the stillness window and for
 - **Acceptance:** the lag measured before and after in `docs/testing.md`; every hash moves, so the whole suite's outcomes by AQ-29,
   the scorecard (`Tools\natural.ps1 -Quick`) and a film of two halves of the knockdowns, a push and a get-up for the owner; on by
   his yes.
+- **Done, 11 December 2026 (decision 582):** on by the owner's «Включай», with its refit's seven values; baseline `rev582`.
 
 ### AQ-21. The face on the animation's threads
 

@@ -1,5 +1,7 @@
 {
   "name": "getup_one_foot_stands",
+  "known_failure": "With the pose decided in its own frame (decision 582) the body lands wholly on the tabletop and the floor's get-up runs on the table; FR-63's open case of a get-up from a tabletop (decisions 146, 180, 185), left to it by the owner on 11 December 2026. Until FR-63.",
+  "known_failure_checks": ["max_get_up_attempts", "end_state"],
   "duration_s": 16.0,
   "seed": 3,
   "body": {

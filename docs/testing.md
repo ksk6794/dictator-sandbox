@@ -11471,3 +11471,16 @@ now only while both feet carry the body: five nudges at 1 with the set 0.86, 1.6
 scenarios moved. At 0 alone 440 of 440, 4 moved. The scorecard at 1 with the whole set (`Saved\Natural\aq20_set10`) against the
 files (`aq20_files`): 24 criteria within for 23, no verdict worse, C18 better (a lying body still for 0.0 s at most for 1.6), C7
 3.0%, C46 2.7 cm, C25 416 N*m. At the files every hash of `rev579`, 128 unit tests.
+
+**AQ-20 on (decision 582), 11 December about 12:40.** The owner on the final set's eight films (`Saved\Films\aq20_review\final.html`):
+«Включай». The set on in the files; the checks of the 14 scenarios he accepted set to the figures at 1 (`max_energy_gain_j` 43 in
+`breath_lying_flat` and `life_felled_from_behind`; `fall_hurt_wall_back` and `_forward` without the palm's contact, `_forward`'s target
+step 140 degrees, a jump at 5.77 s as its strength comes back from 0, its command 143 N*m; `getup_drag_wrists_sit` without the get-up
+given up when dragged; `getup_pull_arm_in_sit` 60 grab frames; `legs_kick_ankle_back_gathers` fore and aft 1.5, stance 2.5, apart 2.5 cm;
+`legs_side_40_stands` fore and aft 2 cm; `life_regroup_soon` without the early regroup; `life_second_blow_gathers` 0.75 s wide;
+`palm_knockdown_face` gaps 5 and 2.5 cm; `prop_stick_two_hands_fells` 2 hits; `prop_throw_box_lying_chest` without the palms on the
+chest; `protect_hit_rising_legs` the head down at 2.5 m/s); `getup_one_foot_stands` a known failure until FR-63. The suite: 439 of 440
+and the known failure, every hash as `aq20_set10` (the set under `-Tune`); baseline `rev582`. The scorecard (`Saved\Natural\rev582`)
+against `aq20_files`: the rows read from the whole suite (C35 to C51) were the files' under `-Tune` and are now 1's: C43 out, the
+cover of a rising body's trunk (`protect_hit_rising_trunk`) its palm 4.95 cm from the place for 0.98 at 0 (the human figure 3 cm); C42
+2.3 to 5.6 cm for 0.9 to 3.7, within; C25 326 N*m. Open: C43.

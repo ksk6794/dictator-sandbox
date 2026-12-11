@@ -139,7 +139,7 @@
     "min_get_ups": 1,
     "max_joint_stretch_cm": 3.0,
     "effector_grabs": 1,
-    "min_grab_frames": 100,
+    "min_grab_frames": 60,
     "tuning_changes": 1,
     "measures": {
       "control.get_up.arm_pull_s": {

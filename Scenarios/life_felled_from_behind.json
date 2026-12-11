@@ -93,7 +93,7 @@
   "expect": {
     "fell": true,
     "max_rest_after_fall_s": 3.0,
-    "max_energy_gain_j": 42.0,
+    "max_energy_gain_j": 43.0,
     "max_body_penetration_cm": 2.0,
     "max_self_penetration_cm": 2.0,
     "max_joint_stretch_cm": 2.0,
