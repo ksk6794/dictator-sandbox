@@ -11722,3 +11722,17 @@ attempt. Without the blend all three rise at the first. The palm on the side of 
 three with the blend and without it (33 to 42 cm off), and on all three with `fall.blend_until_trunk` 0. A choice of the get-up's start
 for a body half up against a wall, met on one seed in three: the get-up's, not the blend's; left as it is.
 
+## R4: the hold at 75 N*m today, and the first of two steps (11 December 2026, after decision 587; nothing kept)
+
+R4's next items after the night of 10 to 11 December were the stance foot kept down through a stagger's first step (tried that night,
+`balance.stagger_sink_cm`, no effect) and the two steps planned as one when the first is cut to the reach. With today's files (decisions
+577 to 587) and `states.stagger.assist.pelvis.max_torque_nm` 75 the suite fails 20 of 434 (`Saved\Suites\tuned`; 18 of 440 that night).
+`strike_punch_torso`'s log shows the case: a step of 58.4 cm (the reach) at 3.133 s lands 0.19 s later 15.5 cm from its target with the
+pelvis tilted 38 degrees, the other foot's step, cut to the reach too, begins at 3.333 s, and the fall's tilt (40 degrees) is passed
+0.011 s later.
+
+A step asked for beyond the reach taken as the first of two, a share of the reach (a value built and taken out), on the 20 at 75 N*m
+(`Saved\Sweeps\twostep75`): 0.6 of the reach leaves 17 failing, 0.75 leaves 15, 0.85 leaves 17; each share passes a different few
+(`strike_punch_forearm` at 0.6 and 0.75, `prop_stick_blow_torso` at 0.6, `effector_push_chest_falls` at all three), and
+`strike_punch_torso` falls at every share: the trunk's tilt is passed before any second step can land. Not a lever of its own.
+
