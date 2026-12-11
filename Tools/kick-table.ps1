@@ -10,13 +10,18 @@
 #   ... -Out <dir>                  output directory (default Saved\Matrix\kick_table)
 #   ... -StepMinCm 10               a step is one of the body's own steps that landed this far or more from where its foot stood
 #                                   (control.recovery_steps; a foot the kick itself knocks aside is no step)
+#   ... -Parallel 8                 engine processes side by side (default 8)
+#   ... -MaxEnergyGainJ 40          the limits every run is held to: energy gained (default 40 J), joint stretch
+#   ... -MaxJointStretchCm 2        (default 2 cm) and a body's penetration (default 2 cm)
+#   ... -MaxPenetrationCm 2
 #
 # The left leg stands at x 12, y 0 of the body's frame (+x the character's left, +y forward). A kick comes along its way from
 # 100 cm off at the height asked: from the front it moves backward through the shin, from behind forward through the calf,
 # from outside toward the right through the outside of the leg, from inside (from the front and the right, at 45 degrees, so
 # that it does not pass the right leg first) toward the left and back. The foot is the effector `foot_right`.
 #
-# Prints the verdict line (`SWEEP TABLE`: by speed, how many stood, stepped and fell), then one row a kick (with the speed the foot
+# Prints the verdict line (`SWEEP TABLE`: by speed, how many stood, stepped and fell, and the largest command jump in N*m), then
+# one row a kick (with the speed the foot
 # met the left lower leg at, `control.leg_comes_left_mps`, read with reactions.hit_by_speed); writes
 # <Out>\kick_table.json. Judges nothing of the outcomes (the owner's table is to be set from them, decision 43); exit code 1 when a
 # run breaks a limit every run is held to (energy, joint stretch, penetration), 2 when a run produced no result.

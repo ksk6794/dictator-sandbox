@@ -3,6 +3,8 @@
 #   powershell -ExecutionPolicy Bypass -File Tools\face-fold.ps1                      the spec Specs\face\fold_follow.json
 #   ... -Steps textures,apply                                                          without the export (the mask on disk)
 #   ... -Steps restore                                                                 the skin materials as the build leaves them
+#   ... -Spec <file.json>                                                              another spec (default Specs\face\fold_follow.json)
+#   ... -TimeoutSec <s>                                                                each step's process's time limit (default 1800)
 # Steps: export (the editor: Epic's masks of the first set's wrinkle maps and the face's six difference textures as the
 # build made them, written to the folder of the spec's "mask"; skipped when every picture the spec names is there, -Force
 # exports again: after a build of the face, which makes the difference textures again), textures (Python with numpy, scipy and Pillow,

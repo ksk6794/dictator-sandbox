@@ -10,6 +10,7 @@
 # A build of the character makes its clothing material instances again: -Steps apply after every build, as the colour of the
 # engine's own garment is set again (Tools\metahuman-outfit.ps1 -ColorOnly). The outfit is dressed and built first
 # (Tools\metahuman-outfit.ps1 -Package). Prints OUTFIT STYLE OK or ERROR; the work directory is Saved\Tools\outfit_style\<spec>.
+# -TimeoutSec <s>: each step's process's time limit, the editor's or Python's (default 1800).
 param(
     [string]$Name = 'SandboxNPC70W',
     [string]$Spec = 'Specs\clothes\uniform_emr.json',

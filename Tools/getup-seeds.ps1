@@ -3,6 +3,7 @@
 #   powershell -ExecutionPolicy Bypass -File Tools\getup-seeds.ps1
 #   ... -Seeds "1,2,3"          the seeds, each a stand of its own
 #   ... -Tune "name=value,..."  tuning overrides for every run
+#   ... -TuningDir <dir>        passed on: the tuning files from this directory instead of Config\Tuning
 #   ... -Label friction05       names the output: Saved\Matrix\getup_seeds\<Label>\seed_<n> (and seed_<n>.txt, what
 #                               the stand printed)
 #   ... -Parallel 3             engine processes of each stand; the stands run at the same time (three seeds at 3

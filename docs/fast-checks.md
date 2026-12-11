@@ -9,21 +9,21 @@ table, and the stages in section 9), kept in step by hand.
 
 **State of this work:** decided and audited on 27 November 2026 (the owner's decisions are at the end of section 9). Stage 1
 (SP-0 to SP-3) as built and accepted (decision 10): section 11. Stage 2's SP-6 and SP-4 (started by hand) as built (decisions 12
-and 13, confirmed on 28 November): section 12. Of the rest, SP-5 is built in part and SP-11 since decision 262; SP-7, SP-8, SP-10
-and SP-12 are not done (decision 263) and SP-9 is postponed (decision 7), as the next paragraph says; when the rest comes is
+and 13, confirmed on 28 November): section 12. Of the rest, SP-5 is built in part and SP-11 since decision 262; SP-7 and SP-12
+were replaced by the architecture audit's AQ-1 and AQ-29, both built (decisions 541, 542), SP-8 and SP-10 are not done (decision 263) and SP-9 is postponed (decision 7), as the next paragraph says; when the rest comes is
 [`docs/active-ragdoll.md`, section 8](active-ragdoll.md#8-order-of-work-and-plan-of-parts), and the project's status is
 [`docs/PRD.md`, Status](PRD.md#status).
 
 **As built, 3 December 2026 (audit 9, held against the code).** Built: SP-0 to SP-4 and SP-6; SP-5 in part (`build.ps1`,
 `gen-assets.ps1`, `bake-lighting.ps1`, `bench.ps1`, `clean-saved.ps1`, since 7 December 2026 the tools that write the character's assets (`metahuman.ps1`, `metahuman-head.ps1`, `metahuman-outfit.ps1`, `outfit-style.ps1 -Steps apply`, `face-fold.ps1`'s apply and restore, `hair-style.ps1`'s and `hair.ps1`'s import) and the fetch scripts when they copy, and a run in the headset stop the pool; nothing waits for other engine
 processes or starts the pool again after a build, and that rest is postponed with decision 263); SP-11 since decision 262 (3 December: 27 scenarios, 7 s on a warm pool and 16 s without, 13 of the 15 failed suite runs kept
-under `Saved\` caught; 31 since audit 10, growing with the parts that add to it, decisions 443 and 451); SP-7, SP-8 and SP-12 postponed until after R4 and SP-10 not done by decision 8's own measure (decision 263); SP-9
+under `Saved\` caught; 31 since audit 10, growing with the parts that add to it, decisions 443 and 451); SP-7 and SP-12 replaced by AQ-1 and AQ-29 (decisions 541, 542), SP-8 postponed and SP-10 not done by decision 8's own measure (decision 263); SP-9
 postponed (decision 7). Where the text below says "today", it means 27
 November: since then `bench.ps1` stops the pool and measures the tools on processes of their own, the bootstrap decides by result
 files, `test.ps1` sends `Automation Now;RunTests`, `scenario.ps1` goes through the pool when one runs and is a queue of one
 otherwise, `ScenarioBatchSubsystem.h` describes the marker and the lock, a job's world opens in 0.036 s since SP-6, no result
 folder is locked and no run records the build it ran on, `kick-table.ps1`, `film.ps1` and `pool.ps1` also call
-`Invoke-ScenarioBatch`, and the controller has 14,503 lines (722 KB) and the runner 4,570. Line numbers of the scripts named
+`Invoke-ScenarioBatch`, and the controller had 14,503 lines (722 KB) and the runner 4,570 (the controller is in eleven parts since decision 583). Line numbers of the scripts named
 below have moved since.
 
 ## Terms

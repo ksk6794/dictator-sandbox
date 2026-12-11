@@ -1,5 +1,6 @@
 # Runs the project's automation tests headless.
 #   powershell -ExecutionPolicy Bypass -File Tools\test.ps1 [-Filter DictatorSandbox]
+#   ... -TimeoutSec 900   the engine process's time limit (default 900)
 # Prints a summary with every failed test and writes Saved\Tools\test.json.
 # Exit code: 0 all passed, 1 failures (or no test matched the filter), 2 the run itself broke.
 param(

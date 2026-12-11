@@ -47,7 +47,7 @@ private:
 	/** R6, breath (behaviour.breath): how much of the breath is on (0 to 1), where in a breath the body is (radians), when it last moved on. */
 	double BreathWeight = 0.0;
 	double BreathLastS = -1.0;
-	/** C18 (behaviour.breath_still_s): how long every part of the lying body has been slower than breath_still_cm_per_s, and whether it has been for long enough since it lay down. */
+	/** C18 (behaviour.breath_still_s): how long no part of the lying body has moved more than breath_still_cm from where it was when it last did (BreathStillAt), and whether it has been for long enough since it lay down. */
 	double BreathStillForS = 0.0;
 	double BreathStillLastS = -1.0;
 	TArray<FVector> BreathStillAt;

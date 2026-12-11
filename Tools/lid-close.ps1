@@ -2,6 +2,8 @@
 #   powershell -ExecutionPolicy Bypass -File Tools\lid-close.ps1                 probe, fit, check; the spec Specs\face\lid_close.json
 #   ... -Steps check                                                             only measure what the spec on disk gives
 #   ... -CrossingMm 0.8  -Keys "shut"  -Fit "--skin 1.0"                         what the fit aims at, and more for the fit
+#   ... -Spec <file.json>                                                        another spec (default Specs\face\lid_close.json)
+#   ... -Out <dir>                                                               output directory (default Saved\Tools\lid_close)
 # Steps: probe (Tools\face-probe.ps1 on scenario face_lids with face.lid_close at 0: every vertex of the face, its bones and
 # weights, every bone's place, at each moment), fit (Tools\python\lid_close.py: translations for the lids' joints of each eye
 # so that the upper edge lies -CrossingMm under the lower along a smooth line, as the MetaHuman's own head shuts, the skin round

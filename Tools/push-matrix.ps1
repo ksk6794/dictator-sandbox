@@ -14,6 +14,7 @@
 #   ... -Tune "name=value,..."                               tuning overrides for every run
 #   ... -StepMinCm 10                                        how far a foot has to travel in the air to count as a step
 #   ... -Out <dir>                                           output directory (default Saved\Matrix\push)
+#   ... -MaxJointStretchCm 2                                 the joint stretch every run is held to (default 2 cm)
 #
 # A direction is the way the push moves the body, as an angle in the floor plane: 0 is toward the
 # character's left (+x), 90 forward (+y), 180 to its right, 270 backward. "Backward" in the table is 225, 270

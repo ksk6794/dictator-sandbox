@@ -1,6 +1,8 @@
 # Compares two scenario output directories (each holding metrics.json and trace.json: runs made with scenario.ps1 -Trace).
 #   powershell -ExecutionPolicy Bypass -File Tools\compare-runs.ps1 -A <dir> -B <dir>
-#   ... -PositionToleranceCm 0.01 -RotationToleranceDeg 0.01     accept small deviations
+#   ... -PositionToleranceCm 0.01 -RotationToleranceDeg 0.01     accept small deviations (default 0 and 0)
+#   ... -Result <file.json>                                       also write the comparison's summary to that file
+#   ... -Quiet                                                    print nothing; the exit code and -Result say it
 # Reports whether the per-frame hashes match and the largest deviation of any body or bone at any
 # checkpoint. Exit code: 0 identical or within tolerance, 1 outside tolerance, 2 not comparable.
 param(

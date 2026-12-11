@@ -3,6 +3,7 @@
 # Room maps are regenerated only when their spec is newer than the map, because regenerating discards
 # the baked lighting; -Force regenerates them anyway.
 #   ... -DumpBones <mesh path> -Out <file>   writes that mesh's reference pose (every bone's place and turn) and generates nothing
+#   ... -TimeoutSec <s>                      the editor's time limit (default 1800)
 # Success is read from Saved\Tools\gen-assets.json, not from the process exit code.
 param([switch]$Force, [string]$DumpBones = '', [string]$Out = '', [int]$TimeoutSec = 1800)
 . "$PSScriptRoot\common.ps1"

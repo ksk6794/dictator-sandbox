@@ -14,6 +14,7 @@
 #   ... -Folds <spec.json>           the spec whose "folds" are the drawn lines (default Specs\face\skin_detail.json; -Folds "" none);
 #                                    measured on the scenario's own character only: another head has other skin
 #   ... -Out <dir>                   output directory (default Saved\Matrix\face_probe)
+#   ... -Parallel 8                  engine processes side by side (default 8)
 # All runs go through one queue. Prints for each run python's FACE PROBE line and a line a moment and an eye; writes
 # <Out>\<run>\lids.json and lids.png (the edges drawn from the front) and <Out>\face-probe.json. Judges nothing.
 # Exit code: 0 measured, 2 a run gave no result or could not be measured.

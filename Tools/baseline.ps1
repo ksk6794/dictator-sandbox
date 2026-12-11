@@ -7,6 +7,7 @@
 #   powershell -ExecutionPolicy Bypass -File Tools\baseline.ps1 -List
 #   powershell -ExecutionPolicy Bypass -File Tools\baseline.ps1 -SaveRuns Saved\Matrix\push\runs -Name matrix_before
 #   powershell -ExecutionPolicy Bypass -File Tools\baseline.ps1 -CompareRuns Saved\Matrix\push\runs -Name matrix_before [-FailOnChange]
+#   ... -Force   with -Save or -SaveRuns: write over a baseline or kept runs of that name (refused without it; decision 251)
 # A baseline is a copy of Saved\Tools\suite.json, of the metrics.json of every scenario in it and, if there
 # is one no older than the suite, of the push matrix's result, under Saved\Baselines\<name>. It is taken before a change and compared
 # after it: a scenario the change should not touch must come out with the same two hashes.

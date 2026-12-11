@@ -370,7 +370,7 @@ The entries that spoil a result in any part without a sign, moved whole from `CL
 - **A measure taken at the top of a tick sees a change of state a tick late.** (When a measure times something against a
   state: a lead, a delay, a first moment; 30 November 2026.) The sign of a fall was looked for first thing in `UpdateState`,
   which is also where most falls are called: every fall called by the tilt was seen in the next tick, and each lead was 0.011 s
-  long, a third of the 0.03 s it was measuring after a shove. Time against `StateEnteredS`, not against the tick the measure
+  long, a third of the 0.03 s it was measuring after a shove. Time against the state's start (`States.EnteredS`), not against the tick the measure
   happens to notice in; and say in the journal which of the two a figure is.
 - **A setting found on a tool's own blows is tried on others before it is offered.** (When a tuning is chosen by the scorecard,
   the knockdowns or the matrix; 30 November 2026.) The catching arms' values that put C15 and C16 within their limits for the
@@ -614,7 +614,7 @@ The entries that spoil a result in any part without a sign, moved whole from `CL
   more users of an arm did it in one window (28 November): the offered hand let go from where its hand was (131 degrees), R2's held arm
   let go at a point of the world as a body given up for a drag fell (150), the struggle's leg the same; and a pole worked out again at
   the release (129). Let go from the last target, with the pole kept, carried with the chest until the weight has gone (R3's catch's
-  way: `PlaceHeldArm`, `ReleaseOfferArm`).
+  way: `FSandboxHeldArms::PlaceArm`, `FSandboxOffer::ReleaseArm`).
 - **A thing worked out at the first event it serves does nothing before it.** R3's palm turn read the palm's axes at the hand's first
   touch of the floor, so the turn was never laid on before the touch, and the palm's angle at the touch was 81 degrees with every share
   of the turn. A measure that does not move with the setting that should move it was the sign (as in the solver's entries).

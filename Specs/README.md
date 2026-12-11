@@ -90,8 +90,8 @@ under `Saved\Reference\Head_Stage02\work` (`wrap_local`, `bake_detail`). The PNG
 
 <!-- not-names: face_colour face_bc clip_log face_normal_gain -->
 `Specs/face/local_edits.json` is read by `Tools\head-local.ps1` (`Tools/python/head_local.py`, whose head describes each
-kind's keys): `base_wrap`, `face_colour`, and `edits`, applied in order, each with its `kind`, a `name`, and `on` (false: the
-edit is skipped). A node no edit reaches keeps its place to the bit. The kinds:
+kind's keys): `base_wrap`, `face_colour`, and `edits`, applied in order, each with its `kind`, a `name`, and `on` (optional, true when
+left out; false: the edit is skipped). A node no edit reaches keeps its place to the bit. The kinds:
 
 | Kind | What it does |
 | --- | --- |
@@ -138,7 +138,7 @@ a gain for each set's relief and colour (0: the maps are those without it) and `
 where the blink's masks are over it). `Specs/face/match.json` is read by `Tools\face-match.ps1` (F8, decision 316): where the reference photos are and which
 of them is the face at rest, the scenario whose body is filmed, the point of the head the camera looks at with its distance
 and field of view (`head_deg`: how the body's head at rest reads to the face finder from straight in front, taken off a
-photo's direction), and `map`, the face finder's 52 expression weights to the rig's raw controls, with `gain` and `floor`
+photo's direction), and `map`, 51 of the face finder's 52 expression weights to the rig's raw controls, with `gain` and `floor`
 for the first guess. `Specs/face/lid_close.json` is a tool's result kept as a spec as well
 (`Tools\lid-close.ps1`, F4; never edited by hand): for a face mesh by its name, for each blink control, keys by the control's
 value, each a translation (cm, relative to the joint's parent) for joints of the face rig; the engine reads it when
@@ -161,8 +161,11 @@ each `{"binding": path, "materials": [paths]}`; `about`, a note. `Tools\characte
 `Content\MetaHumans\<name>` (`-Clothes` with its outfit; `-Check` says whether the file is still what the content gives), again after
 a build of the character, a hair style or an outfit. A manifest may instead name another character and put fields of its own over
 it: `default.json`, `{"character": "SandboxNPC70W", "physics_asset": ".../PA_SandboxNPC.PA_SandboxNPC"}`, is the project's
-character (one step only). `SANDBOX_NPC=<name>` puts `<name>` in the place of `default` in every run of a tool
-(`New-ScenarioJobEntry` in `Tools\SandboxTools\Queue.ps1`). UTF-8 without a byte-order mark.
+character (one step only: a manifest whose base names another character is refused). A manifest without `mesh` is refused, and
+so is a field other than these seven (`FScenarioSpec`'s reader, `Source/SandboxSession/Private/ScenarioSpec.cpp`).
+`SANDBOX_NPC=<name>` puts `<name>` in the place of `default` in every run of a tool (`New-ScenarioJobEntry` in
+`Tools\SandboxTools\Queue.ps1`); the manifests of the three MetaHumans name no physics asset a spec makes for their mesh, so such a run needs
+`SANDBOX_PHYSICS_ASSET` too ("The physics specs", below). UTF-8 without a byte-order mark.
 
 ## props/*.json: turned things a scenario's prop may be
 
@@ -223,17 +226,24 @@ eleven entries of its joints (18 joints with the mirrored ones) and two of the n
 
 | Spec | Asset | What it is |
 | --- | --- | --- |
-| `npc_body.json` | `PA_SandboxNPC` | The default body: since 30 November 2026 (decision 160) FR-66's, the MetaHuman `SandboxNPC70`, a man of about 70, 168 cm (decisions 154, 155 and 157), 19 bodies and 18 joints with the head a body of its own on the neck (`neck_01` and `head`, below) and flat hands; its bodies, masses and joints as the body before it, its flat hands, feet's boxes and head's shapes worked out from the new bones and meshes by `docs/recon/body70/make_spec70.py`. The run-time asset allows 144 pairs of its bodies to collide |
+| `npc_body.json` | `PA_SandboxNPC` | The default body: since 30 November 2026 (decision 160) FR-66's, the MetaHuman `SandboxNPC70`, a man of about 70, 168 cm (decisions 154, 155 and 157), 19 bodies and 18 joints with the head a body of its own on the neck (`neck_01` and `head`, below) and flat hands; its bodies, masses and joints as the body before it, its flat hands, feet's boxes and head's shapes worked out from the new bones and meshes by `docs/recon/body70/make_spec70.py`. The run-time asset allows 144 pairs of its bodies to collide. The project's character, SandboxNPC70W, runs on it through `characters/default.json` |
 | `npc_body_old.json` | `PA_SandboxNPCOld` | The default body until 30 November 2026 (since the owner's decision of 26 November): the MetaHuman `SandboxNPC`, 172 cm, the same bodies and joints, the flat hands since decision 129. The three specs below are made on it |
 | `npc_body_neck.json` | `PA_SandboxNPCNeck` | The body before it: 18 bodies, head and neck one body on one joint (127 pairs) |
-| `npc_body_toes.json` | `PA_SandboxNPCToes` | 20 bodies: the one-piece neck's 18 and a toe body on each foot (`ball_l`, `ball_r`; their muscles are the `toes` group). Decided no on 29 November 2026 (`docs/active-ragdoll.md`, decision 88); a candidate for removal |
+| `npc_body_toes.json` | `PA_SandboxNPCToes` | 20 bodies: the one-piece neck's 18 and a toe body on each foot (`ball_l`, `ball_r`, each with `"inertia_scale": 3` as the hands; their muscles are the `toes` group). Decided no on 29 November 2026 (`docs/active-ragdoll.md`, decision 88); a candidate for removal |
 | `npc_body_palm.json` | `PA_SandboxNPCPalm` | The body before FR-66 with each hand a flat hand of three capsules in the palm's plane (1.3 cm either side of the bones) in place of the template's box, which is 6.5 cm thick with 4.7 of them out of the palm: a palm that touches a head with that box is seen 3 cm off it and cannot lie on it. Written by `docs/recon/living/make_palm_spec.py` from `npc_body.json`; each hand weighs as the template's box (`weighs_as`, since 30 November 2026: 64 of the suite's 259 scenarios are bit for bit today's on it, those in which no hand touches anything); used by L3's films. **Since 30 November 2026 (decision 129) `npc_body.json` has these flat hands** (`docs/recon/living/flat_hands_switch.py`), and the scenarios that named this asset run on the default body; this file is kept as the source the switch took them from (`npc_body_old.json`, the body before FR-66, has had the same flat hands since; the two files differ only in `name` and `output`) |
 
-Every tool runs on another of these assets without a file changed: `SANDBOX_PHYSICS_ASSET=PA_SandboxNPCNeck` puts
-that asset in the place of `PA_SandboxNPC` in a copy of each scenario of the queue (`New-ScenarioJobEntry` in `Tools\SandboxTools\Queue.ps1`), and for an
+Every tool runs on another of these assets without a file changed: `SANDBOX_PHYSICS_ASSET=PA_SandboxNPCNeck` writes, in a copy
+of each scenario of the queue (`New-ScenarioJobEntry` in `Tools\SandboxTools\Queue.ps1`), `"physics_asset"` with that asset beside
+the body's `"character"`, which wins over the manifest's. A scenario that names no character (`drop_passive`, `impulse_passive`) or
+has a `physics_asset` of its own (`drop_metahuman`, `face_metahuman`, `portrait_metahuman`, `""`) is left as it is. For an
 asset whose head is part of the neck (`PA_SandboxNPCNeck`, `PA_SandboxNPCToes`)
-`SANDBOX_HEAD_BODY=neck_01` makes what a scenario does to `head` act on that bone. `SANDBOX_NPC=<name>` puts another MetaHuman in the place of the scenarios' one the same way: its body and face meshes and
-its physics asset `PA_<name>`. The body before FR-66's switch runs as `SANDBOX_NPC=SandboxNPC` with
+`SANDBOX_HEAD_BODY=neck_01` makes what a scenario does to `head` act on that bone. `SANDBOX_NPC=<name>` puts `"character": "<name>"`
+in the place of `"default"` in the same copy (a name without a manifest is an error), and the run takes that manifest's meshes
+and its `physics_asset`. `Tools\character-manifest.ps1` writes `PA_<name>` there, which no physics spec above makes for the three
+MetaHumans: `SandboxNPC70W.json` names `PA_SandboxNPC70W` and `SandboxNPC70.json` `PA_SandboxNPC70`, neither generated, and
+`SandboxNPC.json` names `PA_SandboxNPC`, made on SandboxNPC70's mesh. A run with `SANDBOX_NPC` therefore needs
+`SANDBOX_PHYSICS_ASSET` as well (the queue's own note pairs `SANDBOX_NPC=SandboxNPC70` with `SANDBOX_PHYSICS_ASSET=PA_SandboxNPC`).
+The body before FR-66's switch runs as `SANDBOX_NPC=SandboxNPC` with
 `SANDBOX_PHYSICS_ASSET=PA_SandboxNPCOld` and its own tuning, `-Tune` of `python -I docs\recon\body70\tuning70.py --old`.
 
 A spec that names the joint field `limits_in` (the wrist limited in the hand's own axes, removed at R2's step 0, decision
@@ -389,7 +399,7 @@ whose lighting is baked, where `room_stand_npc` and a session without `-Name` st
 | `wall_thickness_cm` | Above 0; 20 when left out |
 | `lightmap_resolution` | 4 or more; 128 when left out |
 | `lights[]` | At least one: `location_cm` and `intensity` (above 0) required; `color` `[r, g, b]` (meant in 0..1; the range is not checked), white when left out; `attenuation_radius_cm` 1000 and `source_radius_cm` 5 when left out; `mobility` `static` (the default) or `stationary` |
-| `furniture[]` | Optional (below): `name` and `location_cm` required, `yaw_deg` 0 when left out, `boxes` at least one, each with `center_cm` and `size_cm` (every size above 0), `mass_kg` above 0 if given |
+| `furniture[]` | Optional (below): `name` and `location_cm` required, `yaw_deg` 0 when left out, `boxes` at least one, each with `center_cm` and `size_cm` (every size above 0; 1 cm or more in a piece with `mass_kg`, which a run otherwise refuses), `mass_kg` above 0 if given |
 
 A field the reader does not know is not an error: it is passed over.
 
@@ -413,7 +423,8 @@ takes the table's -y side and -x end and the chair's +x side and back to be open
 ]
 ```
 
-A piece may have `mass_kg`: it is then a thing with mass and no part of the map. A scenario (or a session) that loads the map puts it into the world as a prop of the piece's name (`FScenarioSpec::AddRoomProps`), unless the scenario lists a prop of that name itself; the
+A piece may have `mass_kg`: it is then a thing with mass and no part of the map (a piece with `mass_kg` and no `name` is passed over
+by the run in silence, and every edge of its boxes has to be 1 cm or more). A scenario (or a session) that loads the map puts it into the world as a prop of the piece's name (`FScenarioSpec::AddRoomProps`), unless the scenario lists a prop of that name itself; the
 pieces' places are read from the spec in the project's folder, so a change needs no new map, only one for a piece that becomes static or movable.
 `movable_room.json` is `getup_room.json` with a table of 30 kg and a chair of 5 kg (`Tools\getup-stand.ps1 -FurnitureRoom movable_room`).
 `session_room.json` (decision 512) is the room of the headset's session with things to take, `Tools/play_props.json`: the test room's

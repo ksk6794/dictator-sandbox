@@ -8,6 +8,7 @@
 #   ... -StopStandingS 3        a trial ends once its body has stood this long with nothing left to happen to it
 #                               (most stand 8 s after the blow); 0 runs every trial for the whole -DurationS
 #   ... -MinShare 0.9           the share of falls that must end standing
+#   ... -Parallel 8             engine processes side by side (default 8)
 #   ... -PressN 300             every fallen body is pressed down on the pelvis with this force (-PressFromS 5 to
 #                               -PressForS 20 seconds later): what a hand does to a get-up, on 50 falls instead of
 #                               one. The stand then also counts the bodies that stood while they were pressed

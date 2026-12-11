@@ -518,7 +518,7 @@ namespace
 			}
 			else if (!Json->TryGetStringField(TEXT("effector"), Effector) || !SandboxEffectors::IsKnown(FName(*Effector)))
 			{
-				OutError = FString::Printf(TEXT("events[%d].effector must be \"hand_left\", \"hand_right\", \"foot_left\" or \"foot_right\""), Index);
+				OutError = FString::Printf(TEXT("events[%d].effector must be \"hand_left\", \"hand_right\", \"foot_left\", \"foot_right\" or \"body\""), Index);
 				return false;
 			}
 			OutEvent.Effector = FName(*Effector);

@@ -5,6 +5,7 @@
 # Success means the map's <Map>_BuiltData package exists and was written by this run, or was already up to date.
 # Writes Saved\Tools\bake-lighting.json. Exit code: 0 baked or up to date, 1 no lighting data produced or the pool did not
 # stop, 2 the run broke.
+# -TimeoutSec <s>: the editor's time limit (default 3600).
 param(
     [string]$Map = '/Game/Generated/Maps/TestRoom',
     [ValidateSet('Preview', 'Medium', 'High', 'Production')][string]$Quality = 'Preview',

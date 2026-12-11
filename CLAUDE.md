@@ -11,7 +11,7 @@ it (decision 104). Everything is driven from the command line; do not rely on th
 - **The status, what is on, what is at 0 and what waits for the owner:** [`docs/PRD.md`, Status](docs/PRD.md#status), the one place it is written.
 - **The rules of the owner's decisions in force today**, by theme, what is open and what is not to be offered again: [`docs/decisions-today.md`](docs/decisions-today.md).
 - **Every decision**, a row each, a new decision a new row: [`docs/decisions.md`](docs/decisions.md) (cited as "decision N").
-- **The order of work:** [`docs/active-ragdoll.md`, section 8](docs/active-ragdoll.md#8-order-of-work-and-plan-of-parts); now the architecture audit's plan, [`docs/architecture-audit.md`](docs/architecture-audit.md) (AQ-1 to AQ-33; R4 paused by decision 541).
+- **The order of work:** [`docs/active-ragdoll.md`, section 8](docs/active-ragdoll.md#8-order-of-work-and-plan-of-parts); the architecture audit's plan, AQ-1 to AQ-33, is built ([`docs/architecture-audit.md`](docs/architecture-audit.md)); what each part stands at is in the status.
 - **Criteria** C1 to C51 with their human figures: [`docs/natural-body.md`](docs/natural-body.md). **The face's plan:** [`docs/face.md`](docs/face.md). **The headset's frame:** [`docs/headset-performance.md`](docs/headset-performance.md). **Faster checks:** [`docs/fast-checks.md`](docs/fast-checks.md).
 - **Measurements**, a section a part: [`docs/testing.md`](docs/testing.md) (November's in [`docs/history/testing-2026-11.md`](docs/history/testing-2026-11.md)); history no longer kept up to date in [`docs/history`](docs/history).
 - **What has already bitten**, by area: [`docs/pitfalls.md`](docs/pitfalls.md). Before a part's plan, read the areas its work touches; the plan names them.
@@ -82,8 +82,8 @@ editor's and Blender's scripts). Each in full: [`docs/layout.md`](docs/layout.md
   `ABP_Body_PostProcess`, which the MetaHuman brings and the engine runs after `USandboxAnimInstance` (`docs/pitfalls.md`, assets).
 - **Text is the source of truth.** Never hand-edit `.uasset` or `.umap` files. Generated assets come from `Specs/` through the
   `GenerateAssets` commandlet; imported art is imported by script.
-- **Tuning values live in `Config/Tuning`, not in code.** A new tunable number gets a name in its module's list (`VisitValues`) and a
-  value in the JSON file; no default in C++. A value missing from the files, or a name the code does not know, is an error (but a
+- **Tuning values live in `Config/Tuning`, not in code.** A new tunable number gets a line in its module's table of values (`SANDBOX_VALUE` in
+  `SandboxBodyValues.inl`, `X(...)` in `SandboxInteractionTuning.cpp`; `VisitValues` is made from them) and a value in the JSON file; no default in C++. A value missing from the files, or a name the code does not know, is an error (but a
   pose's joint angle left out is 0, AQ-26). A fixed design constant stays in the code as a named `constexpr` with a comment that
   says why it is fixed (decision 261).
 - **The pawn does not know the character and the character does not know the pawn.** The character feels a hand through its own

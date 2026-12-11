@@ -15,6 +15,7 @@
 #   ... -Hashes                   no times: every tool that runs scenarios runs once with its defaults, and the verdict, the
 #                                 exit code and both hashes of every run it made are kept in Saved\Bench\<label>\hashes.json
 #                                 (about 16 minutes). With -Against <label>: held against that one, run by run and tool by tool
+#   ... -Force                    write over a label already measured (refused without it; decision 251)
 #
 # The measurements (section 3 of docs/fast-checks.md), each the wall time of the tool's call as the agent makes it:
 #   one_scenario            Tools\scenario.ps1 -Name getup_left

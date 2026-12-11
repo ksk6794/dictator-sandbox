@@ -11850,3 +11850,35 @@ so that the legs would come off what they lie on (`Saved\Sweeps\fr63c`): the fee
 lay on the chair's seat (why the knees did not draw in was not measured). FR-63 stays open: a body
 wedged head first off the table needs the hands to push back from the floor and the legs to be freed, a get-up of its own with a film,
 and the owner's look at what a man would do here.
+
+## The full scorecard on the files, 12 December 2026: the 14 rows outside, each with its account
+
+`Tools\natural.ps1 -Label full590` on the files at `03770256` (the whole suite read from its run of the same revision, 434 of 434,
+every hash as `rev587`; the stand of 150 falls on three seeds): 21 rows within, 14 outside, 16 not measured or not judged. Against
+the last full scorecard on the files (`files_full`, 11 December 03:37) one verdict changed: C43, from within to out. Each row outside:
+
+| Row | Today | Its account |
+| --- | --- | --- |
+| C1 | 0.0178 of body weight standing, 286 N*m in a stagger | The authority's budget: the upright assist is the recorded exception, decision 237 ([`docs/natural-body.md`](natural-body.md), C1) |
+| C2 | 0.76 of body weight while getting up | The get-up's budget, set by the owner; R7's first try left the carry as it is (decision 516, "R7's first try" above) |
+| C3 | 2.51 | A measure only, as C4 reads the wrist (decisions-today, criteria) |
+| C5 | 4 of 8 caps over a man's | Its reason written in N3 (`docs/history/testing-2026-11.md`, "The natural body, N3": a man's ankle lets the forward knockdown rest later than 3 s, weaker arms cost the stand its first attempts); the eighth window's person's caps failed 8 scenarios |
+| C9 | 0.000 s | The reflex has no delay in the files (`reactions.reflex_delay_s` 0; decisions 113, 126, 451) |
+| C10 | lift 0.03 to 0.12 s | A measure, not a bound on this body's step (decision 126) |
+| C18 | 1.0 s at most (one fall at 1.03 s) | Decision 589 built at 0 brings it to 0 for every fall; waits for the owner's film |
+| C19 | 3.0 s; 12% given up | Below |
+| C21 | 5.6 s | A measure since decision 445 |
+| C22 | 17.6 mm/s | The owner's eye: the stance natural as it is (decision 95) |
+| C32 | the standing throw no further with the swing's speed | A hand's 300 N (decision 46, under a delegation, put to the owner, decisions-today, Open): the hands lag a faster swing; as on 11 December |
+| C41 | within 1 cm for 0.00 s | Kept so by the owner's word (decision 511); as on 11 December |
+| C43 | the trunk's palm 4.95 cm for 3 | The rising body's palm on its trunk, which is chance on five nudges since AQ-20 (decision 582); within on 11 December at 2.7 |
+| C49 | the hand 2.98 m/s at the 90th for 2.6 | Every lever of the clip's start tried on 7 December, none offered ("C49: the clip waits for a body that lags it", above); decision 460 |
+
+**C19, read again.** Its 3.0 s is no pose held by choice: in four table falls (seed 1 trials 42 and 44, seed 2 trial 36, seed 3
+trial 45) the clip stands at its end waiting for a body the table's edge holds back, and the attempt is given up after
+`getup.stall_s`, 3 s, the bound decisions 14, 31 and 388 set; bringing it to C19's 1 s would change those decisions, the owner's.
+Its 12% (21 of 173 attempts; 8% of 164 at `bench_hashes_aq27b`, 11 December 16:01) is one fall more than then: seed 2 trial 43, at the
+chair, stood after 5 attempts then and lies to the end after 13 now, each attempt given up at once with the pelvis 40 to 47 cm from
+where the clip has it, the body propped on the chair: the case of FR-63 (the section "FR-63's case today" above), a body over a
+piece of furniture, which no get-up of today's reaches. Four other trials moved by one attempt. Which change of 585 to 587 moved
+trial 43 was not run down: one trial on one seed.

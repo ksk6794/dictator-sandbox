@@ -19,6 +19,8 @@
 #   ... -Out <dir>       output directory (default Saved\Scenarios\<name>)
 #   ... -Trace           also write <Out>\trace.json, the body's and the bones' transforms at the checkpoints (up to
 #                        46 MB a run; only Tools\compare-runs.ps1, getup-stand.ps1 and surface-friction.ps1 read it)
+#   ... -TimeoutSec <s>  the engine process's time limit (default 900)
+#   ... -Quiet           only the verdict line: no line a check and no metrics path (Tools\pose-prior.ps1)
 # Prints a one-line verdict plus the checks and writes <Out>\metrics.json, with -Trace <Out>\trace.json, and, for a
 # simulated body, <Out>\series.csv (energy, balance and penetration of every frame); the run's log lines go to
 # <Out>\run.log, the engine process's whole log to <Out>\process.log (only for a run that does not go to a pool).

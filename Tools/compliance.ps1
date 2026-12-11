@@ -6,6 +6,7 @@
 #   ... -Idle                     with the idle's motion on (it moves a hand by centimetres on its own; off unless asked for)
 #   ... -Tune "name=value,..."    tuning overrides for every run
 #   ... -Out <dir>                output directory (default Saved\Matrix\compliance)
+#   ... -Parallel 8               engine processes side by side (default 8)
 #
 # "front" is a push from the front (the body is moved back), "back" one from behind, "side" one from its left.
 # Displacement is that of the pushed body's centre of mass along the push. "gave" is the furthest the push took it,

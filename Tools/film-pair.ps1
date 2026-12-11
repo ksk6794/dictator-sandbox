@@ -9,6 +9,7 @@
 #   ... -TuningDirA, -TuningDirB <dir>       a directory of tuning files for a side (for what -Tune cannot give)
 #   ... -LabelA, -LabelB             written on each side's frames
 #   ... -Overlay all                 debug overlays on both
+#   ... -Duration 6                  another duration for both sides, seconds, as Tools\film.ps1 (default 0: the scenario's own)
 #   ... -Tag <name>                  output name (default <scenario>_pair): Saved\Films\<tag>\pair.mp4, and each side's own film in
 #                                    Saved\Films\<tag>_a and <tag>_b
 # The scenario runs to its duration whatever its end_when_standing_s says, so that both sides have every picture. Exit code: 0 the

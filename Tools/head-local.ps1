@@ -9,6 +9,7 @@
 #   Tools\metahuman-head.ps1 -Name SandboxNPC70W -From SandboxNPC70 -Steps template,unrig,export,skin -WrapDir <WrapOut> -SkinDir <bake>
 #   Tools\metahuman.ps1 -Name SandboxNPC70W -Steps rig,build -Quality HIGH; metahuman-outfit.ps1 -ColorOnly; hair-style.ps1 (both specs)
 # Blender: SANDBOX_BLENDER, else the newest under C:\Program Files\Blender Foundation. Prints HEAD LOCAL OK or HEAD LOCAL ERROR.
+# -TimeoutSec <s>: each Blender or Python process's time limit (default 900).
 param(
     [string]$Spec = 'Specs\face\local_edits.json',
     [string]$Out = 'Saved\Tools\head_local',

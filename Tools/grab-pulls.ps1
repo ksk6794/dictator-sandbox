@@ -10,6 +10,7 @@
 #   ... -Tune "name=value,..."          tuning overrides for every run
 #   ... -CVars "name=value,..."         console variables for every run
 #   ... -Out <dir>                      output directory (default Saved\Matrix\grab_pulls)
+#   ... -Parallel 8                     engine processes side by side (default 8)
 #
 # Where a body's surface is, is measured, not assumed: a standing run gives each body's place, and a run with
 # a hand of 20 N that is sent to the body's middle shows where that hand comes to rest against it. The pulls

@@ -6,6 +6,8 @@
 #   ... -Parallel 8            scenario processes at a time. 1 runs them one after another, which is the way
 #                              to get physics step times that nothing else disturbed
 #   ... -SaveBaseline <name>   afterwards keep the results as Saved\Baselines\<name> (Tools\baseline.ps1 -Save)
+#   ... -Force                 with -SaveBaseline: write over a baseline of that name (refused before the runs without it;
+#                              decision 251)
 #   ... -Baseline <name>       afterwards say which scenarios differ from that baseline (Tools\baseline.ps1 -Compare: the outcomes
 #                              beyond their tolerances first, then the hashes; -Moves "a*,b" the scenarios the change is to move)
 #   ... -Long                  also the scenarios that simulate more than a minute (stand_npc_10min: drift over ten

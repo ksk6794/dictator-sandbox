@@ -9,6 +9,8 @@
 #                                                                                          photo's name for that photo alone
 #   ... -Expression smile                                                                  the trial: a name of Specs\face\expressions.json
 #   ... -Tune "face.wrinkle_brows=1,face.wrinkle_cheeks=1"                                 the trial's body with other tuning
+#   ... -Spec <file.json>                                                                  another spec (default Specs\face\match.json)
+#   ... -TimeoutSec <s>                                                                    each Python step's time limit (default 900)
 # Without -Controls and -Expression the trial is the first guess: what the face finder (MediaPipe's face landmarker, run on
 # this machine; the venv and the model of Tools\head-photo-fit.ps1) reads in the photo over what it reads in the spec's
 # neutral photo, through the spec's map to the rig's controls. A guess is where a person starts: it is no result.

@@ -7,40 +7,9 @@ section. Where this work stands among the project's other work is
 [`docs/active-ragdoll.md`, section 8](active-ragdoll.md#8-order-of-work-and-plan-of-parts); the project's status is
 [`docs/PRD.md`, Status](PRD.md#status); the head's history is `docs/testing.md`, "Head replacement".
 
-**State of this work (7 December 2026):** F1 is built, the tools to film and to measure the lids. F2 is built, the upper
-lids' skin cleaned, and taken by the owner ("Принимаю"). F3 is on (`face.wrinkle_maps` 1), the drawn fold
-taken out by the rig as the lid comes down or the brow goes up. F4 is on (`face.lid_close` 1), a corrective on the lids'
-joints by the blink's share that makes the shut lids meet as the MetaHuman's own head's do. F5 is in the built character,
-the lashes drawn: short, sparse and thin (decision 310). **Stage 1 is done:** the owner said yes to F3, F4 and F5 on the
-gate's film and the sheets on 4 December 2026 ("Да"). Stage 2: F6 is built, expressions by name in layers through
-`Sandbox.Face` (decision 312); it changes no look. F7 is on: the wrinkle maps of the whole face in the skin's whole maps
-(decision 314), the brows', the cheeks', the mouth's and the neck's shares 1 in the files since the owner's yes on the
-sheet and the pair film, 4 December 2026 (decision 319). F8 is built: the stand against the photos, `Tools\face-match.ps1` (decision 316); it
-changes no look. F9 is begun: `stern`, the expression after e3, is a named expression (decision 317) taken by the owner's yes on
-its sheet, 4 December 2026 (decision 322); `scowl`, the expression after e4 (decision 323), is taken by the owner's yes
-on its sheet that evening (decision 327); `soft_smile`, the expression after e6 (decision 328), is taken by the owner's
-yes on its sheet (decision 329); e5's mouth waits for F10's work on the teeth and the mouth's inside, and
-`brows_high`, the expression after e2 (decision 330), is taken by the owner's yes on its sheet (decision 331): four of
-F9's five are taken, and e5 is left behind F10.
-F10's teeth are measured, and its laugh, `laugh` after e1 (decision 332), is taken by the owner's yes on its sheet
-with the teeth as they are (decision 333): the teeth's colour and shape stay. That evening the owner took the laugh
-out of the face (decision 338): of the smiles `soft_smile` and `smile` stay, and e1 has no expression. With that, e5 was built as
-`sharp_speech` (decision 334) and taken by the owner's yes on its sheet (decision 335): **F9 and F10 are done: five of the six
-photos have their expression, e1's laugh taken out by the owner (decision 338)**, F13, the hands of e2 and e5, is put off by the owner's word (decision 336), and F14, this face's own mimic (decision 337), has
-its first half on, the face's own lines deepened by the expression, by the owner's yes on its sheet (decision 339),
-and its second, a flush of the skin, on by the owner's yes on its sheet (`face.flush` 1, decision 340): **F14 is
-done**, and of the face's plan only F13 is left, put off by the owner. F11's first step, the blink, is on: `face.blink` 1 in the files since the owner's yes on its pair
-film, 4 December 2026 (decisions 318 and 324); its second, the eyes that look at what the body attends to and make small moves, is on:
-`face.gaze` and `face.darts` 1 in the files since the owner's yes on its pair film that evening (decisions 320 and 325).
-Since 6 December each eye is turned up by what its pupil points under its joint's look (3.0 and 4.1 degrees, measured on
-the face mesh): `face.pupil_aim` 1, decision 418, at rest too, kept by the owner's yes on its pair film (decision 419). Since that evening the lids follow an eye that is turned up over its rest: `face.lid_follow` 1,
-decision 428, built by the owner's word on the plan of the look and kept by his yes
-on its sheets (decision 431).
-F12, the face that answers what happens to the body (pain at a hit by its impulse, the eyes shut at a blow, a wince
-before a blow seen coming, fright while it falls, effort while it gets up), is on: `face.react` 1 in the files since
-the owner's yes on its film and the sheet of its faces that evening (decisions 321 and 326).
-On 7 December 2026 the skin brought forward over the left lid's fold was moved onto the fold's line (decision 452, section
-3) and the lids' clean zone of F2 was read again from the lids as they are (decision 454).
+**State of this work:** F1 to F12 and F14 are done and taken by the owner; F13, the hands of e2 and e5, is put off by his word
+(decision 336), the only part of the plan left. What each part did and stands at is in [`docs/PRD.md`, Status](PRD.md#status)
+(the face's row) and the decisions 304 to 454 that the row names.
 
 ## 1. The owner's words
 

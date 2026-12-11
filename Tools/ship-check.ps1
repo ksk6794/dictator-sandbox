@@ -5,6 +5,7 @@
 #   ... -SkipBuild        the Shipping executable as it is
 #   ... -SkipCook         the staged build as it is (the content unchanged since the last cook); the loose files are copied again
 #   ... -Scenario <name>  the session's scene (default room_stand_npc)
+#   ... -TimeoutSec 600   the shipped session's time limit (default 600; the cook has 3 hours of its own)
 #
 # What is staged besides the cooked content: the loose files the game reads at run time, Specs\ (the characters' manifest, the
 # props, the rooms, the motion library), Config\Tuning\ and Scenarios\, copied into the staged project's folder.

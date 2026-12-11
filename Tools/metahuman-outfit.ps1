@@ -32,6 +32,7 @@
 #                 a bought outfit (a MetaHuman package, a zip of assets): its files are put where its manifest says they were
 #                 made (Content\Outfits\<x>), which is where its wardrobe item looks for them, before the editor starts; a file
 #                 already there with the package's size stays. -Colors '' sets no colour and lists the materials' parameters.
+#   ... -TimeoutSec <s>   the editor's time limit (default 1800)
 param(
     [string]$Name = 'SandboxNPC70W',
     [string]$From = 'SandboxNPC70',

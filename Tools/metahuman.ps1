@@ -11,6 +11,7 @@
 # for an Epic Games sign-in; after that the sign-in is remembered and the script runs unattended.
 # create, preset, rig and textures are skipped when their result exists; body, skin, bare, unrig, build and inspect run every time.
 # Success is read from Saved\Tools\metahuman.json. Exit code: 0 ok, 1 a step failed, 2 no result.
+# -TimeoutSec <s>: the editor's time limit (default 3600).
 param(
     [string]$Name = 'SandboxNPC',
     [string]$Steps = 'create,rig,textures,build,inspect',

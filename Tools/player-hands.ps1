@@ -4,6 +4,7 @@
 # its LOD 0 the hand and -ForearmCm of the forearm behind the wrist (each corner's largest bone weight), closes the cut, and keeps the
 # body's skeleton and skin material. effectors.hand.mesh_human 1 shows them instead of the XR mannequin's hands. Run again after a build
 # of the -Source body. Prints PLAYER HANDS OK or PLAYER HANDS ERROR; Saved\Tools\player_hands\result.json.
+# -TimeoutSec <s>: the editor's time limit (default 1200).
 param(
     [string]$Source = '/Game/MetaHumans/SandboxNPC/Body/SKM_SandboxNPC_BodyMesh',
     [double]$ForearmCm = 6,

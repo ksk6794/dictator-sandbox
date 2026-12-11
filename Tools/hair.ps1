@@ -8,6 +8,7 @@
 # Tools\character-manifest.ps1 -Name <Name> puts the grooms of Content\HeadImport\<Name>\Hair into its manifest, Specs\characters\<Name>.json,
 # which every scenario run with SANDBOX_NPC=<Name> runs on (AQ-25).
 # Blender: SANDBOX_BLENDER, else the newest under C:\Program Files\Blender Foundation. Prints HAIR OK or HAIR ERROR.
+# -TimeoutSec <s>: each step's process's time limit, Blender's or the editor's (default 1800).
 param(
     [string]$Name = 'SandboxNPC70W',
     [string]$Spec = 'Specs\hair\balding_short.json',

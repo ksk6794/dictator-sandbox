@@ -39,12 +39,12 @@ The file name must equal the `name` field (a unit test checks this).
 | `known_failure_checks` | with `known_failure` | The names of the checks the scenario fails on purpose (`["fell"]`): a known failure that fails any other check fails the suite, and one without this list is excused for nothing (decision 250) |
 | `tier` | no | `"smoke"`: the scenario is one of the inner loop's, `Tools\suite.ps1 -Tier smoke` (SP-11, decision 262). The tier is every state of the body with a hit, a push and a grab in it and every kind of interaction once; a scenario joins it for a state or a kind it is alone in covering. The run reads nothing of it |
 | `map` | no | Map package to run in, e.g. `/Game/Generated/Maps/TestRoom`. Without it the runner builds a bare floor and two lights |
-| `fixed_fps` | no, default 90 | Engine frames per simulated second. Physics substeps come from `Config/DefaultEngine.ini` |
+| `fixed_fps` | no, default 90 | Engine frames per simulated second, 1 to 1000. Physics substeps come from `Config/DefaultEngine.ini` |
 | `checkpoint_interval_s` | no, default 0.5 | How often body and bone transforms are written to `trace.json` |
 | `end_when_standing_s` | no | The run ends before `duration_s` once `end_when_standing_s` has passed since the last event's `t` plus its `duration_s` (an effector's or a viewer's path, a clip's `rate` and `follow_bone_s` are not counted) and the body has been in the Standing state for this long without a break (`timing.ended_when_standing`, `timing.frames`). For runs that only ask whether the body ends on its feet, as the stand of get-ups does: `duration_s` is then the time allowed for the slowest. Active control only; the hashes are those of the frame the run ended on |
 | `pose_prior` | no | A pose database (`Tools\pose-prior.ps1 -Build`; a path, relative to the repository unless absolute) that the body's poses are held against: `metrics.pose_prior`. Not for a scenario of the suite: the database is not committed. `pose_prior_clips`, a list of animation paths beside it, makes the run build the database first. Active control only (an error otherwise) |
 | `lag_probe` | no | AQ-20 (decision 563): `{"joints": [bone, ...], "from_s": t, "to_s": t}`, the child bones of muscles whose muscle's target as the solver was handed it and whose turn relative to the parent body are written every frame from `from_s` to `to_s` to `lag_probe.csv` beside the metrics: `frame`, `t_s` (the end of the frame's step), `events_before` (the events applied in the frames before: a frame's events are applied after its sample), and for each joint `<joint>_target_step_deg` and `<joint>_turn_step_deg` (how far the target and the joint turned since the frame before), `<joint>_target_offset_deg` (the target from the reference pose) and `<joint>_error_deg` (the joint from its target). Read only. `pose_frame_lag` |
-| `body.character` | no | The character the body is (AQ-25): a manifest of `Specs/characters`, whose `mesh`, `physics_asset`, `face` with its `clothes` (as `attached_meshes`) and `grooms` (as `attached_grooms`) the body takes; `"default"` is the project's character, SandboxNPC70W on `PA_SandboxNPC` (`Specs/characters/default.json`). Every scenario on the NPC names it so since 10 December 2026; `SANDBOX_NPC=<name>` runs them on another manifest. The body's own `mesh`, `physics_asset` (`""`: the mesh's own), `attached_meshes` and `attached_grooms` win over the manifest's |
+| `body.character` | no | The character the body is (AQ-25): a manifest of `Specs/characters`, whose `mesh`, `physics_asset`, `face` with its `clothes` (as `attached_meshes`) and `grooms` (as `attached_grooms`) the body takes; `"default"` is the project's character, SandboxNPC70W on `PA_SandboxNPC` (`Specs/characters/default.json`). Every scenario on the NPC names it so since 10 December 2026; `SANDBOX_NPC=<name>` runs them on another manifest, with `SANDBOX_PHYSICS_ASSET` beside it, since the MetaHumans' manifests name no generated asset for their mesh (`Specs/README.md`, the physics specs). The body's own `mesh`, `physics_asset` (`""`: the mesh's own), `attached_meshes` and `attached_grooms` win over the manifest's |
 | `body.clothes`, `body.grooms` | no, default `true` | With `character`: `false` leaves the manifest's clothes, or its grooms, off (a face filmed bare) |
 | `body.mesh` | yes, unless `character` | Skeletal mesh object path |
 | `body.physics_asset` | no | Overrides the mesh's own physics asset |
@@ -134,7 +134,8 @@ ignored, so a misspelt optional key changes nothing and says nothing.
   scenario switches one on with a `console` event (`gaze_follows_hand` does the gaze), and a session has all three
   with `Tools\play.ps1 -Perception`. The `braced` level is 1 throughout, so the brace of the anticipation only brings a
   calm body's relaxed neck and arms back to their full stiffness (decision 455) and changes no other.
-- `tone` asks the body for a tone (`level`: `limp`, `relaxed`, `ready` or `braced`) for `duration_s`; the
+- `tone` asks the body for a tone (`level`: `limp`, `relaxed`, `ready` or `braced`) for `duration_s` (required; 0 lets
+  the tone go); the
   muscles go over to it at `tone.rise_s` or `tone.fall_s` and back to their standing levels after it.
   `limp`, `ready` and `braced` are 1 in the files, so each holds every group at its full stiffness: for a calm upright body
   that lifts the relaxed neck and arms back from their shares, and changes nothing else; `relaxed` holds the neck at 0.6 and the
@@ -151,7 +152,7 @@ ignored, so a misspelt optional key changes nothing and says nothing.
   (`"foot_left"` or `"foot_right"`), or the player's body (`"body"`), along a `path`. See below.
 - `viewer` (R10, step 1) is the player's head as the body is told of it, `ESandboxSeenKind::Viewer`: a `path` of keys
   (`t`, `location_cm`) as an effector's, one key for a place, with `at_bone` as an effector's (which needs a key after the first: a path of one key with `at_bone` is not applied, `all_events_applied`; the keys after the first
-  measured from that body as the event begins; no `follow_bone_s`). Before its first event it waits at that event's first
+  measured from that body as the event begins; no `follow_bone_s`; `at_prop` and `turn_with_prop` as an effector's are read too). Before its first event it waits at that event's first
   key. Nothing collides with it. It is told every frame whether or not the body perceives, and nothing reads it unless a
   behaviour's switch asks (`behaviour.stay_down`): `viewer_path_measured` and `viewer_with_gaze` have the hashes of
   `stand_npc` and `gaze_follows_hand`. `control.behaviour.viewer_cm` (last frame), `viewer_min_cm`, `viewer_frames` and
@@ -247,8 +248,7 @@ that it was hit from its own contact events, by the same rules as for an `impuls
   own frame (x along the fingers, z toward the thumb, the palm facing along y), shown always and, with
   `effectors.hand.palm_collides` at 1 (the file's value since 25 November 2026), the body that collides. Unturned, a hand's palm faces along the
   scenario's y, toward or away from an unrotated character; `"rotation_deg": [0, 90, 0]` turns it to face along
-  x, and `[90, 0, 0]` points the fingers up. The plate collides by default; the console event at 0 s that some
-  scenarios still have (`Sandbox.Tune effectors.hand.palm_collides=1`, as `palm_slap_head` does) is redundant.
+  x, and `[90, 0, 0]` points the fingers up. The plate collides by default.
 - In the scenario's own space the character faces +y and its left is +x, when it is spawned unrotated.
 
 `effectors` in `metrics.json` has the sums of all hands at its top (`max_contact_force_n` there the largest of them) and, for each hand under `effectors.list.<hand>`: `contact_impulse_ns` (the sum of all contact impulses),
@@ -260,8 +260,7 @@ its cap), `snaps`, `shape_changes` (times the hand changed between the ball and 
 expectation `effector_shape_changes` holds the sum over the hands), `grips_on_body` and `last_gripped` (times the grip closed
 while the open hand lay on something, and on what: such a hand stays open until it has room to be a fist; the
 expectation `effector_grips_on_body` holds the sum), `open_hand_at_end` and `mass_kg` of the body that is the
-hand at the end. Of a grab (`effectors.hand.grab`, 1 in the file since 25 November 2026, so every run has it; the
-`console` event at `t` 0 that some scenarios still have, `Sandbox.Tune effectors.hand.grab=1`, is redundant): `grabs` and `last_grabbed` (times a closing grip took hold of a
+hand at the end. Of a grab (`effectors.hand.grab`, 1 in the file since 25 November 2026, so every run has it): `grabs` and `last_grabbed` (times a closing grip took hold of a
 body, and of which), `grab_frames` (frames it held something), `grab_slips` (times the grip slipped because the
 hand was left behind its target), `grab_overloads` (times it was torn open by its load), `grabs_lost` (what it
 held ceased to exist), `max_grab_stretch_cm` (the furthest the two held points came apart), `max_grab_force_n`
@@ -375,7 +374,7 @@ An `effector` event may say `"at_bone": "spine_04"`: its keys after the first ar
 that body of the character is (its centre of mass) at the moment the event begins, along the world's axes, and
 the first key is where the hand waits until then, in the world. For a hand that has to find a body wherever a
 fall has put it: a scenario that starts with a fall, and any measurement on many falls (`grab_getup_held`;
-`Tools\getup-stand.ps1 -HoldHands`); a hand sent to a point of the world slides off a body that moves. The body's place is read once, as the
+`Tools\getup-stand.ps1 -HoldHands 1`); a hand sent to a point of the world slides off a body that moves. The body's place is read once, as the
 event begins: let the body come to rest first. A later event of the same hand begins, as always, with a jump
 of the target to its own first key, which is a place in the world whether or not that event has `at_bone`: write
 it where the hand will be. A name that is no body of the character is an error in the log and fails the run
@@ -506,7 +505,7 @@ Expectations. A name that is not in this table is a parse error, so a misspelt o
 | `min_held_pelvis_travel_cm` | ...and a hand's hold takes the pelvis at least this far, level, from where it was as a hand first held the body (`metrics.max_held_pelvis_travel_cm`, null while nothing held it): decision 18's drag, by the owner's answers to question 16 (decisions 451 and 453): 150 cm in the three `getup_drag_wrists_*`, 110 cm in the three `getup_drag_ankles_*`, whose legs come round behind the hands first |
 | `min_head_height_cm` | The head body's centre of mass never drops below this height above the spawn point. Active control only |
 | `max_settled_speed_mps`, `max_settled_angular_speed_rads` | No body moves or turns faster after `settle_s`: the measure of jitter at rest. A standing body's idle moves its hands at up to 0.08 m/s, so the speed limit of a standing scenario is 0.15 |
-| `min_settled_head_travel_cm` | The head travels at least this far after `settle_s` (the diagonal of the box its centre of mass stays in, `metrics.settled_head_travel_cm`): a body that stands is not a statue. 4 cm with the idle, 0.5 without. Every body's own figure is `body.bodies[].settled_travel_cm` |
+| `min_settled_head_travel_cm` | The head travels at least this far after `settle_s` (the diagonal of the box its centre of mass stays in, `metrics.settled_head_travel_cm`): a body that stands is not a statue. The standing scenarios hold it to 2 cm. Every body's own figure is `body.bodies[].settled_travel_cm` |
 | `min_settled_angular_speed_rads` | Some body does turn at least this fast after `settle_s`. For scenarios that make the body less steady on purpose and must show that the change took effect |
 | `fell` | `true`: the body fell during the run. `false`: it did not. Fallen means the pelvis (the root body) got below half the height above the spawn point that it started at; a body that sits down on the floor has fallen |
 | `min_fall_time_s` | The body did not fall before this time (not falling at all also passes; combine with `fell`) |
@@ -589,14 +588,14 @@ anything (`effectors_not_tunnelled`).
 
 `Tools\suite.ps1` runs every scenario of this directory, eight at a time (`-Parallel`); `stand_npc_10min`, over 60 s,
 only with `-Long` (times: [`docs/commands.md`](../docs/commands.md#commands)). The runs do not depend on each other and each has its own fixed timestep, so their results are the same as
-when run one after another; only the wall-clock figures differ. It holds the whole set to three limits on top
+when run one after another; only the wall-clock figures differ. It holds the whole set to two limits on top
 of each scenario's own expectations, and prints the worst scenario of each: no simulated body's joints
-stretch by more than 2 cm (`-MaxJointStretchCm`), no commanded body's muscle command jumps by more than 439 N*m in a
-frame (C25, `-MaxCommandJumpNm`, decision 443), and no scenario's physics step takes more than 1.5 ms on average
-(`-MaxPhysicsStepMeanMs`).
+stretch by more than 2 cm (`-MaxJointStretchCm`), and no commanded body's muscle command jumps by more than 439 N*m in a
+frame (C25, `-MaxCommandJumpNm`, decision 443). The longest mean physics step is printed as a figure and not judged: its
+limit of 1.5 ms is `Tools\bench.ps1`'s (`-MaxPhysicsStepMeanMs`, since AQ-29), which runs alone.
 
 The physics step is timed by the clock, and a run that shares the processor with seven others reads about
-twice as long as it is. A scenario that is over a step limit after the parallel pass is therefore run again
+twice as long as it is. A scenario that is over its own step limit (`max_physics_step_mean_ms`) after the parallel pass is therefore run again
 by itself, and that run counts. Sharing never makes a step read shorter, so nothing over the limit slips
 through; for figures to write down, use `-Parallel 1`.
 
@@ -671,7 +670,8 @@ assist's force share, the fastest joint of that frame with its speed, and last `
 the controller decides on (the capture point against the whole sole of every foot the floor touches; the two
 margins before it are against the part of the soles that touches); and after it, since 30 November 2026, what the fall is decided
 on and the centre of mass: `pelvis_tilt_deg` and `pelvis_drop_cm` (empty while the body is not judged: falling, lying, getting up),
-`com_height_cm` over the support, `com_speed_mps` over the floor and `com_down_mps`. `control.fall.sign` is the sign of a fall before it
+`com_height_cm` over the support, `com_speed_mps` over the floor and `com_down_mps`, and last the centre of mass's
+`com_x_cm` and `com_y_cm`. `control.fall.sign` is the sign of a fall before it
 is called one, as measured (`fall.sign_outside_cm`): `signs`, `lead_s` (for each fall from upright that it came before, by how long),
 `falls_without` and `stood` (the body stood after it). `control.get_up.first_seconds` lists every get-up the run saw begin (C49): `hand_mps` and
 `foot_mps`, the fastest a hand and a foot went in its first second, with which, and `hand_travel_03_cm`, how far a hand went in the first 0.3 s;
@@ -1012,8 +1012,8 @@ without it the pelvis stays upright).
 `Tools\push-matrix.ps1` pushes the standing NPC with every combination of impulse (10, 30, 80, 200 N*s),
 body (head, chest, pelvis, both thighs) and direction (8), 160 runs, eight engine processes that take the
 runs from one queue.
-It generates one scenario per push under `Saved\Matrix\push\scenarios`, runs them with
-`Tools\scenario.ps1 -File`, names the outcome of each push and writes `Saved\Matrix\push\matrix.json`.
+It generates one scenario per push under `Saved\Matrix\push\scenarios`, runs them through the queue
+(`Invoke-ScenarioBatch`, by `Invoke-MatrixTrials` in `Tools\SandboxTools\Matrix.ps1`), names the outcome of each push and writes `Saved\Matrix\push\matrix.json`.
 
 An outcome is `stood` (no step, never needed one), `held` (no step although one was needed: the assist held
 the body), `stepped` (one or more steps, still up) or `fell`. A step is a foot that left the floor and stood

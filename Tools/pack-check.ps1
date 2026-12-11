@@ -12,6 +12,7 @@
 #                         pack_<label>_editor, _game and _nudge_x, _xn, _y, _yn, which Tools\baseline.ps1 -Compare reads
 #   ... -Parallel 4       engine processes on each side
 #   ... -NudgeCm 0.001    the yardstick's nudge
+#   ... -TimeoutSec 1800  the time limit of the staged game's processes, all together (default 1800)
 #
 # Every hash differs between the two builds (docs/testing.md, "AQ-23": the game reads its clips from compressed keys and its bodies'
 # masses differ in the last bit), so the outcomes are held to a yardstick run beside them: the editor's runs again with the body

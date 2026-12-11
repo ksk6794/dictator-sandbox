@@ -11,6 +11,7 @@
 #   Tools\metahuman.ps1 -Name SandboxNPC70W -Steps rig,build -Quality HIGH; metahuman-outfit.ps1 -ColorOnly; hair-style.ps1 (both specs)
 # The photos are a real person's: kept under Saved\Reference\photos, never committed or published. Blender: SANDBOX_BLENDER,
 # else the newest under C:\Program Files\Blender Foundation. Prints HEAD PHOTO FIT OK or HEAD PHOTO FIT ERROR.
+# -TimeoutSec <s>: each Blender or Python process's time limit (default 900).
 param(
     [string]$Spec = 'Specs\face\photo_fit.json',
     [string]$Out = 'Saved\Tools\face_fit\run',

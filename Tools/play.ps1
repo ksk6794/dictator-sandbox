@@ -61,6 +61,9 @@
 #                                   threads printed at its end; for the frame in the headset (docs/headset-performance.md)
 #   ... -Cooked                     in the cooked Development game (Tools\stage.ps1) instead of the editor's binary: the
 #                                   game as it would be played, its shaders compiled at the cook (docs/headset-performance.md)
+#   ... -Out <dir>                  output directory (default Saved\Play\<Name>)
+#   ... -TimeoutSec <s>             the engine process's time limit (default 0: 300 s for -Smoke and -Demo, 6 hours for a
+#                                   person's session)
 # Keys are listed on the screen and in Source\SandboxInteraction\Public\SandboxPawn.h. Escape quits.
 # Close the Unreal Editor first. Exit code: 0 the session ended (or the self-test passed), 1 a self-test
 # check failed, 2 the session could not run.

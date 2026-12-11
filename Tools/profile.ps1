@@ -9,6 +9,7 @@
 #                        meshes drawn. By default each run renders offscreen, as a session draws it
 #   ... -Label <name>    the folder under Saved\Tools\profile (default "last")
 #   ... -Top 12          the scopes of each scenario printed, the longest first by their time a frame
+#   ... -TimeoutSec 900  the time limit of the engine process and of Unreal Insights' reading, each (default 900)
 #
 # It times on an idle machine: it refuses while another engine process runs (the pool is stopped first). The trace is the
 # process's, `Saved\Tools\profile\<label>\trace.utrace`, and opens in Unreal Insights (UnrealInsights.exe -OpenTraceFile=...).

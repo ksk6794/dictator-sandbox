@@ -284,12 +284,9 @@ This is the one order of work of the whole project (the owner's decisions 3, 5 a
 and 54, and by decision 105 of 29 November). Every other document points here; what each part did, with its figures, is in [`docs/PRD.md`, "Status"](PRD.md#status) and
 [`docs/testing.md`](testing.md).
 
-**Now (7 December 2026): L1 to L8 were done on 1 December (L8, decision 193), and R4 is under way** (decisions 237 and 243;
-what of it is on is listed at the end of [R4](#r4-the-soft-upright-body)). **Since 9 December 2026 R4 is paused** (decision 541):
-stages A and B of [the architecture audit's plan](architecture-audit.md) run first, one after the other, with no hash moved (the
-game thread measured, the runner as trackers, then the body controller taken apart into what it senses, its states, behaviours
-and arbiters that decide); R4 then goes on, on the new structure. Of stage D, the gate on every commit and the comparison by outcomes come with A, the
-typed tuning and the character's manifest before B ends, the rest after B (decision 542); where stage C goes is open.
+**Now (12 December 2026): L1 to L8 were done on 1 December (L8, decision 193); the architecture audit's plan is built (stages A
+to D, decisions 541 to 584); R4 went on, on the new structure** (decisions 573 to 577, 590; what of it is on is listed at the end of
+[R4](#r4-the-soft-upright-body)). Where each part stands is in [`docs/PRD.md`, Status](PRD.md#status).
 
 **The order from 29 November 2026 (decision 105).** Items 1 to 4 and 6 below are done. Next comes **the living body, L1 to L8**
 ([its plan](#the-living-body-l1-to-l8)), placed by the owner before item 5: the body is made to read as a living one on film, part
@@ -430,7 +427,7 @@ their role); its order of work is replaced by the list above.
 | N3, muscle tone | Joint scales and four tone levels built, all neutral | R4. The daze is dropped (measured to do nothing; removed in R2's step 0) |
 | N4, the order and timing of reactions | The reflex's delay built, off (put off by the owner) | R4 (mechanics first, a person's delays); the hand to the struck place, R5. Its question of delays against the push table is answered by R4's new tables |
 | N5, perception | Steps 1, 2 and 4 built, part of 3 and 5; in the session with `-Perception` | Upright (gaze, anticipation, the guard, the answer to a hold, the expression view, the viewer in recordings): R5. Lying (struggling when held): R6. Its question on the eyes stays open until R5. (Decided on 27 November, decision 40: the player told to the body, the viewer in recordings and the struggle to R10) |
-| N6, the fall with an aim | The hand target built; the reach kept off by the owner | R3, which replaces the reach once it is switched on (`fall.aim` stays at 0 until the owner's word; since decision 451, answer 24, it goes out with `fall.catch_back` at the next change of the fall's code) |
+| N6, the fall with an aim | The hand target built; the reach kept off by the owner | R3, which replaces the reach once it is switched on (`fall.aim` and `fall.catch_back` deleted with their code, decision 552) |
 | N7, life on the floor and the get-up | About 25 variants of the clip-following get-up, none taken | The get-up: R1 and R2 (both done); the authority down: R7; life on the floor: R6. Its question on clips the sample lacks goes to R2 and R6 |
 | N8 A, the head; the wrist | The head is the default body; the wrist no-go | Closed; the wrist's asset went in R2's step 0 |
 | N8 B, fingers | Built behind `poses.fingers.weight` 0 | Shown in R2 and on since 27 November (decision 53); `splayed` in a fall shown with R3 |
@@ -491,7 +488,7 @@ The order of the R parts themselves is by what the owner sees first. The parts o
 | --- | --- | --- |
 | R1 | The led get-up: the whole body under authority follows the clip at its pace. **On since 26 November; the only get-up since 27 November** (its switch `getup.carry` and the clip-following path taken out with R2's rest) | - |
 | R2 | The get-up from however the body lies: a matcher over the four stand clips and their mirrors (decision 39), a roll by the body's own muscles from a side (decision 50), the reference fitted to the surface and the floor, the blend from the lying pose. **Done on 27 November, its gate met** | R1 |
-| R3 | The fall as the references drive it. **Built behind switches at 0; not switched on** (decision 58); its catch, head, palms and turn on as L5's landing since 30 November (decision 174), `fall.blend`, `aim`, `curl` and `sit` at 0 | The hand target (exists) |
+| R3 | The fall as the references drive it. **Built behind switches at 0; not switched on** (decision 58); its catch, head, palms and turn on as L5's landing since 30 November (decision 174); `fall.blend` on since 586; `aim`, `curl` and `sit` deleted (552, 585) | The hand target (exists) |
 | R4 | The soft upright body: feed-forward weight, a person's springs, tone, reflex delays, the assist as leg torques; a new baseline and new tables. **Under way since 2 December 2026** (decisions 237 and 243): the stagger's hold kept, steps and walks from recorded motion; what is on is listed at the end of its section | - |
 | R5 | Reactions from recorded people: the shoved, tackled and taken-down clips as targets after a hit, the hand to the struck place | R2's matcher, R4 |
 | R6 | Life on the floor: breath, settling, stirring, struggling when held | R2 |
@@ -593,7 +590,7 @@ step built and measured is in [`docs/testing.md`](testing.md), from "R2, step 0"
 ### R3. The fall as the references drive it
 
 **Since 29 November 2026 (decision 100): not to be switched on as R3;** its catch, head, palms and turn are on as L5's landing
-since 30 November (decision 174), and `fall.blend`, `aim`, `curl` and `sit` stay 0. The owner saw variant A beside today's body and saw no softening
+since 30 November (decision 174); `fall.blend` went on on 11 December (decision 586), and `aim`, `curl` and `sit` were deleted with their code (552, 585). The owner saw variant A beside today's body and saw no softening
 by the arms; [L5](#l5-the-fall-onto-the-hands) builds the landing anew and keeps only the neck's part of this one. What follows is
 the record of what was built.
 
@@ -608,7 +605,7 @@ the videos on https://claude.ai/artifact/Qj8WVh7f3SWzgDeHuWavSZ. The design, wit
   (`FSandboxFallSense`, `control.fall.sense`; on, it acts on nothing by itself).
 - **The pose is a blend by direction and time to impact** over the sample's nine `M_ragdoll_reach_*` clips and three flails
   (Epic's `BS_Ragdoll_Reach` and `BS_Ragdoll_Flail`), never one pose chosen at the start. Built in part: the sample's four reaching
-  poses blended over the arms by the sensed way (`fall.blend` 0; kept at 0 by the owner, to be worked on, decision 37).
+  poses blended over the arms by the sensed way (`fall.blend`; kept at 0 by the owner, decision 37, then refitted and on by his yes, decision 586).
 - **Catch fall.** Arms are placed in the trunk's frame toward where the floor will come, at low stiffness with damping, a torque
   cap, and they give way when a hand touches (their strength on a curve of the time to impact, as the sample's
   `Ragdoll_UpdatePhysicsStrengthsFromCurves`). They do not chase a point of the world. This is what N6's reach got wrong.
@@ -616,7 +613,7 @@ the videos on https://claude.ai/artifact/Qj8WVh7f3SWzgDeHuWavSZ. The design, wit
 - **Roll up** when there is no time to catch (a blow of 200 N·s): knees and arms in, the back rounded.
 - **Sit down** going backward, **turn to a side** when there is time.
 - **The fingers** (N8 B, decision 8): `splayed` with the palms to the floor, shown to the owner on this part's videos.
-- N6's reach toward a point of the world (`fall.aim` and its values) is replaced by the catch fall and removed once it lands.
+- N6's reach toward a point of the world (`fall.aim` and its values) was replaced by the catch fall and removed (decision 552).
 - **Gates:** C14 to C17 by blow and by hand; a fall still rests within 3 s and adds at most 40 J; the three scenarios of C26.
 - **As built, every item behind its own switch at 0** (values: decisions 55 and 56): a, the arms' tone on the time to impact
   (`fall.arm_curve`); b, the catch (`fall.catch`: the arms placed in the chest's frame toward where the floor will be, blended by
@@ -629,8 +626,7 @@ the videos on https://claude.ai/artifact/Qj8WVh7f3SWzgDeHuWavSZ. The design, wit
   larger set of falls, C14 by hand: the forward shoves by hand throw the body nearly level and it reaches the floor 0.31 s after it
   falls; with R10's cover on, A's catching arm comes before the cover after a hit while rising (C34). What would change it: a rule
   for how the catch and the cover share the arms (R10's arbiter) and arms that answer a shove before the fall begins (R4, R5).
-  `fall.aim` stays until the owner's word. (Since decision 451, answer 24: `fall.aim` and `fall.catch_back` go out at the next
-  change of the fall's code, with the hashes unmoved.)
+  `fall.aim` and `fall.catch_back` went out with their code (decision 552), the curl and the sit too (585).
 
 ### R4. The soft upright body
 
@@ -755,13 +751,15 @@ One part, one new baseline, because every table moves with it.
   down falls (266, 275, 368); the pull walk (409, on by 432), turned to the hand (434, 436; on by 455), which goes on under a hit
   while the hand drives it (442; 450 turned back by 455); the relaxed arms and neck held while the body reacts (232, 440; on by 455);
   the knee that folds under a kick from behind (441, answering 116; on by 455); a placed arm's twist held within its range (446; on
-  by 455). Turned back and not offered again: a stumble after a shove into a runner's back (268, 395).
+  by 455); since 11 December the step bound's five values (573, 575, 576; on by 577). Turned back and not offered again: a stumble
+  after a shove into a runner's back (268, 395). Built at 0 and not to be switched on: a push walked off by the recorded walk
+  (`balance.push_walk`, 590; decision 96's one step fails; it needs push-recovery clips).
 - **What the night of 10 to 11 December 2026 found** (under the owner's delegation; decisions 573 to 576; `docs/testing.md`, "R4 after
   the review" and the sections after it). *The step bound at 80 N\*s* (two steps into the chest or the pelvis, one at 30 N*s on the
   head): five values at 0 (the allowance after a caught step, the regrouping share after a narrow one, a farther regroup soon, a
   hanging following foot set down) bring the push matrix on three seeds from 12 of 48 cells over to 1, on two seeds not chosen on from
   4 of 32 to 1, with every table, the stand and the scorecard as the files and the owner's recorded sessions within chance; films
-  `Saved\Films\r4_pair`, `r4_pair2` for his yes. What is left over is a first step across behind the other foot, cut to the reach,
+  `Saved\Films\r4_pair`, `r4_pair2`, on by his yes (decision 577). What is left over is a first step across behind the other foot, cut to the reach,
   when the other foot cannot step at all. *The hold brought down*: the set does not let the stagger's hold come down (falls at 80
   N*s 42 at 150 N*m, 49 at 75); at 75 the suite fails 18 (26 in the eighth window), of them five falls no value moves (both punches
   into the trunk, the bat, the stick, the wall's brace): the first step lands with the capture point 10 to 16 cm out, the second, cut
@@ -1623,7 +1621,7 @@ and cannot be touched is not done, and neither is one that answers every touch a
   Agents on a Chaos ragdoll (https://www.neuralvfx.com/reinforcement-learning/learning-to-walk-with-unreal-learning-agents/).
 - Recalled and not opened: Coros 2010, Zordan 2005, Liu 2010 (SAMCON), SIMBICON, DeepMimic, AMP.
 
-<!-- removed: getup.carry getup.match getup.clip_* getup.rise balance.reach_smooth tone.daze_* balance.swing_foot_n_per_m strike_punch_belly_steps getup_hit_strong_yields getup_push_weak_yields -->
+<!-- removed: getup.carry getup.match getup.clip_* getup.rise balance.reach_smooth tone.daze_* balance.swing_foot_n_per_m getup_hit_strong_yields getup_push_weak_yields -->
 <!-- removed: getup.hold_by_body getup.hit_by_impulse behaviour.lower_end_cm balance.ankle_side_gain -->
 <!-- planned: drag_rising_wrists_falls -->
 <!-- not-names: stand_up vr_check3 -->

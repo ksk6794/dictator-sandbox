@@ -4,6 +4,9 @@
 #   ... -Timestamps   UnrealBuildTool's log with times (its own Log.txt, copied to Saved\Tools\build-ubt.log), and each
 #                     action's end from the executor's start (finished_s). A build that runs the header tool loses them
 #                     after it (the tool sets the log's timestamps off), so a header's build has none
+#   ... -Target <name>         the target (default DictatorSandboxEditor; the game's DictatorSandbox, as stage and ship-check build)
+#   ... -Configuration <name>  the configuration (default Development; Shipping for Tools\ship-check.ps1)
+#   ... -TimeoutSec <s>        the build's time limit (default 3600)
 # Prints compiler errors in MSVC form and writes Saved\Tools\build.json, with every action of the build and its own time
 # (actions: wall_s, cpu_s), which UnrealBuildTool prints when Saved\UnrealBuildTool\BuildConfiguration.xml asks for it
 # (ParallelExecutor, bShowPerActionCompilationTimes: Tools\bench.ps1 -Builds reads them). Exit code 0 = success.

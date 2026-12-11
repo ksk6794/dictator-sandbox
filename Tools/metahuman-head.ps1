@@ -20,6 +20,7 @@
 #                                      and the spec's "built" scalars on the built materials at once. A build sets "built"
 #                                      back: the step runs again after every build of the face
 #   ... -Steps texout                  the built character's textures as PNG to -OutDir\textures (what a bake is made to match)
+#   ... -TimeoutSec <s>                the editor's time limit (default 3600)
 # The rig after a template is the cloud's: Tools\metahuman.ps1 -Name <copy> -Steps rig,build. Prints METAHUMAN HEAD OK.
 param(
     [string]$Name = 'SandboxNPC70H',

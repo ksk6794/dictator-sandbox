@@ -2,6 +2,7 @@
 #   powershell -ExecutionPolicy Bypass -File Tools\hair-style.ps1                     the spec Specs\hair\hairloss_combed.json
 #   ... -Spec <path.json>                                                              another spec
 #   ... -Steps style,import                                                            without the export (its files on disk)
+#   ... -TimeoutSec <s>                                                                each step's process's time limit (default 1800)
 # Steps: export (the editor: the groom's strands and the face's surface to Saved\Tools\hair_style\<spec>, by
 # USandboxGroomStrands), style (Python with numpy and scipy, Tools\python\hair_style.py: styled.sgs and report.json), import
 # (the editor, Tools\python\hair_style_editor.py: the spec's "styled" copy of the groom made again from the groom with the

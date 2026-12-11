@@ -24,6 +24,7 @@
 # game thread beside them with the body's, the face's and the hands' parts of it, AQ-1, judged by no limit); writes
 # Saved\Tools\frame_budget\<label>\result.json. Exit code 1 over a limit, 2 when a view gave no result. Another engine
 # process that works at the same time makes the figures larger: the verdict says how many there were.
+# -TimeoutSec <s>: the engine process's time limit (default 300).
 param(
     [string]$Label = 'last',
     [string]$CVars,

@@ -12,6 +12,7 @@
 #                                       a shove that fells no one is named and excused only the fall's own checks (fell,
 #                                       end_state, min_fall_time_s, max_rest_after_fall_s): from a side the body steps it off
 #   ... -ShoveMps 4 -ShoveCm 320        how fast those fists go and how far, from 70 cm before the chest
+#   ... -Parallel 8                     engine processes side by side (default 8)
 #   ... -Film                           also a sheet of pictures of every fall (Saved\Films\knockdown_<...>)
 #   ... -Out <dir>                      output directory (default Saved\Matrix\knockdowns, with -ByHand knockdowns_by_hand,
 #                                       whose rows and films are named shove_<angle>)
@@ -24,6 +25,8 @@
 # no body is deeper than -MaxPenetrationCm in the world or -MaxSelfPenetrationCm in another body of the
 # character; no joint stretches more than -MaxJointStretchCm. A joint turned past its limit and the fastest
 # joint are printed, and judged only when -MaxLimitViolationDeg or -MaxJointSpeedRadS is given.
+# -RestExceptions "name=s,...": falls allowed a longer rest than -MaxRestS (default knockdown_spine_04_000_200=3.1,
+# decision 130).
 #
 # Prints one row per fall, writes <Out>\knockdowns.json. Exit code: 0 every fall passes, 1 one does not,
 # 2 a run produced no result, none of the runs felled the body, or refused: -Film with -CVars, or impulses that round
