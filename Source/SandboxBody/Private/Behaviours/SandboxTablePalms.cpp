@@ -1,4 +1,5 @@
 #include "SandboxTablePalms.h"
+#include "SandboxBodyMuscles.h"
 
 #include "SandboxBodyController.h"
 #include "SandboxCarryAim.h"
@@ -314,7 +315,7 @@ void FSandboxTablePalms::Update(double DeltaTime)
 		// takes that hold in proportion to its impulse, as while led (decision 20).
 		if (!Body.GetUpRunner->State().bEased)
 		{
-			Body.PushTuningToControls();
+			Body.PartBodyMuscles->PushTuningToControls();
 			const bool bHitOver = Body.IsHitOverInState();
 			Body.GetUpRunner->SetEased(Body.GetUpEase() >= 1.0 && bHitOver);
 		}

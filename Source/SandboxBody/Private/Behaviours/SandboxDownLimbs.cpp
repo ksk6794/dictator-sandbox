@@ -1,4 +1,5 @@
 #include "SandboxDownLimbs.h"
+#include "SandboxBodyMuscles.h"
 
 #include "SandboxBodyController.h"
 #include "SandboxBodyShared.h"
@@ -57,7 +58,7 @@ void FSandboxSupineArms::Tick(double DeltaTime)
 		if (Share != MuscleShare)
 		{
 			MuscleShare = Share;
-			Body.PushTuningToControls();
+			Body.PartBodyMuscles->PushTuningToControls();
 		}
 	}
 	Body.BehaviourView.bArmsSettlingNow = MuscleShare > 0.0;

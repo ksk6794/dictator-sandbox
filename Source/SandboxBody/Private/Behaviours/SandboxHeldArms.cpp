@@ -1,4 +1,5 @@
 #include "SandboxHeldArms.h"
+#include "SandboxBodyMuscles.h"
 
 #include "SandboxBodyController.h"
 #include "SandboxPullWalk.h"
@@ -160,7 +161,7 @@ void FSandboxHeldArms::Tick(double DeltaTime)
 	}
 	if (bChanged)
 	{
-		Body.PushTuningToControls();
+		Body.PartBodyMuscles->PushTuningToControls();
 	}
 }
 

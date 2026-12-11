@@ -1,4 +1,5 @@
 #include "SandboxCarryAim.h"
+#include "SandboxBodyMuscles.h"
 #include "SandboxBodyClips.h"
 
 #include "SandboxBodyController.h"
@@ -22,7 +23,7 @@ void FSandboxCarryAim::Update(double DeltaTime)
 	if (Body.IsClipLedAssistOff() != Body.bAssistLetForLead)
 	{
 		Body.bAssistLetForLead = Body.IsClipLedAssistOff();
-		Body.PushTuningToControls();
+		Body.PartBodyMuscles->PushTuningToControls();
 	}
 	bool bLed = Body.IsLed() || bClipLed;
 	if (bLed && !Body.Carry.IsCreated())

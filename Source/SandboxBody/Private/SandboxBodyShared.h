@@ -5,6 +5,7 @@
 #include "ReferenceSkeleton.h"
 #include "SandboxPoseRig.h"
 #include "SandboxLimbClaims.h"
+#include "SandboxBodyViews.h"
 
 /** Small pure helpers the controller and its behaviours share (AQ-11: they were the controller's file's own). */
 namespace SandboxBodyShared
@@ -112,4 +113,16 @@ namespace SandboxBodyShared
 
 	/** A tolerance that takes in every corner of a sole, however the foot is tilted (FSandboxBodyProbe::SupportPolygon). */
 	constexpr double WholeSoleToleranceCm = 30.0;
+
+	/** The Physics Control sets the muscles and the assist's controls are named in (the controller's and its parts'). */
+	inline const FName MuscleSet(TEXT("Muscles"));
+	inline const FName AssistSet(TEXT("Assist"));
+
+	// The plank, measured (read only): the feet carry the body (0.8 of its weight) while its centre of mass is 5 cm or more outside
+	// them, so the world holds it up.
+	inline bool IsPlank(const FSandboxBalanceView& Balance, double WeightN)
+	{
+		return Balance.bValid && Balance.IsSupported() && WeightN > 0.0 &&
+			Balance.FootForceN[0] + Balance.FootForceN[1] >= 0.8 * WeightN && Balance.CenterOfMassMarginCm < -5.0;
+	}
 }

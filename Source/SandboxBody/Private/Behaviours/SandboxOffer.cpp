@@ -1,4 +1,5 @@
 #include "SandboxOffer.h"
+#include "SandboxBodyMuscles.h"
 
 #include "SandboxBodyController.h"
 #include "SandboxGetUp.h"
@@ -266,7 +267,7 @@ void FSandboxOffer::Tick(double DeltaTime)
 	}
 	if (bChanged)
 	{
-		Body.PushTuningToControls();
+		Body.PartBodyMuscles->PushTuningToControls();
 	}
 }
 

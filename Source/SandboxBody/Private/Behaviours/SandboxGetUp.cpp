@@ -1,4 +1,5 @@
 #include "SandboxGetUp.h"
+#include "SandboxBodyMuscles.h"
 #include "SandboxBodyClips.h"
 
 #include "SandboxBodyController.h"
@@ -329,7 +330,7 @@ void FSandboxGetUp::TickRoll(double DeltaTime)
 	// The muscles come up from nothing, as in a clip's ease (UpdateGetUp).
 	if (!Run.bEased)
 	{
-		Body.PushTuningToControls();
+		Body.PartBodyMuscles->PushTuningToControls();
 		const bool bHitOver = Body.IsHitOverInState();
 		Run.bEased = Body.GetUpEase() >= 1.0 && bHitOver;
 	}
@@ -785,7 +786,7 @@ void FSandboxGetUp::Update(double DeltaTime)
 	const double Ease = Body.GetUpEase();
 	if (!Run.bEased)
 	{
-		Body.PushTuningToControls();
+		Body.PartBodyMuscles->PushTuningToControls();
 		const bool bHitOver = Body.IsHitOverInState();
 		// After a roll the assist's ease runs from the clip's start (CarryEase), after the muscles' (an independent reader's find:
 		// pushed until the muscles were up, the assist of the clip-following path stayed where the roll had left it, at 0).

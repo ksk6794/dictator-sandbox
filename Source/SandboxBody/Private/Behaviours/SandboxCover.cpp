@@ -1,4 +1,5 @@
 #include "SandboxCover.h"
+#include "SandboxBodyMuscles.h"
 
 #include "SandboxBodyController.h"
 #include "SandboxCarryAim.h"
@@ -310,7 +311,7 @@ void FSandboxCover::TickPose(double DeltaTime, bool bPoseWanted, bool bAfraidNea
 	if (PoseShare != WantedShare)
 	{
 		PoseShare = SandboxBodyShared::EaseShare(PoseShare, WantedShare, Limits.ProtectBlendS, DeltaTime);
-		Body.PushTuningToControls();
+		Body.PartBodyMuscles->PushTuningToControls();
 	}
 	// Audit 10 (life.cover_tire): a cover held with no hit tires: its legs, trunk and neck let go, the arms stay.
 	SinceS = !bPose ? -1.0 : SinceS < 0.0 ? Body.ElapsedS : SinceS;
@@ -318,7 +319,7 @@ void FSandboxCover::TickPose(double DeltaTime, bool bPoseWanted, bool bAfraidNea
 	if (TireNow != TireGoal)
 	{
 		TireNow = SandboxBodyShared::EaseShare(TireNow, TireGoal, Body.Tuning.Life.CoverTireInS, DeltaTime);
-		Body.PushTuningToControls();
+		Body.PartBodyMuscles->PushTuningToControls();
 	}
 	Body.BehaviourView.CoverTireMax = FMath::Max(Body.BehaviourView.CoverTireMax, TireNow);
 	Body.BehaviourView.CoverTiredS += TireNow >= 0.5 ? DeltaTime : 0.0;
@@ -356,7 +357,7 @@ void FSandboxCover::TickPose(double DeltaTime, bool bPoseWanted, bool bAfraidNea
 	if (PeekShare != PeekGoal)
 	{
 		PeekShare = SandboxBodyShared::EaseShare(PeekShare, PeekGoal, Life.CoverPeekInS, DeltaTime);
-		Body.PushTuningToControls();
+		Body.PartBodyMuscles->PushTuningToControls();
 	}
 	Body.BehaviourView.CoverPeekMax = FMath::Max(Body.BehaviourView.CoverPeekMax, PeekShare);
 }

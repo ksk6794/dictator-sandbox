@@ -1,4 +1,5 @@
 #include "SandboxStruggle.h"
+#include "SandboxBodyMuscles.h"
 
 #include "SandboxBodyController.h"
 #include "SandboxHeldArms.h"
@@ -253,7 +254,7 @@ void FSandboxStruggle::Tick(double DeltaTime)
 	}
 	if (bChanged)
 	{
-		Body.PushTuningToControls();
+		Body.PartBodyMuscles->PushTuningToControls();
 	}
 }
 

@@ -1,4 +1,5 @@
 #include "SandboxLieRest.h"
+#include "SandboxBodyMuscles.h"
 
 #include "SandboxBodyController.h"
 #include "SandboxBodyShared.h"
@@ -56,7 +57,7 @@ void FSandboxLieRest::Tick(double DeltaTime)
 	else if (MuscleShare != Goal)
 	{
 		MuscleShare = SandboxBodyShared::EaseShare(MuscleShare, Goal, Life.LieRestBlendS, DeltaTime);
-		Body.PushTuningToControls();
+		Body.PartBodyMuscles->PushTuningToControls();
 	}
 	Body.BehaviourView.bLieSettlingNow = MuscleShare > 0.0;
 }

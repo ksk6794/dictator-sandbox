@@ -57,6 +57,7 @@ class FSandboxLieRest;
 class FSandboxIdleLife;
 class FSandboxHeadLevel;
 class FSandboxArmSwing;
+class FSandboxBodyMuscles;
 class FSandboxBodyClips;
 class FSandboxBodyFeel;
 class UPhysicalMaterial;
@@ -629,6 +630,9 @@ private:
 	 * (MakeBehaviours), never while its switch is 0. The pointers below are into the list (null: not made).
 	 */
 	TArray<TUniquePtr<FSandboxBodyBehaviour>> Behaviours;
+	/** The muscles' strength and tone, the weight they carry and the pushes they are given (audit point 9). Made with the controller, not a behaviour of the list. */
+	TUniquePtr<FSandboxBodyBehaviour> PartBodyMusclesOwner;
+	FSandboxBodyMuscles* PartBodyMuscles = nullptr;
 	/** The clips the body is laid toward: reading, holding, the lead and the get-up's motion match (audit point 9). Made with the controller, not a behaviour of the list. */
 	TUniquePtr<FSandboxBodyBehaviour> PartBodyClipsOwner;
 	FSandboxBodyClips* PartBodyClips = nullptr;
@@ -736,6 +740,7 @@ private:
 	friend class FSandboxHeadLevel;
 	friend class FSandboxVary;
 	friend class FSandboxArmSwing;
+	friend class FSandboxBodyMuscles;
 	friend class FSandboxBodyClips;
 	friend class FSandboxBodyFeel;
 	/** Audit 10 (life.hold_look): since when the body has been held while upright (-1: it is not), and whether it looks at the hand now. */
@@ -829,10 +834,7 @@ private:
 	void EnteredMarks(const FSandboxStateTransition& Transition);
 	void EnteredAssist(const FSandboxStateTransition& Transition);
 	void UpdateState(float DeltaTime);
-	/** Strength of a muscle group right now, as a fraction of its tuning: below 1 while a hit's weakening runs (a flinch, the stagger after it, a lying flinch, a hit while getting up) and while the get-up's muscles come up. */
-	double MuscleScale(ESandboxMuscleGroup Group) const;
 	void FollowParams();
-	void PushTuningToControls();
 	void RefreshSolverIsland();
 	void ReleaseIslandRefresh();
 	void UpdateAssistLoad();
@@ -843,8 +845,6 @@ private:
 	void ApplyPose(double BlendS = -1.0);
 	/** Works out the turns added on top of the pose this tick (the flinch's offset) and hands them over. */
 	void UpdatePoseTurns();
-	/** The head held steady (reactions.head_steady_damping): whether the neck's damping was raised last tick, so that a hit drops it at once. */
-	bool bHeadSteadied = false;
 	/** Whether the animation instance holds turns from an earlier tick. */
 	bool bPoseTurnsSet = false;
 	/**
@@ -1152,18 +1152,6 @@ private:
 	 */
 	TUniquePtr<FConstraintInstance> IslandRefresh;
 
-	/**
-	 * The surface of the body's bodies (surface.*): one physical material for the feet and one for the rest, made
-	 * here and given to every body as its override. Held here because nothing else keeps them alive.
-	 */
-	UPROPERTY(Transient)
-	TObjectPtr<UPhysicalMaterial> SurfaceMaterial;
-	UPROPERTY(Transient)
-	TObjectPtr<UPhysicalMaterial> FeetSurfaceMaterial;
-	/** The surface values the bodies have now; nothing is touched while the tuning's are the same. */
-	FSandboxSurfaceTuning AppliedSurface;
-	bool bSurfaceApplied = false;
-	void ApplySurface();
 
 	/** Where the tuning comes from, and the revision of it the controls were last brought up to. */
 	const FSandboxParamStore* Params = nullptr;
@@ -1194,13 +1182,6 @@ private:
 	double RestS = 0.0;
 
 	TArray<FMuscle> Muscles;
-	/** AQ-4: the solver's iteration counts PushTuningToControls last set on every body (position, velocity, projection); -1 none. */
-	int32 PushedIterations[3] = { -1, -1, -1 };
-	/** AQ-4: how many controls PushTuningToControls handed new values in its last pass, and over the run: its passes, those that
-	 *  handed nothing and the controls handed. */
-	int32 LastPushedControls = 0;
-	/** What PushTuningToControls last handed each muscle's and assist's control (Physics Control's types are the source's alone). */
-	TSharedPtr<struct FSandboxPushedControls> PushedData;
 	int32 PushPasses = 0;
 	int32 PushPassesEmpty = 0;
 	int64 PushedControls = 0;
@@ -1371,31 +1352,10 @@ private:
 	FVector FlatFootPoint(int32 Side) const;
 	/** Height of each foot's bone over the lowest point of its sole at Start, standing flat, cm. */
 	double FootStandHeightCm[2] = { 0.0, 0.0 };
-	/**
-	 * The weight torques (FSandboxWeightTorques): what the world pushes each body with is collected from the solver's own
-	 * contacts after every substep, and each tick every muscle whose group has a share is asked for its torque on top of
-	 * its spring. A muscle's drive acts between two bodies of the character: nothing is added to the body as a whole.
-	 */
-	void UpdateWeight(double DeltaTime);
-	/**
-	 * The tone each group has now (stiffness and damping factors), what it goes to, and a level asked for from outside
-	 * until a time (RequestTone). It follows with tone.rise_s up and tone.fall_s down: no strength jumps.
-	 */
-	double ToneStiffness[5] = { 1.0, 1.0, 1.0, 1.0, 1.0 };
-	double ToneDamping[5] = { 1.0, 1.0, 1.0, 1.0, 1.0 };
 	int32 AskedTone = -1;
-	double AskedToneUntilS = 0.0;
 	/** A brace after a hit (tone.brace_*): from when to when. */
 	double BraceFromS = -1.0;
 	double BraceUntilS = -1.0;
-	bool bToneMoving = false;
-	/**
-	 * R4, the arms and the neck (tone.relaxed_joints.*): how far each group's joints are a person's relaxed ones now, 0 to 1,
-	 * following the tone's times; stays 0 while every factor is 1.
-	 */
-	double RelaxShare[5] = { 0.0, 0.0, 0.0, 0.0, 0.0 };
-	/** Follows the level asked for, and hands the controls the strengths while they change. */
-	void UpdateTone(double DeltaTime);
 
 	/**
 	 * N4, the order of reactions (reactions.reflex_delay_s): until when the body moves by mechanics alone after a hit, and
@@ -1479,8 +1439,6 @@ private:
 	/** Gaze (N5): the neck's and the chest's reference rotations in the component, the neck's bone, what it looks at and since when, and the turn now. */
 	FQuat NeckRefRotation = FQuat::Identity;
 	FQuat ChestRefRotation = FQuat::Identity;
-	/** Audit 10 (life.neck_reflex): how far the head is turned from where the target pose has it, both seen from the chest, degrees. */
-	double HeadOffTargetDeg() const;
 	int32 NeckMeshIndex = INDEX_NONE;
 	FName GazeOn;
 	double GazeOnSinceS = 0.0;
@@ -1703,12 +1661,6 @@ private:
 	double LimbWriterAtS[4] = { -1.0, -1.0, -1.0, -1.0 };
 	TSet<FString> LimbWritersLogged;
 
-	/** Hands a muscle's weight torque to its drive. */
-	void GiveWeightTorque(const FMuscle& Muscle);
-	/** Collects the world's pushes of one substep; called by the solver after it. */
-	void AddPushes(double SubstepS);
-	void StartCollectingPushes();
-	void StopCollectingPushes();
 	/** A body of the weight's chain, after the one it hangs on. */
 	struct FWeightBody
 	{
@@ -1722,13 +1674,6 @@ private:
 		double PushSizeN = 0.0;
 	};
 	TArray<FWeightBody> WeightBodies;
-	/** Collected since the last tick, by body instance: the impulse (N*s), and its place times its size (N*s*cm). */
-	TArray<FVector> PushImpulseNs;
-	TArray<FVector> PushMomentNsCm;
-	TArray<double> PushSizeNs;
-	FDelegateHandle PushHandle;
-	/** Each group's share as it is now: it follows the tuning's with the smoothing, and never jumps with a state. */
-	double WeightShareNow[5] = { 0.0, 0.0, 0.0, 0.0, 0.0 };
 	/** The share of the weight the world holds up, smoothed: none in a free fall. */
 	double WeightHeld = 0.0;
 	/** The shift of the centre of pressure that the ankle strategy asks for as torques (balance.ankle_as_torque), cm, with the strategies' lag. */
@@ -1744,25 +1689,8 @@ private:
 	}
 	/** How much of the stagger's hold on the pelvis is given (assist.stagger_hold_after_hit_s; 1 with it off), and its update. */
 	double StaggerHoldShare = 1.0;
-	double StaggerHoldAtS = 0.0;
-	/** bAtOnce: as a state is entered, the share as it is now (a stagger a hit began has its hold from its first frame); else it comes back over assist.stagger_hold_fade_s. */
-	void UpdateStaggerHold(bool bAtOnce);
-	/**
-	 * What the assist wants of an upright body, as the legs and the trunk can give it: the horizontal force on the pelvis
-	 * (N), the torque on the pelvis, the chest and the head together (N*m), and each trunk joint's part of it by muscle.
-	 */
-	void InternalAssist(FVector& OutForceN, FVector& OutTorqueNm, TMap<int32, FVector>& OutJointNm) const;
-	/** The weight's share on each foot and its place under it (weight_legs_by 1), smoothed. */
-	double FootPushN[2] = { 0.0, 0.0 };
-	FVector2D FootPushAt[2] = { FVector2D::ZeroVector, FVector2D::ZeroVector };
 	bool bWeightOn = false;
 
-	/** How much of the swinging leg's own strength is left in a leg that has landed (balance.land_ease_s): 1 at the landing to 0. */
-	double LandShare(FName ChildBone) const;
-	/** How far the muscles have gone over from the strengths they had to those of the fall (balance.fall_ease_s). */
-	double FallEaseShare() const;
-	/** Hands the controls the strengths that go over in time, while they do. */
-	void UpdateStrengthEases();
 	/** The strength each muscle had as the fall began (balance.fall_ease_s): FMuscle's FallFrom*. */
 	bool bFallEaseFromSet = false;
 	/** The rig as the tuning files give it (Tuning.Rig may carry the head of an asset that has one of its own). */
@@ -1947,8 +1875,6 @@ private:
 	/** Decision 441 (reactions.knee_give_bend_deg): the knee's fold as shown, its rise held to the fold's pace, and when it was last shown. */
 	double KneeFoldShown[2] = { 0.0, 0.0 };
 	double KneeFoldAtS = -1.0;
-	/** R4 (assist.internal_hips): each standing leg's share of the upright torque given by the legs, following the floor's push on its foot. */
-	double HipShare[2] = { 0.0, 0.0 };
 	/** Decision 525 (behaviour.look_thing_ns): how fast a thing with weight that no hand holds came at any part, m/s, within the flinch's window, and when. */
 	double LookThingComesMps = 0.0;
 	double LookThingComesS = -1.0e9;
@@ -1968,8 +1894,6 @@ private:
 	bool bLookBlowNextDown = false;
 	/** Decision 533: whether the look due is a lying body's at its struck leg (it may go on while the body lies). */
 	bool bLookBlowLying = false;
-	/** The share of its strength a muscle has left for a knee that gives: 1 (exactly) for every muscle but the hip's and the knee's of a leg that gives now. */
-	double KneeGiveScale(FName ChildBone) const;
 	/** Whether a knee gives now. */
 	bool IsKneeGiving() const;
 	/**

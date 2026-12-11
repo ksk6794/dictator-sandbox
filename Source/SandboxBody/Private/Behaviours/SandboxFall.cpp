@@ -1,4 +1,5 @@
 #include "SandboxFall.h"
+#include "SandboxBodyMuscles.h"
 
 #include "SandboxBodyController.h"
 #include "SandboxCore.h"
@@ -593,7 +594,7 @@ void FSandboxFall::Tick(double DeltaTime)
 	if (CapScale != ArmCapScale)
 	{
 		ArmCapScale = CapScale;
-		Body.PushTuningToControls();
+		Body.PartBodyMuscles->PushTuningToControls();
 	}
 }
 
@@ -625,7 +626,7 @@ void FSandboxFall::End()
 	if (ArmCapScale != 1.0)
 	{
 		ArmCapScale = 1.0;
-		Body.PushTuningToControls();
+		Body.PartBodyMuscles->PushTuningToControls();
 	}
 	UE_LOG(LogSandbox, Display, TEXT("Body controller: R3's fall ends at %.3f s (hands at %.3f and %.3f s)"), Body.ElapsedS, Run.TouchS[0], Run.TouchS[1]);
 }

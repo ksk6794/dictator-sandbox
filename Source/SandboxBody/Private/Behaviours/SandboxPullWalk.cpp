@@ -1,4 +1,5 @@
 #include "SandboxPullWalk.h"
+#include "SandboxBodyMuscles.h"
 #include "SandboxBodyClips.h"
 
 #include "SandboxBodyController.h"
@@ -44,7 +45,7 @@ void FSandboxPullWalk::Update(double DeltaTime)
 	if (bWasOwnLead && !Body.bOwnLead)
 	{
 		// (The legs' muscles have the files' velocity share again: the lead's last push of the controls was the own lead's.)
-		Body.PushTuningToControls();
+		Body.PartBodyMuscles->PushTuningToControls();
 	}
 	if (DeltaTime <= 0.0)
 	{
@@ -427,7 +428,7 @@ void FSandboxPullWalk::Update(double DeltaTime)
 	const FSandboxWalkJoin& Last = Way.Joins.Last();
 	Body.ChainClipPose(WalkSpec.ClipPath(Last.Stop), Last.LeaveS, Last.FromS, true);
 	// (The legs' muscles take the own lead's velocity share now, whatever else the lead's start pushes.)
-	Body.PushTuningToControls();
+	Body.PartBodyMuscles->PushTuningToControls();
 	Run.bActive = true;
 	Run.BegunFromStandS = bWalkFromStanding ? Body.ElapsedS : -1.0;
 	Run.StartPath = Body.ClipHold.Path;

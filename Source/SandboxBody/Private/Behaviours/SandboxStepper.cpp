@@ -1,4 +1,5 @@
 #include "SandboxStepper.h"
+#include "SandboxBodyMuscles.h"
 
 #include "SandboxBodyController.h"
 #include "SandboxRegroup.h"
@@ -486,7 +487,7 @@ void FSandboxStepper::Update(double DeltaTime)
 	// The swing leg stiffens over the swing's ease (Swing.EaseS: balance.step_ease_s, longer for a tilted pelvis), not at once.
 	if (Body.Swing.ElapsedS <= Body.Swing.EaseS + DeltaTime)
 	{
-		Body.PushTuningToControls();
+		Body.PartBodyMuscles->PushTuningToControls();
 	}
 	const FVector LastPoint = Body.Swing.Point;
 	Body.Swing.Across = Across;
@@ -650,7 +651,7 @@ void FSandboxStepper::Update(double DeltaTime)
 		{
 			Body.AnchorFeet(Body.Swing.Side);
 		}
-		Body.PushTuningToControls();
+		Body.PartBodyMuscles->PushTuningToControls();
 		UE_LOG(LogSandbox, Display, TEXT("Body controller: step %d landed at %.3f s, %.1f cm from its target%s"),
 			Record.Number, Body.ElapsedS, FVector::Dist2D(Record.Landed, Record.Target), bTouched ? TEXT("") : TEXT(" (never touched the floor)"));
 	}
@@ -996,7 +997,7 @@ void FSandboxStepper::StartSwing(const FSandboxStepRecord& Plan, const TArray<FV
 	// The other leg carries the body while the foot is in the air.
 	const FVector StancePoint = Body.Placement[Other].Mode != USandboxBodyController::EPlacement::None ? Body.Placement[Other].Point : Body.FlatFootPoint(Other);
 	Body.PlaceFoot(Other, USandboxBodyController::EPlacement::Planted, StancePoint, USandboxBodyController::EFrame::Stance, Limits.StepEaseS);
-	Body.PushTuningToControls();
+	Body.PartBodyMuscles->PushTuningToControls();
 	UE_LOG(LogSandbox, Display, TEXT("Body controller: step %d with %s at %.3f s, %.1f cm toward (%.1f, %.1f)%s%s"),
 		Record.Number, *Record.Foot.ToString(), Body.ElapsedS, (Record.Target - Record.From).Size2D(), Record.Target.X, Record.Target.Y,
 		Record.bReachLimited ? TEXT(", cut to the reach") : TEXT(""),

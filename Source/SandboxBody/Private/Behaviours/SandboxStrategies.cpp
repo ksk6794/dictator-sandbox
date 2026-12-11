@@ -1,4 +1,5 @@
 #include "SandboxStrategies.h"
+#include "SandboxBodyMuscles.h"
 
 #include "SandboxBodyController.h"
 #include "SandboxCore.h"
@@ -118,7 +119,7 @@ void FSandboxStrategies::Update(double DeltaTime)
 		{
 			AnkleIntegralCm = FVector2D::ZeroVector;
 		}
-		const double StiffnessNmPerRad = Body.Tuning.Legs.StiffnessNmPerRad * Body.MuscleScale(ESandboxMuscleGroup::Legs) * Feet;
+		const double StiffnessNmPerRad = Body.Tuning.Legs.StiffnessNmPerRad * Body.PartBodyMuscles->MuscleScale(ESandboxMuscleGroup::Legs) * Feet;
 		if (StiffnessNmPerRad > 0.0)
 		{
 			const FVector2D ShiftM = (FVector2D(Error.X * Limits.AnkleGain, 0.0) + AnkleIntegralCm) * 0.01;
