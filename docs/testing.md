@@ -11863,7 +11863,7 @@ at 40 s, seed 2 lies after ten (and gains 46 J). On the film (`Saved\Films\fr63f
 and half onto the tabletop for half a minute: the worst of what the stand's furniture holds, and the case FR-63's get-up has to
 answer (decision 185, the hands on the furniture). No value of the files' alone mends it (`Saved\Sweeps\fr63lev`, `fr63f591`): `getup.fit_surface`
 0, `getup.turn_away` 0, `getup.turn_front` 0, `getup.roll_way` 1, `getup.stall_s` 1.5 and decision 591 at 1 each leave seeds 1 and 2
-down at 40 s (seed 0 stands but with `turn_front` 0). Each attempt's clip rises while the pelvis stays (30 cm under the clip's by
+down at 40 s (seed 0 stands in all but `turn_front` 0). Each attempt's clip rises while the pelvis stays (30 cm under the clip's by
 1.1 s of it), one foot 60 to 97 cm from its place, neither foot carrying from the floor.
 
 ## The full scorecard on the files, 12 December 2026: the 14 rows outside, each with its account
@@ -11968,3 +11968,12 @@ two others in place of two (`legs_face_20_half_step` and `prop_bat_two_hands_che
 off; `life_felled_from_behind`, its head struck in a fall that a lead of 0.022 s began, and `replay_demo_hands`, a hand's impulse over
 its limit, fail); the whole walk 24. `arm_blend_by_lift` 1: no failure, every hash as before the mend (`Saved\Checks\lift2`). The films
 of decisions 588 and 590 run again with the same hashes. Decision 590's verdict stands.
+
+## The three switches that wait for a yes, together (12 December 2026, 01:30)
+
+Decisions 588, 589 and 591 at their proposed values at once (`balance.arm_blend_by_lift` 1, `behaviour.breath_still_s` 0.5,
+`balance.support_height_upright` 1; `Saved\Checks\three`, `Saved\Natural\three`): the suite 433 of 434, the one failing
+`palm_cover_head_lying`, an arm's first-tick turn 97.8 degrees for its limit 94.1, as with 589 alone (its row says the limit moves to 98
+when it goes on); the push matrix and the knockdowns as the files' verdict lines; the full scorecard 22 within, 13 outside, 16 not
+measured, against the files' 21, 14 and 16 (`full590`): C18 from outside to within (0.0 s), no other verdict changed; C19's share
+7% of 164 attempts, its 3.0 s the same. Together they add up to what each does alone.
