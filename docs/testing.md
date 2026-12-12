@@ -11866,6 +11866,13 @@ answer (decision 185, the hands on the furniture). No value of the files' alone 
 down at 40 s (seed 0 stands in all but `turn_front` 0). Each attempt's clip rises while the pelvis stays (30 cm under the clip's by
 1.1 s of it), one foot 60 to 97 cm from its place, neither foot carrying from the floor.
 
+<!-- removed: getup.turn_other_after_given_up -->
+
+Tried and taken out (12 December, 02:00): after an attempt whose roll was given up, the next turn onto the front over the other
+side whatever the hips' tilt, if `getup.turn_away`'s box finds it clear (a value built and taken out; `Saved\Sweeps\fr63other`): the body
+turns the other way after each give-up and is given up there too (the pelvis 40 to 54 cm from the clip's), and seed 0, which stood
+at 28 s, no longer stands; decision 524's note holds, a body already tipped onto a side does not roll back over its back well.
+
 ## The full scorecard on the files, 12 December 2026: the 14 rows outside, each with its account
 
 `Tools\natural.ps1 -Label full590` on the files at `03770256` (the whole suite read from its run of the same revision, 434 of 434,
