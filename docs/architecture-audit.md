@@ -91,7 +91,7 @@ point of the world, the strict tuning store, the separation of the body and the 
 
 ## 2. The criteria and where the project stands
 
-| # | Criterion | Today |
+| # | Criterion | On 9 December (commit `0584229`) |
 | --- | --- | --- |
 | 1 | A class has one responsibility; a class over 2 000 lines is split | not met: the controller, the runner (`Finish` 2 480 lines), the hand (2 318) |
 | 2 | Behaviours meet through an explicit arbiter and data, not each other's flags | not met: the limbs' arbiter only records who holds a limb |
@@ -314,6 +314,8 @@ CSV rows through a string builder; ring buffers for the stillness window and for
 - The rule of `CLAUDE.md` gains: nothing depends on the harness; the character depends on the body and not on the hands.
 - **Acceptance:** hashes unchanged; a Shipping build of the game compiles and starts the session's scene (no harness module in
   it); `CLAUDE.md`'s Layout and Rules rewritten.
+- **Built** (decision 558): the scenario's spec and stage in `SandboxSession`; the demos and the character spec apart not made,
+  closed (584).
 
 ### AQ-16. The hand split
 
@@ -392,6 +394,8 @@ CSV rows through a string builder; ring buffers for the stillness window and for
   unknown name refused, as today. The table of `Config/Tuning/README.md` is generated from the metadata, its prose a note per row.
 - **Acceptance:** hashes unchanged; the 1 155 hand-written `Visitor` lines gone; a test that a field missing from the files is an
   error; the files unchanged but for booleans written `true` and `false` where the schema says so.
+- **Built in part** (decision 549): a table of declarations, not metadata; switches still written 0 and 1; the README's table not
+  built.
 
 ### AQ-25. The character as a manifest
 
@@ -406,6 +410,7 @@ CSV rows through a string builder; ring buffers for the stillness window and for
 - A scenario file may hold variants (a table of values over one body of events), expanded by the spec. A check refuses a scenario's
   `Sandbox.Tune` equal to the files' value. Poses are kept sparse, an absent value 0.
 - **Acceptance:** hashes unchanged; the scenarios' names unchanged (a variant keeps its name).
+- **Built** (decision 554) but for the variants in one file, closed and not to be made (584).
 
 ### AQ-27. The life of a switch
 
@@ -414,6 +419,7 @@ CSV rows through a string builder; ring buffers for the stillness window and for
   (the stumbles at a run, `balance.clip_stumble` and `balance.clip_stumble_led`, decisions 268 and 395; `fall.aim` and
   `fall.catch_back` by decision 451) and lists the rest for him.
 - **Acceptance:** hashes unchanged; the list in `docs/decisions.md` as a row.
+- **Built** (decisions 552, 584; the rule applied again by 592 and 593).
 
 ### AQ-28. A gate on every commit
 

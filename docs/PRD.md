@@ -352,7 +352,7 @@ As built in M2: shapes come from the stock MetaHuman asset except the feet, whic
 
 Corrected in M3: until then the generated asset had no collision between any two of its bodies (see the M3 section). Now every pair collides except the jointed ones and nine pairs whose shapes overlap in the reference pose, which the spec names: the two thighs, the pelvis and the chest, the lower spine and each thigh, the neck and each collarbone, the two collarbones, the chest and each upper arm.
 
-Masses follow de Leva's 1996 segment fractions, here for an 80 kg male (the table is the design's sixteen bodies; the spec takes 0.8% for each collarbone from the chest and 1.39% for the neck from the head). The design kept every parent-to-child mass ratio under 10, which the joint solver needs; the collarbones of M3 part 2 break it (the chest is 18 times each).
+Masses follow de Leva's 1996 segment fractions, here for an 80 kg male (the table is the design's sixteen bodies; the spec takes 0.8% for each collarbone from the chest and 1.39% for the neck from the head). The design kept every parent-to-child mass ratio under 10, which the joint solver needs; the collarbones of M3 part 2 break it (the chest is 18 times each), and so does the neck of N8 A (the chest is 10.3 times it).
 
 | Body | Share of body mass (%) | Mass (kg) |
 | --- | --- | --- |
