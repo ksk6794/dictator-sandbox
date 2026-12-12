@@ -927,6 +927,12 @@ never run without the owner (CLAUDE.md, "Things that have already bitten").
 
 **Decided, and the work not done**
 
+- The knees giving in a forward fall (`fall.kneel`, at 0 by 596), to do before it is put to him again: the head held up by the neck
+  and the hands out sooner as the body goes down onto its knees, so that the head no longer strikes the floor (with it on, C15 10% of
+  falls by hand and 13% by blows, C16 by hand 0.11 to 0.74 m/s) and C18 is back within 1.0 s (1.04 s in `blow_090`); measured on three
+  seeds and shown on a new film of two halves; on if both hold, left at 0 if not (12 December, his «Запиши это в todo»).
+- The writhe on the floor (`life.writhe`, at 0 by 596): C17 is outside in every pose tried (41 to 49 J gained by the lying body's own
+  muscles against 40), and C17's 40 J was never set by his own word; to be put to him with the film `morphix_five\5_writhe`.
 - The session room's chair made movable, to be taken, pushed and let fall; and a hand brought to a head pressed down: both "after the session" (534).
 - The cover of a struck thigh from the knees, on its limit's edge (388, 390b): measured over the rise on 7 December, the limits hold at
   5 moments of 14; what fails is the fall from the knees itself (the covering hand lands and carries, the head comes down at 2 to 2.6
