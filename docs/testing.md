@@ -11874,6 +11874,10 @@ side whatever the hips' tilt, if `getup.turn_away`'s box finds it clear (a value
 turns the other way after each give-up and is given up there too (the pelvis 40 to 54 cm from the clip's), and seed 0, which stood
 at 28 s, no longer stands; decision 524's note holds, a body already tipped onto a side does not roll back over its back well.
 
+A wider allowance before an attempt is given up (`getup.lost_cm` 55 and 70 for the files' 40; `Saved\Sweeps\fr63lost`, 12 December,
+03:10) does not mend it either: at 55 seed 2 stands at 31.6 s and seed 0, which stood at 28 s, no longer does; at 70 no seed stands in
+40 s, each attempt given up later and further off.
+
 ## The full scorecard on the files, 12 December 2026: the 14 rows outside, each with its account
 
 `Tools\natural.ps1 -Label full590` on the files at `03770256` (the whole suite read from its run of the same revision, 434 of 434,
