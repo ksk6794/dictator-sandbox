@@ -314,8 +314,8 @@ CSV rows through a string builder; ring buffers for the stillness window and for
 - The rule of `CLAUDE.md` gains: nothing depends on the harness; the character depends on the body and not on the hands.
 - **Acceptance:** hashes unchanged; a Shipping build of the game compiles and starts the session's scene (no harness module in
   it); `CLAUDE.md`'s Layout and Rules rewritten.
-- **Built** (decision 558): the scenario's spec and stage in `SandboxSession`; the demos and the character spec apart not made,
-  closed (584).
+- **Built** (decision 558): the scenario's spec and stage in `SandboxSession`; the demos kept in the session by 558; the
+  character spec apart not made, closed (584).
 
 ### AQ-16. The hand split
 
