@@ -11919,6 +11919,9 @@ moments of a push about the support): taken up by decision 591 (below), which le
 trial 43 was not run down: one trial on one seed (the chair's stand alone, `-Only chair`, draws other blows: on the files
 and with `fall.blend` 0 its eight falls all stand, `Saved\Matrix\getup_seeds\t43_files`, `t43_blend0`).
 
+
+Run again at the night's end on `a074f2fb` (12 December, 04:26; `Saved\Natural\final_a074`, after the suite's 434 of 434): 21
+within, 14 outside, 16 not measured, every row's verdict and figure as `full590`'s; the night's later code changed nothing at 0.
 ## The cooked game again (11 December 2026, 23:45)
 
 `Tools\pack-check.ps1` on `6000f400` (its build, a cook of 2 min and the stage, the loose files copied): **PACK OK**, 30 of 31 of the smoke tier pass in the cooked Development game, none
