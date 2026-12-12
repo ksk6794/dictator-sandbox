@@ -11915,6 +11915,9 @@ with the editor's hashes (as ever), two outcomes moved, each moved by a nudge of
 passive body comes to rest at 5.8 s for its limit of 5 (the editor 4.4 s), a passive settling a nudge moves as far. The weekly
 gate's PACK DIFFERS of decision 580's find is gone; `Saved\Pack\last`.
 
+Again on `4bc2f887` (12 December, 01:50; decisions 591 to 593 and the reader's mends in): **PACK OK**, the same 30 of 31,
+`drop_passive` the one failing and moved by a nudge in the editor too, `strike_punch_forearm` passing.
+
 ## Decision 591: the floor last stood on taken from an upright body's feet (12 December 2026, 00:00 to 00:12; built at 0)
 
 Found reading C19 (the section "The full scorecard on the files, 12 December 2026" above): a foot thrown onto the chair or the table
