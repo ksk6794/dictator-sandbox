@@ -11868,7 +11868,7 @@ down at 40 s (seed 0 stands in all but `turn_front` 0). Each attempt's clip rise
 
 <!-- removed: getup.turn_other_after_given_up -->
 
-Tried and taken out (12 December, 02:00): after an attempt whose roll was given up, the next turn onto the front over the other
+Tried and taken out (12 December, 01:50): after an attempt whose roll was given up, the next turn onto the front over the other
 side whatever the hips' tilt, if `getup.turn_away`'s box finds it clear (a value built and taken out; `Saved\Sweeps\fr63other`): the body
 turns the other way after each give-up and is given up there too (the pelvis 40 to 54 cm from the clip's), and seed 0, which stood
 at 28 s, no longer stands; decision 524's note holds, a body already tipped onto a side does not roll back over its back well.
