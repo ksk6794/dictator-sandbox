@@ -75,7 +75,8 @@ def resolve(structs, root, path):
         found = next((m for m in structs.get(struct, []) if m[0] == part), None)
         if not found:
             return None
-        struct, comment = found[1], found[2]
+        # A field of a shared struct (a spring's stiffness) with no comment of its own takes the comment of the member it is in.
+        struct, comment = found[1], found[2] or comment
     return comment
 
 

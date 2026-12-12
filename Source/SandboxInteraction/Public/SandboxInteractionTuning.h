@@ -292,6 +292,7 @@ struct FSandboxToolTuning
 	double ImpulseNs = 0.0;
 	double ImpulseWheelFactor = 0.0;
 
+	/** Drag tool: the spring that pulls the grabbed body's point toward the handle, N/m, its damping time, s, and its force's cap, N. */
 	FSandboxSpringTuning Drag;
 
 	/** The factor one notch of the wheel changes a distance by: a hand's reach, the length of the drag handle. */

@@ -3190,6 +3190,7 @@ struct FSandboxGetUpTuning
 struct FSandboxMotionTuning
 {
 	FString Library;
+	/** A clip's body touches the clip's floor with its lowest point within ContactCm of it, cm, moving slower than ContactMps, m/s. */
 	double ContactCm = 0.0;
 	double ContactMps = 0.0;
 };

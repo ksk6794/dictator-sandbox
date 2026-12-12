@@ -935,8 +935,8 @@ assists, poses, the tone's tables), which are not single values.
 | `getup.arm_pull_scale` | 1.5 | 0 to 5 | yes | R2, step 12 (FR-43; the owner's decisions 19 and 48): what an arm held by a hand does while the body gets up by its clip. ArmAnswer: 0 nothing (bit for bit as before); 1 by the body's state (braced: pulls the arm in; otherwise yields); 2 ... |
 | `getup.arm_pull_in_cm` | 32.9 | 0 to 100 | yes | R2, step 12 (FR-43; the owner's decisions 19 and 48): what an arm held by a hand does while the body gets up by its clip. ArmAnswer: 0 nothing (bit for bit as before); 1 by the body's state (braced: pulls the arm in; otherwise yields); 2 ... |
 | `getup.arm_follow_s` | 0.15 | 0 to 10 | yes | The time over which a held arm's placed hand follows its answer's point (no step at the answer's start or change). s. |
-| `motion.contact_cm` | 3 | 0 to 100 | yes |  |
-| `motion.contact_mps` | 0.3 | 0 to 100 | yes |  |
+| `motion.contact_cm` | 3 | 0 to 100 | yes | A clip's body touches the clip's floor with its lowest point within ContactCm of it, cm, moving slower than ContactMps, m/s. |
+| `motion.contact_mps` | 0.3 | 0 to 100 | yes | A clip's body touches the clip's floor with its lowest point within ContactCm of it, cm, moving slower than ContactMps, m/s. |
 | `effectors.hand.mass_kg` | 1.5 | above 0 to 50 | yes | Mass of the body, kg: the hand and the part of the arm that moves with it. |
 | `effectors.hand.radius_cm` | 4.5 | from 0.5 to 30 | yes | Radius of the collision sphere, cm. Read when the effector is created. |
 | `effectors.hand.stiffness_n_per_m` | 3000 | above 0 to 200000 | yes | Pull toward the target position, N/m. |
@@ -1061,9 +1061,9 @@ assists, poses, the tone's tables), which are not single values.
 | `tools.kick.settle_s` | 0.4 | from 0 to 5 | yes | For how long after a kick the foot keeps its whole strength, s: it comes home at speed and has to be stopped there. |
 | `tools.impulse.impulse_ns` | 30 | above 0 to 1000 | yes | Impulse tool: the impulse a click applies, N*s, and the factor one notch of the wheel changes it by. |
 | `tools.impulse.wheel_factor` | 1.5 | above 1 to 10 | yes | Impulse tool: the impulse a click applies, N*s, and the factor one notch of the wheel changes it by. |
-| `tools.drag.stiffness_n_per_m` | 2000 | above 0 to 200000 | yes |  |
-| `tools.drag.damping_s` | 0.1 | from 0 to 2 |  |  |
-| `tools.drag.max_force_n` | 300 | above 0 to 10000 |  |  |
+| `tools.drag.stiffness_n_per_m` | 2000 | above 0 to 200000 | yes | Drag tool: the spring that pulls the grabbed body's point toward the handle, N/m, its damping time, s, and its force's cap, N. |
+| `tools.drag.damping_s` | 0.1 | from 0 to 2 |  | Drag tool: the spring that pulls the grabbed body's point toward the handle, N/m, its damping time, s, and its force's cap, N. |
+| `tools.drag.max_force_n` | 300 | above 0 to 10000 |  | Drag tool: the spring that pulls the grabbed body's point toward the handle, N/m, its damping time, s, and its force's cap, N. |
 | `tools.wheel_distance_factor` | 1.15 | above 1 to 10 | yes | The factor one notch of the wheel changes a distance by: a hand's reach, the length of the drag handle. |
 | `tools.camera.speed_mps` | 2 | above 0 to 100 | yes | Free camera: speed in m/s, the factor of the "fast" key and degrees turned per count of the mouse. |
 | `tools.camera.fast_factor` | 4 | from 1 to 100 |  | Free camera: speed in m/s, the factor of the "fast" key and degrees turned per count of the mouse. |

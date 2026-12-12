@@ -12061,4 +12061,5 @@ prose) and 404 not; five fields have no comment of their own (`motion.contact_cm
 `tools.drag`). (The 558 of the section above counted the values without a row that names them first; this counts a name anywhere in
 the page.) `Tools\check-links.ps1` runs it with `--check`: a table changed by hand failed it (`LINKS FAIL: ... TUNING VALUES STALE`),
 the table as made passes, and the names of its 1,094 rows are checked against the store like any document's. `PYTHON OK`, 39 scripts.
-No code of the game changed.
+No code of the game changed. (Later, 03:50: the five fields given a comment in their headers, and a field of a shared struct, a
+spring's, takes the comment of the member it is in; every row has its comment now.)
