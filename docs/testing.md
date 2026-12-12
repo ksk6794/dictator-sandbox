@@ -11980,10 +11980,19 @@ measured, against the files' 21, 14 and 16 (`full590`): C18 from outside to with
 
 ## Decision 592: `clip_lead_yield`'s 0 branch deleted (12 December 2026)
 
-<!-- removed: balance.clip_lead_yield clip_lead_yield -->
+<!-- removed: balance.clip_lead_yield clip_lead_yield balance.arm_blend_by_reference arm_blend_by_reference -->
 
 AQ-27: a switch the owner keeps on loses its 0 branch at the next change of its code. The night's mend of the push walk changed the
 line of `FSandboxBodyFeel::Frame` that reads `balance.clip_lead_yield` (on since decision 266, set to 0 by no scenario); the value, its
 field and its README row are gone, and the three places that read it (the hit that ends a lead, the hit a lead answers, a fall or a
 stagger while led) read a lead alone. The suite 434 of 434, every hash as `rev587`'s; the push matrix and the knockdowns as the files'
 verdict lines (`Saved\Checks\d592`); the stand's 150 falls on three seeds every hash as `natural_full590`'s.
+
+## Decision 593: `arm_blend_by_reference`'s switch deleted (12 December 2026)
+
+By the same rule of AQ-27 as decision 592: decision 588 changed the line of the animation's proxy that reads
+`balance.arm_blend_by_reference` (AQ-20's part, on since decision 582, set to 0 by no scenario). The value, its field, the animation's
+setter and the README row are gone; every joint-blended arm takes a near half turn by the way nearer its reference, or by the lift with
+`balance.arm_blend_by_lift`. The suite 434 of 434, every hash as `rev587`'s; the push matrix and the knockdowns as the files' verdict
+lines and the stand's 150 falls every hash as `natural_full590`'s (`Saved\Checks\d593`); decision 588's film's scenario at 1 the same
+hashes as its film.

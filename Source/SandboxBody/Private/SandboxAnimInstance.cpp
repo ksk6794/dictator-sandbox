@@ -12,7 +12,7 @@ namespace
 	constexpr double KneeBentSine = 0.15;
 	// Two turns count as nearly half a turn apart while the product of their quaternions is under this (more than 151 degrees): there the
 	// shorter and the longer way are near enough in length that which is shorter says nothing of which the joint can follow. Fixed: it
-	// marks where the choice (balance.arm_blend_by_reference) is asked, and a joint that turns less is blended as it always was.
+	// marks where the choice of the way (decision 579) is asked, and a joint that turns less is blended as it always was.
 	constexpr double NearHalfTurnDot = 0.25;
 
 	FQuat Blend(const FSandboxPosedBone& Bone, double Weight)
@@ -140,7 +140,7 @@ void FSandboxAnimInstanceProxy::PreUpdate(UAnimInstance* InAnimInstance, float D
 					}
 					Added.bAnatomicHinge = Instance->AnatomicHinge.Contains(Limb.Target.EndMeshBoneIndex);
 					Added.bTwistHold = Instance->ArmTwistHold > 0;
-					Added.bBlendByReference = Instance->bArmBlendByReference;
+					Added.bBlendByReference = true;
 					Added.bBlendByLift = Instance->bArmBlendByLift;
 					Added.TwistHoldWay = Instance->ArmTwistHold;
 				}
@@ -460,7 +460,7 @@ void FSandboxAnimInstanceProxy::PlaceLimbs(FPoseContext& Output) const
 			// is the blend as it always was, bit for bit; the longer one once the two turns have passed each other's opposite.
 			FBlendWay& Way = BlendWays.FindOrAdd(Limb.EndMeshBoneIndex);
 			const bool bGoesOn = Way.Frame >= FrameCount - 1;
-			// The shoulder's turn begun by the way that stays nearer the joint's reference (balance.arm_blend_by_reference): from the pose to a
+			// The shoulder's turn begun by the way that stays nearer the joint's reference (decision 579; a switch until decision 593): from the pose to a
 			// solution nearly half a turn away the two ways are all but as long, and the shorter was taken by the sign of a product near
 			// nothing. A palm laid on the face of a body that lay on its back went from an arm along the body to one before the face, the
 			// two turns 179 degrees apart: one way passed 47 degrees from the shoulder's reference and the arm followed it; the other, taken

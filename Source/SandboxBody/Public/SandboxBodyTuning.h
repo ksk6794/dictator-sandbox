@@ -961,12 +961,6 @@ struct FSandboxBalanceTuning
 	 */
 	double ArmTwistHold = 0.0;
 	/**
-	 * AQ-20's part (decision 579): a placed arm's shoulder, asked to turn from the pose to a solution nearly half a turn away, turned
-	 * by the way whose middle is nearer the joint's reference, chosen once as the blend begins. 0: by the shorter way, whose side the
-	 * sign of a product near nothing chose (a palm laid on the face of a body on its back: the arm caught 40 cm off in one of two runs).
-	 */
-	double ArmBlendByReference = 0.0;
-	/**
 	 * For a body that lies, such a near half turn by the way on which the elbow keeps highest over the floor (sampled at a quarter, a half
 	 * and three quarters of the turn), in place of the reference's (0 or 1). The head's cover and the phase of the breath (11 December 2026):
 	 * the reference's way took the elbow of an arm along the side into the floor and the trunk, the palm 50 cm off the head for 2.4 s.

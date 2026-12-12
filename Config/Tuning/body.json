@@ -757,7 +757,6 @@
     "led_lean_share": 1,
     "leg_anatomic_hinge": 1,
     "arm_twist_hold": 3,
-    "arm_blend_by_reference": 1,
     "arm_blend_by_lift": 0,
     "settle_follow_s": 0.25,
     "follow_time_s": 0.5,

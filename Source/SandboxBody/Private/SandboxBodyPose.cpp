@@ -59,8 +59,6 @@ void FSandboxBodyPose::ApplyPose(double BlendS)
 	// nearer end, which the brace at a wall stands on (fall_wall_side_braces fell with the second way).
 	const int32 TwistHoldWay = FMath::RoundToInt32(Body.Tuning.Balance.ArmTwistHold);
 	Animation->SetArmTwistHold(TwistHoldWay < 3 ? TwistHoldWay : (Body.States.Now == ESandboxBodyState::Lying || Body.States.Now == ESandboxBodyState::GetUp ? 2 : 0));
-	// AQ-20's part (balance.arm_blend_by_reference): a shoulder's near half turn by the way nearer its reference (0: the shorter, as before).
-	Animation->SetArmBlendByReference(Body.Tuning.Balance.ArmBlendByReference > 0.5);
 	// (balance.arm_blend_by_lift) For a body that lies with its front not down, the way that keeps the elbow off the floor instead (0: the
 	// reference's). (Not on its chest: there the higher elbow is over the back, and the cover of a body on its front, breath_front_hit,
 	// never brought both hands in.)

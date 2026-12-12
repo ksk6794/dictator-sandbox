@@ -97,7 +97,7 @@ struct FSandboxLimbTarget
 	bool bTwistHold = false;
 	/** 1: held at the end it was held at; 2: the arc beyond the range laid over the range (balance.arm_twist_hold). */
 	int32 TwistHoldWay = 0;
-	/** A joint-blended arm's shoulder turned from the pose to a solution nearly half a turn away by the way nearer the joint's reference (balance.arm_blend_by_reference). */
+	/** A joint-blended arm's shoulder turned from the pose to a solution nearly half a turn away by the way nearer the joint's reference (decision 579; every joint-blended arm since decision 593). */
 	bool bBlendByReference = false;
 	/**
 	 * Such a near half turn by the way on which the elbow keeps highest over the floor (balance.arm_blend_by_lift), in place of the
@@ -234,8 +234,6 @@ public:
 	/** Audit 10's T16 (balance.arm_twist_hold): every placed arm's twist beyond its range held at one end from frame to frame. */
 	void SetArmTwistHold(int32 Way) { ArmTwistHold = Way; }
 
-	/** AQ-20's part (balance.arm_blend_by_reference): a placed arm's shoulder turned nearly half a turn by the way nearer its reference. */
-	void SetArmBlendByReference(bool bOn) { bArmBlendByReference = bOn; }
 
 	/** The head's cover lying (balance.arm_blend_by_lift): such a near half turn by the way that keeps the elbow highest over the floor. */
 	void SetArmBlendByLift(bool bOn) { bArmBlendByLift = bOn; }
@@ -350,8 +348,6 @@ private:
 	bool bLegAnatomicHinge = false;
 	/** Arms whose twist beyond the range is held at one end (SetArmTwistHold). */
 	int32 ArmTwistHold = 0;
-	/** Arms' shoulders turned nearly half a turn by the way nearer the reference (SetArmBlendByReference). */
-	bool bArmBlendByReference = false;
 	/** Arms' shoulders turned nearly half a turn by the way that keeps the elbow highest (SetArmBlendByLift). */
 	bool bArmBlendByLift = false;
 	TMap<int32, TPair<FSandboxJointLimits, FSandboxJointLimits>> Ranges;
