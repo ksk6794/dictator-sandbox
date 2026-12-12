@@ -12051,3 +12051,14 @@ Decision 549 put the table of `Config/Tuning/README.md` made from the declaratio
 166 by `X(...)` in `SandboxInteractionTuning.cpp`; the README's 573 rows name 519 of them and 54 groups, patterns, states and values
 the code checks itself (`SANDBOX_UNCHECKED`); 558 declared values have no row, their why in the field's comment in the header. No row
 names a value the files lack (`Tools\check-links.ps1` holds every tuning name in the documents to the files). Left open in the status.
+
+## Decision 594: every declared value in a generated table (12 December 2026, 03:40 to 03:55)
+
+AQ-24's last piece. `Tools/python/tuning_values.py` reads the declarations (928 lines of `SandboxBodyValues.inl`, values and
+unchecked ones; 166 of `SandboxInteractionTuning.cpp`), each value in the files and the doc comment of the field it is read into,
+and writes `Config/Tuning/VALUES.md`: 1,094 values, none missing from the files, 690 named in `README.md` in backticks (a row or its
+prose) and 404 not; five fields have no comment of their own (`motion.contact_cm`, `motion.contact_mps` and three of
+`tools.drag`). (The 558 of the section above counted the values without a row that names them first; this counts a name anywhere in
+the page.) `Tools\check-links.ps1` runs it with `--check`: a table changed by hand failed it (`LINKS FAIL: ... TUNING VALUES STALE`),
+the table as made passes, and the names of its 1,094 rows are checked against the store like any document's. `PYTHON OK`, 39 scripts.
+No code of the game changed.

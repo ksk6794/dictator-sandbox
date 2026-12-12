@@ -582,6 +582,10 @@ try {
         if ($page[$countsLine] -ne $want) { & $add $rel ($countsLine + 1) 'decisions' 'the counts line' "the table says: $want" }
     }
     Pop-Location
+    # Decision 594: Config\Tuning\VALUES.md is what Tools\python\tuning_values.py makes of the declarations, the files and the fields'
+    # comments; a value added, changed or removed without running it leaves the table stale.
+    $valuesCheck = (& python -I (Join-Path $PSScriptRoot 'python\tuning_values.py') --check 2>&1 | Out-String).Trim()
+    if ($LASTEXITCODE -ne 0) { & $add 'Config/Tuning/VALUES.md' 0 'tuning' 'the table of values' $valuesCheck }
 } catch {
     Write-Output "LINKS ERROR: $($_.Exception.Message) ($($_.InvocationInfo.PositionMessage))"
     exit 2

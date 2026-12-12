@@ -16,6 +16,10 @@ are four: `body.json` (the character), `poses.json` (the poses the character's m
 `effectors.json` (the player's hands) and `tools.json` (the desktop pawn's tools and, under `tools.headset.*`, the headset's).
 `-Tune` and the console set numbers only; a value that is text (a clip's path) is changed in the files or by `-TuningDir`.
 
+Every declared value, with its range and its field's comment, is listed in [`VALUES.md`](VALUES.md), which
+`Tools/python/tuning_values.py` makes from the declarations (decision 594; run it after a value is added, changed or removed,
+`Tools\check-links.ps1` fails while it is stale). The rows below are the prose: what a value is for and why it stands where it does.
+
 ## Values of the body (`body.json`)
 
 | Name | Unit | Meaning |

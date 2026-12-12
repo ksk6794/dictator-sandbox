@@ -2,12 +2,12 @@
 
 The owner's decisions as they hold today, by theme, drawn from [the register](decisions.md) on 6 December 2026 by his word (decision
 433). The register stays the history and this page changes none of it: no row is reworded, merged or removed, and no decision is taken
-back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 593 (its status table and counts held to the register by `Tools\check-links.ps1` since AQ-31, decision 556); a later decision that changes a rule names the
+back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 594 (its status table and counts held to the register by `Tools\check-links.ps1` since AQ-31, decision 556); a later decision that changes a rule names the
 line it changes, and the line is brought up to it.
 
 A line is one rule: what holds; "By:" the values with today's figures, or the file that holds it; "Decisions:" the rows that give it,
 the latest first. The figures were read in `Config/Tuning`, `Specs`, `Config/HeadsetCVars.txt`, the tools and the scenarios at that
-commit, and brought up to each later decision's since, to decision 593. Where a line and the register or the files disagree, the register and the files hold, and the line is a fault of this page.
+commit, and brought up to each later decision's since, to decision 594. Where a line and the register or the files disagree, the register and the files hold, and the line is a fault of this page.
 The two rows that carry the number 390 are called 390a (the headset's values) and 390b (the side-lying turn kept on `d384_side`); T1
 to T15 are the natural-body track's own decisions, the register's second table. The faster checks keep their own decisions 1 to 13 in
 [`docs/fast-checks.md`](fast-checks.md#owners-decisions); they are not repeated here.
@@ -1062,7 +1062,7 @@ character.
 - **one-off**: a measurement, an order carried out, or a delegation whose window is over; nothing of it binds today.
 - **open**: its question has no answer yet (see [Open](#open)).
 
-Of the register's 594 rows (593 numbers; two rows carry the number 390): 360 in force, 171 revised, 17 turned back, 46 one-off, 0 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
+Of the register's 595 rows (594 numbers; two rows carry the number 390): 361 in force, 171 revised, 17 turned back, 46 one-off, 0 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
 
 | Decision | Date | Theme | Status | What it is |
 | --- | --- | --- | --- | --- |
@@ -1659,6 +1659,7 @@ Of the register's 594 rows (593 numbers; two rows carry the number 390): 360 in 
 | 590 | 12-11 | balance, R4 | in force | R4's way 2 for a push through the pull walk's clips built at 0 (`balance.push_walk`); not to be switched on: a walk's start breaks decision 96's one step; needs clips of a step that catches a shove |
 | 591 | 12-12 | balance, get-up | in force | The floor last stood on taken from an upright body's feet only (`balance.support_height_upright`), built at 0 waiting for the owner's film: C19's share given up 6.7% for 12%, within its 10%; the body at the chair stands |
 | 592 | 12-12 | balance, R4, AQ-27 | in force | The yield of a lead to a hit, on since decision 266, loses its switch and 0 branch with the night's change of its code (AQ-27): a hit always takes a lead; every hash as `rev587` |
+| 594 | 12-12 | tuning, AQ-24 | in force | Every declared value in `Config/Tuning/VALUES.md`, made by `Tools/python/tuning_values.py` from the declarations, the files and the fields' comments; held by `check-links` |
 | 593 | 12-12 | limbs, AQ-20, AQ-27 | in force | The arm's way by the shoulder's reference (on since decision 582) loses its switch and 0 branch with the night's change of its code (AQ-27); every hash as `rev587` |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |

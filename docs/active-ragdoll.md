@@ -285,7 +285,7 @@ and 54, and by decision 105 of 29 November). Every other document points here; w
 [`docs/testing.md`](testing.md).
 
 **Now (12 December 2026): L1 to L8 were done on 1 December (L8, decision 193); the architecture audit's plan is built (stages A
-to D, decisions 541 to 584; but for AQ-24's README table and AQ-32's acceptance, PRD Status); R4 went on, on the new structure** (decisions 573 to 577, 590; what of it is on is listed at the end of
+to D, decisions 541 to 584; but for AQ-32's acceptance, PRD Status; AQ-24's table by decision 594); R4 went on, on the new structure** (decisions 573 to 577, 590; what of it is on is listed at the end of
 [R4](#r4-the-soft-upright-body)). Where each part stands is in [`docs/PRD.md`, Status](PRD.md#status).
 
 **The order from 29 November 2026 (decision 105).** Items 1 to 4 and 6 below are done. Next comes **the living body, L1 to L8** (later: done on 1 December, decision 193)
