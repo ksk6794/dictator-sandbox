@@ -11855,20 +11855,21 @@ as at 0 on the three seeds, the floor last stood on is not what holds it; the ca
 suite (`Saved\Suites\checks_shu1`) and none of the stand's 150 falls on three seeds, with decision 591 at 0 or at 1
 (`natural_full590`, `checks_shu1`), ends with its pelvis over 110 cm, that is on the table.
 
-**On the files' values (12 December, 01:20).** Every run above kept the deleted scenario's own console line (`getup.roll_way` 0,
+**On the files' values (12 December, 01:10 to 01:15).** Every run above kept the deleted scenario's own console line (`getup.roll_way` 0,
 `roll_staged` 0, `roll_s` 2, `getup.rate` 0.75, `life.fall_step` 0); without it, on the files as they are (`Saved\Sweeps\fr63f40`, 40 s,
 seeds 0 to 2) the same blow lays the body over the chair and the table's edge, and its get-ups roll it onto its front there and
 are given up, the pelvis 40 to 53 cm from the clip's: seed 0 stands at its third attempt (28.2 s), seed 1 is still at its fifth
 at 40 s, seed 2 lies after ten (and gains 46 J). On the film (`Saved\Films\fr63f_s1`) the body rolls back and forth over the chair
 and half onto the tabletop for half a minute: the worst of what the stand's furniture holds, and the case FR-63's get-up has to
-answer (decision 185, the hands on the furniture). No value of the files' alone mends it (`Saved\Sweeps\fr63lev`, `fr63f591`): `getup.fit_surface`
-0, `getup.turn_away` 0, `getup.turn_front` 0, `getup.roll_way` 1, `getup.stall_s` 1.5 and decision 591 at 1 each leave seeds 1 and 2
-down at 40 s (seed 0 stands in all but `turn_front` 0). Each attempt's clip rises while the pelvis stays (30 cm under the clip's by
-1.1 s of it), one foot 60 to 97 cm from its place, neither foot carrying from the floor.
+answer (decision 185, the hands on the furniture). No value of the files' alone mends it (`Saved\Sweeps\fr63lev`, `fr63f591`): `getup.turn_away` 0,
+`getup.roll_way` 1 and `getup.stall_s` 1.5 change nothing here (every figure as the files'); `getup.fit_surface` 0, `getup.turn_front`
+0 and decision 591 at 1 leave seeds 1 and 2 down at 40 s (seed 0 stands in all but `turn_front` 0). In the attempts given up the
+clip rises while the pelvis stays (about 25 cm under the clip's by 1.1 s of it, 30 by 1.2 s), one foot 60 to 97 cm from its place,
+neither foot carrying from the floor.
 
 <!-- removed: getup.turn_other_after_given_up -->
 
-Tried and taken out (12 December, 01:50): after an attempt whose roll was given up, the next turn onto the front over the other
+Tried and taken out (12 December, 01:52): after an attempt whose roll was given up, the next turn onto the front over the other
 side whatever the hips' tilt, if `getup.turn_away`'s box finds it clear (a value built and taken out; `Saved\Sweeps\fr63other`): the body
 turns the other way after each give-up and is given up there too (the pelvis 40 to 54 cm from the clip's), and seed 0, which stood
 at 28 s, no longer stands; decision 524's note holds, a body already tipped onto a side does not roll back over its back well.
@@ -12000,8 +12001,8 @@ verdict lines (`Saved\Checks\d592`); the stand's 150 falls on three seeds every 
 
 ## Decision 593: `arm_blend_by_reference`'s switch deleted (12 December 2026)
 
-By the same rule of AQ-27 as decision 592: decision 588 changed the line of the animation's proxy that reads
-`balance.arm_blend_by_reference` (AQ-20's part, on since decision 582, set to 0 by no scenario). The value, its field, the animation's
+By the same rule of AQ-27 as decision 592: decision 588 changed the line of `FSandboxAnimInstanceProxy::PlaceLimbs` that reads
+`balance.arm_blend_by_reference`'s flag (`bBlendByReference`) (AQ-20's part, on since decision 582, set to 0 by no scenario). The value, its field, the animation's
 setter and the README row are gone; every joint-blended arm takes a near half turn by the way nearer its reference, or by the lift with
 `balance.arm_blend_by_lift`. The suite 434 of 434, every hash as `rev587`'s; the push matrix and the knockdowns as the files' verdict
 lines and the stand's 150 falls every hash as `natural_full590`'s (`Saved\Checks\d593`); decision 588's film's scenario at 1 the same

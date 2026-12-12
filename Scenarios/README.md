@@ -98,8 +98,8 @@ ignored, so a misspelt optional key changes nothing and says nothing.
   (`getup.carry_*`) pull every body toward where the clip has it, up to that share; a lead asked for while another leads goes on from
   where that clip had the pelvis; let go, the body is stood anew where it is. The assist's springs are let go by it only with
   `balance.clip_lead_assist_off` (the lead's set of values in `docs/recon/r4/clip_hits.py`); without it a scenario sets them to 0 for the
-  lead and back after it (`docs/recon/r4/clip_led.py`). With `balance.clip_lead_yield` a hit of `balance.clip_lead_drop_ns` or more ends
-  the lead at once and the body is its own (R4 after decision 248; `control.clip_lead_drops`, `control.clip_lead_dropped_s`: how many
+  lead and back after it (`docs/recon/r4/clip_led.py`). A hit of `balance.clip_lead_drop_ns` or more ends
+  the lead at once and the body is its own (R4 after decision 248, always since decision 592; `control.clip_lead_drops`, `control.clip_lead_dropped_s`: how many
   leads a hit or a fall ended and when the first was, -1 none). With `balance.clip_lead_finish` (decision 274) a hit while the clip has a
   foot in the air leaves the lead the share the hit spares and lets it finish that step, and with `balance.clip_lead_finish_to_stop` the
   recorded stop chained after it, first (`control.clip_lead_finishes`, `control.clip_lead_finished_s`: how many hits and when the first was).
@@ -1085,5 +1085,3 @@ nothing, which reads like proof that it makes no difference. `Tools\scenario.ps1
 `trace.json` holds the transforms at each checkpoint for measuring how far two runs drifted apart
 (`Tools\compare-runs.ps1`). Its first checkpoint (`t` = 0, `frame` = -1) is the spawn pose before any physics
 step, so every later one can be read as a displacement from it.
-
-<!-- removed: balance.clip_lead_yield clip_lead_yield -->

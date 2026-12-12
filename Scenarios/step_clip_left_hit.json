@@ -87,5 +87,5 @@
       }
     }
   },
-  "comment": "R4 (decision 245): the step to the left from the left foot (step_clip_left_left), struck 1.0 s into it by a blow of 60 N*s into the chest from the left, the side it steps to: the blow ends the lead at once (balance.clip_lead_yield, decision 266) and the body answers by its own states. docs/recon/r4/clip_steps.py."
+  "comment": "R4 (decision 245): the step to the left from the left foot (step_clip_left_left), struck 1.0 s into it by a blow of 60 N*s into the chest from the left, the side it steps to: the blow ends the lead at once (decision 266; no switch since decision 592) and the body answers by its own states. docs/recon/r4/clip_steps.py."
 }

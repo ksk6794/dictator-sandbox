@@ -84,5 +84,5 @@
       }
     }
   },
-  "comment": "R4 (decision 245): a shove of 60 N*s over 0.1 s into the back 2.0 s into a run led by the sample's clips (decision 248). balance.clip_lead_yield (on since decision 266) gives the body to physics at the shove: thrown forward, it falls onto its hands. docs/recon/r4/clip_hits.py."
+  "comment": "R4 (decision 245): a shove of 60 N*s over 0.1 s into the back 2.0 s into a run led by the sample's clips (decision 248). the yield of a lead to a hit (decision 266; no switch since decision 592) gives the body to physics at the shove: thrown forward, it falls onto its hands. docs/recon/r4/clip_hits.py."
 }

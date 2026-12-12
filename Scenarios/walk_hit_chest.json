@@ -87,5 +87,5 @@
       }
     }
   },
-  "comment": "R4 (decision 245): a blow of 60 N*s into the chest from the front 1.0 s into a walk led by the sample's clips as decision 248 took it (the lead's values set here; nothing of it is on in the files). balance.clip_lead_yield (on since decision 266) gives the body to physics at the blow: it flinches, steps back and stands; at 0 the lead only weakened by the blow's impulse (decision 20) and came back, and the body walked on. docs/recon/r4/clip_hits.py."
+  "comment": "R4 (decision 245): a blow of 60 N*s into the chest from the front 1.0 s into a walk led by the sample's clips as decision 248 took it (the lead's values set here; nothing of it is on in the files). the yield of a lead to a hit (decision 266; no switch since decision 592) gives the body to physics at the blow: it flinches, steps back and stands; at 0 the lead only weakened by the blow's impulse (decision 20) and came back, and the body walked on. docs/recon/r4/clip_hits.py."
 }
