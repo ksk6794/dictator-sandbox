@@ -12095,3 +12095,21 @@ made again from `h6_skin.ps1`, and the answers of 6 December rebuilt from that s
 beside them; the decisions they made are rows 402 to 454). Lost: the pictures, sheets and measured data of those folders (about 5.8
 GB), among them the stronger lids' trial's built files (`lids\t1\content`), a trial the owner did not take. Every path the documents
 name there exists again but that one and `face_fit\run`, which `Tools\head-photo-fit.ps1` writes.
+
+## The runner in files by what they do (12 December 2026, 11:24 to 11:33)
+
+`ScenarioRunnerSubsystem.cpp` (4 570 lines, the largest file of `Source` after AQ-11) cut by what it does, no line of logic changed:
+the run's life, world and tick (823 lines), `ScenarioRunnerFrame.cpp` the frame's sampling (792), `ScenarioRunnerEvents.cpp` the
+events and the tuning files (522), `ScenarioRunnerFinish.cpp` the checks and the result (1 337), `ScenarioRunnerControl.cpp` the
+result's `control` (1 191), and `ScenarioRunnerShared.h` (226) what they share: the fixed figures, the result's helpers (inline, in
+`ScenarioRunnerLocal`) and `FFinishState`. `WriteControlJson`, 1 078 lines in one function, is now ten functions a section
+(`WriteStepsJson` to `WriteContactsJson`), called in the order the sections were written. Each file includes what it uses (13 to 39
+includes fewer than the one file's 59). Held: `suite.ps1 -Baseline runner_split_before` 437 of 437 passed, 0 outcomes and 0
+hashes moved; every scenario's `metrics.json` held to the one before, key by key in its order and value by value: 437 the same but
+for the times of the run (`game_ms`, `physics_step_ms`, `timing`, and the check `max_physics_step_mean_ms`'s value). Unit tests
+128 passed.
+
+The other two remnants named that morning were looked at and left: `SandboxBodyTuning.h` (3 356 lines) is the declarations of
+the tuning's fields with their comments, no class of many duties, and a cut by theme would change no reader; the 25 empty
+`catch {}` of `Tools` each catch a race of processes or files (a process gone before its kill, a marker another process is
+writing) or a fallback whose later step reports the error itself (a scenario's `duration_s` read for the order of a queue).

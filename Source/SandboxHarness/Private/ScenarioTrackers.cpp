@@ -15,8 +15,9 @@
 
 namespace
 {
-	// As the runner's (ScenarioRunnerSubsystem.cpp): a number, and the null a measure that was never taken writes.
-	// Named apart from the runner's Number and Null: both files are compiled in one unity file.
+	// As the runner's (ScenarioRunnerShared.h): a number, and the null a measure that was never taken writes.
+	// Named apart from the runner's Number and Null: the runner's files bring theirs in by a using-directive, and a unity file
+	// compiles them with this one.
 	TSharedPtr<FJsonValue> TrackerNumber(double Value) { return MakeShared<FJsonValueNumber>(Value); }
 	TSharedPtr<FJsonValue> TrackerNull() { return MakeShared<FJsonValueNull>(); }
 }

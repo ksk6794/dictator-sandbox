@@ -141,6 +141,27 @@ private:
 	void WriteRunJson(const FFinishState& S, const TSharedRef<FJsonObject>& Root);
 	void WriteMetricsJson(const FFinishState& S, const TSharedRef<FJsonObject>& Root);
 	void WriteControlJson(const FFinishState& S, const TSharedRef<FJsonObject>& Root);
+	// The sections of "control", in the order WriteControlJson writes them (ScenarioRunnerControl.cpp).
+	/** The assist's load, the steps measured from outside, the controller's recovery steps and the stance. */
+	void WriteStepsJson(const FFinishState& S, const TSharedRef<FJsonObject>& ControlJson);
+	/** The target pose and how well the muscles hold it; the feet the pose was asked to place. */
+	void WritePoseJson(const FFinishState& S, const TSharedRef<FJsonObject>& ControlJson);
+	/** What the body made of what moved near it (N5). */
+	void WritePerceptionJson(const FFinishState& S, const TSharedRef<FJsonObject>& ControlJson);
+	/** The player as the body was told of it, the behaviours' records, the commands and the draws of chance. */
+	void WriteBehaviourJson(const FFinishState& S, const TSharedRef<FJsonObject>& ControlJson);
+	/** The get-ups and what the assist did meanwhile. */
+	void WriteGetUpJson(const FFinishState& S, const TSharedRef<FJsonObject>& ControlJson);
+	/** The motion library and the clips read. */
+	void WriteLibraryJson(const FFinishState& S, const TSharedRef<FJsonObject>& ControlJson);
+	/** The tuning at the end, where it came from, the state timeline and the tuning's changes. */
+	void WriteTuningJson(const FFinishState& S, const TSharedRef<FJsonObject>& ControlJson);
+	/** Balance as the body sensed it, the stagger and where the assist held each body. */
+	void WriteBalanceJson(const FFinishState& S, const TSharedRef<FJsonObject>& ControlJson);
+	/** The fall: when, how long until rest, which way, and what was foreseen. */
+	void WriteFallJson(const FFinishState& S, const TSharedRef<FJsonObject>& ControlJson);
+	/** The hits the body felt and every event it told of. */
+	void WriteContactsJson(const FFinishState& S, const TSharedRef<FJsonObject>& ControlJson);
 	void WriteEffectorsJson(const FFinishState& S, const TSharedRef<FJsonObject>& Root);
 	void WritePropsJson(const TSharedRef<FJsonObject>& Root);
 	void WriteFaceJson(const TSharedRef<FJsonObject>& Root);
