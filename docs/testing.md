@@ -11861,7 +11861,10 @@ seeds 0 to 2) the same blow lays the body over the chair and the table's edge, a
 are given up, the pelvis 40 to 53 cm from the clip's: seed 0 stands at its third attempt (28.2 s), seed 1 is still at its fifth
 at 40 s, seed 2 lies after ten (and gains 46 J). On the film (`Saved\Films\fr63f_s1`) the body rolls back and forth over the chair
 and half onto the tabletop for half a minute: the worst of what the stand's furniture holds, and the case FR-63's get-up has to
-answer (decision 185, the hands on the furniture).
+answer (decision 185, the hands on the furniture). No value of the files' alone mends it (`Saved\Sweeps\fr63lev`, `fr63f591`): `getup.fit_surface`
+0, `getup.turn_away` 0, `getup.turn_front` 0, `getup.roll_way` 1, `getup.stall_s` 1.5 and decision 591 at 1 each leave seeds 1 and 2
+down at 40 s (seed 0 stands but with `turn_front` 0). Each attempt's clip rises while the pelvis stays (30 cm under the clip's by
+1.1 s of it), one foot 60 to 97 cm from its place, neither foot carrying from the floor.
 
 ## The full scorecard on the files, 12 December 2026: the 14 rows outside, each with its account
 
