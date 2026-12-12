@@ -11969,7 +11969,7 @@ off; `life_felled_from_behind`, its head struck in a fall that a lead of 0.022 s
 its limit, fail); the whole walk 24. `arm_blend_by_lift` 1: no failure, every hash as before the mend (`Saved\Checks\lift2`). The films
 of decisions 588 and 590 run again with the same hashes. Decision 590's verdict stands.
 
-## The three switches that wait for a yes, together (12 December 2026, 01:30)
+## The three switches that wait for a yes, together (12 December 2026, 01:24)
 
 Decisions 588, 589 and 591 at their proposed values at once (`balance.arm_blend_by_lift` 1, `behaviour.breath_still_s` 0.5,
 `balance.support_height_upright` 1; `Saved\Checks\three`, `Saved\Natural\three`): the suite 433 of 434, the one failing
