@@ -2,12 +2,12 @@
 
 The owner's decisions as they hold today, by theme, drawn from [the register](decisions.md) on 6 December 2026 by his word (decision
 433). The register stays the history and this page changes none of it: no row is reworded, merged or removed, and no decision is taken
-back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 595 (its status table and counts held to the register by `Tools\check-links.ps1` since AQ-31, decision 556); a later decision that changes a rule names the
+back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 596 (its status table and counts held to the register by `Tools\check-links.ps1` since AQ-31, decision 556); a later decision that changes a rule names the
 line it changes, and the line is brought up to it.
 
 A line is one rule: what holds; "By:" the values with today's figures, or the file that holds it; "Decisions:" the rows that give it,
 the latest first. The figures were read in `Config/Tuning`, `Specs`, `Config/HeadsetCVars.txt`, the tools and the scenarios at that
-commit, and brought up to each later decision's since, to decision 595. Where a line and the register or the files disagree, the register and the files hold, and the line is a fault of this page.
+commit, and brought up to each later decision's since, to decision 596. Where a line and the register or the files disagree, the register and the files hold, and the line is a fault of this page.
 The two rows that carry the number 390 are called 390a (the headset's values) and 390b (the side-lying turn kept on `d384_side`); T1
 to T15 are the natural-body track's own decisions, the register's second table. The faster checks keep their own decisions 1 to 13 in
 [`docs/fast-checks.md`](fast-checks.md#owners-decisions); they are not repeated here.
@@ -138,6 +138,8 @@ before it.
 - The sweep of a loaded lower leg by the hit's sum is built and stays at 0. By: `reactions.sweep_fell_from_ns` 0. Decisions: 231, 228, 224.
 - The knee gives to a blow from behind: a light blow behind the thigh bends the knee and there is no step; a kick under the knee folds it, the hip keeping 70% of its strength and the knee asked to bend 40 degrees while it is weak, so that the body dips and rises again with a step and a short follow (441, on by his yes, 455). By: `reactions.knee_give` 1, `reactions.knee_give_from_ns` 15, `reactions.knee_give_full_ns` 80, `reactions.knee_give_s` 1.2, `reactions.knee_give_weakening` 0.03, `reactions.knee_give_hip` 0.3, `reactions.knee_give_bend_deg` 40. Decisions: 455, 441, 120, 116, 114, 112.
 - A blow of 70 N*s or more from behind at the knee fells the body, and the rule reaches 24.7 cm above and below the knee; it is not narrowed to the knee itself. By: `reactions.knee_fell_from_ns` 70, `reactions.knee_give_reach_cm` 24.7. Decisions: 157, 156, 121, 114, 112.
+- A body whose legs a blow from behind has knocked from under it sinks onto its heels, sits back and lies with its knees up, on by the owner's word on the film `morphix_five\1_knees_knocked`. By: `reactions.knee_fell_pose` 1, `poses.fall_knee`. Decisions: 596.
+- The knees giving in a forward fall, onto the knees and hands (`fall.kneel`), and the writhe of a body felled onto its back (`life.writhe`) are built and stay at 0 until he takes their figures (C15, C16, C18; C17). Decisions: 596.
 
 **Hands to the struck place**
 
@@ -416,6 +418,7 @@ before it.
 
 - The gaze, the anticipation and the guard are at 0 in the files and on only in a session that sees; whether they go on is decided in the owner's next session in the headset, with `-Perception` and without (584). By: `perception.gaze` 0, `perception.anticipate` 0, `perception.guard` 0, `perception.guard_things` 0; `Tools\play.ps1 -Perception`. Decisions: 584, 215, 176.
 - In such a session the guard is graded by the threat's distance: both hands ready before the chest with a fist 80 to 50 cm from the face, before the face with loose half-closed hands from 35 to 18 cm. By: `perception.guard_graded` 1, `perception.guard_ready_far_cm` 80, `perception.guard_ready_near_cm` 50, `perception.guard_face_far_cm` 35, `perception.guard_face_near_cm` 18. Decisions: 215, 214, 203, 187.
+- In such a session a thing seen coming at the head raises both open hands before the face, 38 cm out and 4 cm apart, held 0.3 s after the thing stops coming, on by the owner's word on the film `morphix_five\4_hands_before_face`. By: `perception.guard_graded_things` 1, `perception.guard_graded_things_hold_s` 0.3, `_fore_cm` 38, `_spread_cm` 4. Decisions: 596.
 - The guard with both forearms held out before the face, turned back by the owner, is gone: `perception.guard_both` and its values deleted with their code and its three scenarios (decision 584). Decisions: 584, 187, 176.
 - A hand only near the face is anticipated as a blow, left as it is. By: `perception.anticipate_near` 1. Decisions: 223.
 
@@ -1062,7 +1065,7 @@ character.
 - **one-off**: a measurement, an order carried out, or a delegation whose window is over; nothing of it binds today.
 - **open**: its question has no answer yet (see [Open](#open)).
 
-Of the register's 596 rows (595 numbers; two rows carry the number 390): 362 in force, 171 revised, 17 turned back, 46 one-off, 0 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
+Of the register's 597 rows (596 numbers; two rows carry the number 390): 363 in force, 171 revised, 17 turned back, 46 one-off, 0 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
 
 | Decision | Date | Theme | Status | What it is |
 | --- | --- | --- | --- | --- |
@@ -1659,6 +1662,7 @@ Of the register's 596 rows (595 numbers; two rows carry the number 390): 362 in 
 | 590 | 12-11 | balance, R4 | in force | R4's way 2 for a push through the pull walk's clips built at 0 (`balance.push_walk`); not to be switched on: a walk's start breaks decision 96's one step; needs clips of a step that catches a shove |
 | 591 | 12-12 | balance, get-up | in force | The floor last stood on taken from an upright body's feet only (`balance.support_height_upright`), built at 0 waiting for the owner's film: C19's share given up 6.7% for 12%, within its 10%; the body at the chair stands |
 | 592 | 12-12 | balance, R4, AQ-27 | in force | The yield of a lead to a hit, on since decision 266, loses its switch and 0 branch with the night's change of its code (AQ-27): a hit always takes a lead; every hash as `rev587` |
+| 596 | 12-12 | owner, falls, behaviour | in force | The five Morphix films: legs knocked from under (`reactions.knee_fell_pose`) and both hands before the face against a thing (`perception.guard_graded_things`) on; the kneel and the writhe stay at 0 by their figures; baseline `rev596` |
 | 595 | 12-12 | owner, limbs, behaviour, balance, AQ-32 | in force | The owner's nine answers of 12 December morning: 588, 589 and 591 on in the files (baseline `rev595`); 590 stays at 0; FR-63's get-up at furniture by the hands, built anew; the five Morphix motions merged at 0; the gate cleans `Saved` older than 24 h, AQ-32's limit 80 GB; Saved\Tools' head and outfit folders deleted; the headset later |
 | 594 | 12-12 | tuning, AQ-24 | in force | Every declared value in `Config/Tuning/VALUES.md`, made by `Tools/python/tuning_values.py` from the declarations, the files and the fields' comments; held by `check-links` |
 | 593 | 12-12 | limbs, AQ-20, AQ-27 | in force | The arm's way by the shoulder's reference (on since decision 582) loses its switch and 0 branch with the night's change of its code (AQ-27); every hash as `rev587` |
