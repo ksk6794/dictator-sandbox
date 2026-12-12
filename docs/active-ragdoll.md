@@ -286,7 +286,12 @@ and 54, and by decision 105 of 29 November). Every other document points here; w
 
 **Now (12 December 2026): L1 to L8 were done on 1 December (L8, decision 193); the architecture audit's plan is built (stages A
 to D, decisions 541 to 584; but for AQ-32's acceptance, PRD Status; AQ-24's table by decision 594); R4 went on, on the new structure** (decisions 573 to 577, 590; what of it is on is listed at the end of
-[R4](#r4-the-soft-upright-body)). Where each part stands is in [`docs/PRD.md`, Status](PRD.md#status).
+[R4](#r4-the-soft-upright-body)). **The next part is FR-63, a get-up of the body's own at furniture** (decision 595 (5), 12
+December): pushing off the furniture with the hands, moving clear of it with the legs, then the get-up as usual, behind a switch
+with a film of two halves; it replaces the get-up by a surface deleted by decision 584. The owner's answers of 12 December are on
+(588, 589, 591 by 595; R4's way 2, 590, stays at 0 until there are clips of a step that catches the balance), and of the five
+Morphix motions two are on and two at 0 with their work written (596; [`docs/decisions-today.md`, "Open"](decisions-today.md#open)).
+Where each part stands is in [`docs/PRD.md`, Status](PRD.md#status).
 
 **The order from 29 November 2026 (decision 105).** Items 1 to 4 and 6 below are done. Next comes **the living body, L1 to L8** (later: done on 1 December, decision 193)
 ([its plan](#the-living-body-l1-to-l8)), placed by the owner before item 5: the body is made to read as a living one on film, part
@@ -356,7 +361,10 @@ the owner wants it (decision 54 put R3 before it).
    headset's movement checked without a person in the room with the table (`play.ps1 -Demo -Walk -Room`), a take in the headset that puts
    the player back (decision 86), the session's set switched on; the yank, the pull along and the throws standing, lying and
    rising in the suite, a hand that holds counted as an input of the energy watch (the throws' 40 J), the pull along failing on purpose
-   until R4. Left of item 5: part 4's things in the hand, part 6 in the headset. (On the desktop the slap on Z and the push on X held
+   until R4 (later: the pull walk on, decision 432). Left of item 5: part 4's things in the hand, part 6 in the headset (later:
+   of part 4, the bat, the grip on a handle, throws by physics, a thing's bounce and roll, a thing taken again and caught, the wrist's
+   turn and a thing passed from hand to hand, decisions 495 to 500, and thrown things that hurt, 501 to 506, all on by the owner's
+   word or delegation on 8 December; part 4 stays open in PRD Status until M4's gate). (On the desktop the slap on Z and the push on X held
    are on since decision 225; the punch's wind-up and walking are not built, by that decision and decision 451.) **Since 29 November 2026 it
    comes after the living body (decision 105) and, by the order written for after L8, after the soft body (decision 106), with
    one gate in the headset.**
@@ -381,7 +389,9 @@ the owner wants it (decision 54 put R3 before it).
    look at who struck (decision 92, on: the player's head in a session); R6's fallen body that watches the player (decision 93, on); R6's
    breath (C18, built at 0 for the owner's look, with a delay after the body comes to lie, `behaviour.breath_after_s`). **Since 29
    November 2026:** the holds, the guard and the breath went to L3, L7 and L1; the reactions from recorded clips, the settling and
-   the stirring are dropped until the owner asks (decisions 95 and 102); R7 is put off (decision 103).
+   the stirring are dropped until the owner asks (decisions 95 and 102); R7 is put off (decision 103), and since 1 December placed
+   after the soft body and the rest of M4, before M4b (decision 192); its first try, the carry's spring lowered, measured and not
+   taken (decision 516, 8 December).
 9. **M4b**, the NPC's own actions (walk to a chair and sit, right a chair, get out from under the table), on the soft body and
    led within the budgets R7 leaves (decision 10); it begins with the seated body of FR-53 and takes the commands that are actions
    (FR-52; decision 40). (Since 29 November 2026, decision 106: after the soft body and the rest of M4; R7 comes before it, decision
@@ -772,7 +782,11 @@ One part, one new baseline, because every table moves with it.
   the hold given by the legs, a slower pelvis or softer legs in a stagger takes the hold's place. *Next, in order:* (1) the stance foot
   kept on the floor through a stagger's first step (the push taken by the stance knee and ankle, not a leap); (2) the two steps planned
   as one when the first is cut to the reach (item (1) of the eighth window's list); then the hold at 100 and 75 measured again. (Later: the night of 11 to 12 December took way 2 instead, `balance.push_walk` built at
-  0 and not to be switched on, decision 590; R4's twelve switches at 0 are to be decided first in its plan, 584.)
+  0 and not to be switched on, decision 590; R4's twelve switches at 0 are to be decided first in its plan, 584.) **Where R4 stands,
+  12 December:** items (1) and (2) above are not taken up, way 2 waits for clips of a step that catches the balance (595 (4)), and
+  the twelve switches at 0 (the nine `balance.clip_lead_*`, `own_lead_unload_first`, `lean_hips_level`,
+  `quick_follow_after_needed`) are not yet decided; R4's next step is not set: FR-63 comes first (595 (5)), and the owner places
+  R4's next step.
 
 ### R5. Reactions from recorded people
 
@@ -813,7 +827,8 @@ choice.)
 
 ### R7. Authority down
 
-**Since 29 November 2026 (decision 103): put off** until the owner's word after L8's session in the headset; the world's pull in a
+**Since 1 December 2026 (decision 192): after the soft body and the rest of M4, before M4b** (put off on 29 November by decision
+103 until the owner's word after L8's session in the headset; his word placed it); the world's pull in a
 get-up is not something the eye sees. [L4](#l4-a-struck-part-moves-in-every-state) changes one thing of it now: a hit frees the
 struck part at once.
 
