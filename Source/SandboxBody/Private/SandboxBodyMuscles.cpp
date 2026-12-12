@@ -417,6 +417,11 @@ void FSandboxBodyMuscles::UpdateTone(double DeltaTime)
 		{
 			GoalStiffness = FMath::Lerp(GoalStiffness, Body.Tuning.FallAim.SitLegStiffness, FMath::SmoothStep(0.0, 1.0, Body.FallRunner->Run.SitShare));
 		}
+		// fall.kneel: falling forward, the legs give under the weight as the knees' bend comes in.
+		if (Body.FallRunner->Run.bActive && Body.FallRunner->Run.KneelShare > 0.0 && Group == static_cast<int32>(ESandboxMuscleGroup::Legs))
+		{
+			GoalStiffness = FMath::Lerp(GoalStiffness, GoalStiffness * Body.Tuning.FallAim.KneelLegStiffness, FMath::SmoothStep(0.0, 1.0, Body.FallRunner->Run.KneelShare));
+		}
 		// R3, item c (fall.head): falling, the neck is braced.
 		if (Body.FallRunner->Run.bActive && ((Body.Tuning.FallAim.Head > 0.5 && !Body.FallRunner->Run.bPlainFall) || Body.FallRunner->Run.bCrouch) && Group == static_cast<int32>(ESandboxMuscleGroup::Neck))
 		{

@@ -74,6 +74,8 @@ void FSandboxPerception::Update(double DeltaTime)
 		}
 		// A threat: closing on the head or the trunk fast, with little time left, or held near the face. Only what is noticed.
 		bool bThreat = false;
+		// perception.guard_graded_things: coming at the head now (not only held near it, nor kept a threat while it still closes).
+		bool bHeadComing = false;
 		FSandboxThreatEvent Worst;
 		Worst.TimeToContactS = TNumericLimits<double>::Max();
 		for (const auto& Part : Parts)
@@ -93,6 +95,7 @@ void FSandboxPerception::Update(double DeltaTime)
 			const double MissCm = (Gap + Relative * Along).Size() - Part.RadiusCm - (Thing.RadiusCm > 0.0 ? Thing.RadiusCm : Look.ThingRadiusCm);
 			const bool bOnCourse = MissCm <= 0.0;
 			const bool bComing = bOnCourse && ClosingCmS >= Look.ThreatSpeedMps * 100.0 && TimeS <= Look.ThreatTimeS;
+			bHeadComing = bHeadComing || (bNoticed && Part.bHead && bComing);
 			// Once a threat, it stays one while it still closes in twice the time: a speed or a time on its threshold made one hand many threats.
 			constexpr double KeptTimes = 2.0;
 			const bool bStill = Track.bThreat && bOnCourse && ClosingCmS > 0.0 && TimeS <= KeptTimes * Look.ThreatTimeS;
@@ -108,6 +111,12 @@ void FSandboxPerception::Update(double DeltaTime)
 			}
 		}
 		Track.TimeToContactS = bThreat ? Worst.TimeToContactS : TNumericLimits<double>::Max();
+		// perception.guard_graded_things: a thing coming at the head holds both hands before the face while it comes and a while after.
+		// (Coming, not near nor still closing: a box caught between the raised hands and the face kept them there as long as it lay.)
+		if (Look.GuardGradedThings > 0.5 && bHeadComing && Thing.Kind == ESandboxSeenKind::Thing)
+		{
+			ThingGuardUntilS = Body.ElapsedS + Look.GuardGradedThingsHoldS;
+		}
 		if (bThreat && !Track.bThreat)
 		{
 			Worst.Name = Thing.Name;
@@ -167,6 +176,11 @@ void FSandboxPerception::Update(double DeltaTime)
 		Next.Add(Track);
 	}
 	Body.SeenTracks = MoveTemp(Next);
+	if (Look.GuardGradedThings > 0.5 && Body.ElapsedS < ThingGuardUntilS)
+	{
+		// As a fist at the face: the graded guard's hands go before it at its rise's pace.
+		Body.GradedFistGapCm = 0.0;
+	}
 	if (bAnyInView)
 	{
 		++Body.PerceptionView.SeenFrames;
@@ -358,8 +372,12 @@ void FSandboxPerception::TickGradedGuard(double DeltaTime)
 		// Before the face: at the face's height, but ahead of the chest, not of the head (a head thrown back by a blow put the point above and
 		// behind the shoulder, and the upper arm's target turned over by 173 degrees).
 		const FVector ChestAt = Chest->GetCOMPosition();
-		const FVector FacePoint = FVector(ChestAt.X, ChestAt.Y, Head->GetCOMPosition().Z) + Front * Look.GuardFaceForeCm - FVector::UpVector * Look.GuardFaceDownCm +
-			Left * (Out * Look.GuardFaceSpreadCm);
+		// (perception.guard_graded_things: against a thing, farther ahead and nearer together, a shield before the face; kept while the hands
+		// come down, three of the fall's times, so that the point does not jump back to the fist's on their way.)
+		constexpr double LoweredTimes = 3.0;
+		const bool bThing = Look.GuardGradedThings > 0.5 && Body.ElapsedS < ThingGuardUntilS + LoweredTimes * Look.GuardFallS;
+		const FVector FacePoint = FVector(ChestAt.X, ChestAt.Y, Head->GetCOMPosition().Z) + Front * (bThing ? Look.GuardGradedThingsForeCm : Look.GuardFaceForeCm) -
+			FVector::UpVector * Look.GuardFaceDownCm + Left * (Out * (bThing ? Look.GuardGradedThingsSpreadCm : Look.GuardFaceSpreadCm));
 		// The hand rises from where it hangs (kept in the chest's frame from the moment the guard took the arm) toward the ready point and
 		// on before the face, the placement whole: weighted in part between the hanging arm and the raised one, the arm swung forward and
 		// out first, "reaching" again.

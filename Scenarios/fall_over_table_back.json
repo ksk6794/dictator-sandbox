@@ -1,0 +1,32 @@
+{
+  "name": "fall_over_table_back",
+  "duration_s": 9.0,
+  "body": {
+    "character": "default",
+    "location_cm": [
+      -38,
+      88,
+      0
+    ],
+    "control": "active"
+  },
+  "events": [
+    {
+      "t": 3.0,
+      "type": "impulse",
+      "body": "spine_04",
+      "impulse_ns": 200,
+      "direction": [
+        0,
+        -1,
+        0
+      ]
+    }
+  ],
+  "expect": {
+    "fell": true,
+    "max_joint_stretch_cm": 2.0
+  },
+  "map": "/Game/Generated/Maps/GetUpRoom",
+  "comment": "A push of 200 N*s into the chest from ahead with the table behind: the body falls backward onto the table, slides off its edge and comes down beside its leg (the Morphix comparison, motion 2)."
+}

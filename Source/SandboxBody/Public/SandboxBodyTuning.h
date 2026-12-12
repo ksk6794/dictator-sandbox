@@ -1144,6 +1144,12 @@ struct FSandboxReactionTuning
 	/** With KneeGive: such a blow of this much or more in one contact fells the body, as knockdown_head_ns does for the head (0: never by this rule). N*s. */
 	double KneeFellFromNs = 0.0;
 	/**
+	 * The Morphix comparison (11 December 2026): KneeFellPose 1: a body felled by KneeFellFromNs falls and lies in poses.fall_knee, the
+	 * hips and the knees bent deep, in place of its fall's way's pose: it sinks onto its heels and goes back onto its seat with the knees
+	 * up, as legs taken from under a man do (with fall_forward it went over forward from its feet, straight). 0: the way's pose, as before.
+	 */
+	double KneeFellPose = 0.0;
+	/**
 	 * FR-46 (window 8): a lower leg (the calf or the foot) struck from a side, within 30 degrees of across the trunk, by one blow's sum of
 	 * at least SweepFellFromNs while its foot carries SweepLoadShare of the body's weight or more, is swept from under the body: it falls,
 	 * as FR-64's knee from behind does. 0: never, bit for bit. N*s, share.
@@ -1365,6 +1371,12 @@ struct FSandboxPoseTuning
 	/** Decision 540 (fall.knockout_back): the fall of a knockdown by a blow at the face from ahead, in place of FallBack while it falls. */
 	FSandboxPose FallKnockout;
 	FSandboxPose FallForward;
+	/** reactions.knee_fell_pose: the fall of legs knocked from under the body, in place of the way's pose. */
+	FSandboxPose FallKnee;
+	/** life.writhe: a felled body's writhe to one side (its mirror to the other). */
+	FSandboxPose Writhe;
+	/** fall.kneel: the knees bent under a body falling forward, laid on top of its pose. */
+	FSandboxPose FallKneel;
 	FSandboxPose FallSide;
 	/** Time over which the target goes from the pose held to the pose of the fall. Seconds. */
 	double FallBlendS = 0.0;
@@ -1663,6 +1675,16 @@ struct FSandboxFallAimTuning
 	/** While it sits down, the legs' tone: a factor of the falling legs' stiffness (below 1 the knees give under the weight). */
 	double SitLegStiffness = 0.0;
 	/**
+	 * The Morphix comparison (11 December 2026): Kneel 1: a fall forward, from its run's first tick (at the sign, while the legs still
+	 * step), once the forward share of its way is KneelFrom or more, lays poses.fall_kneel on the pose over KneelBlendS and lets the
+	 * legs give by KneelLegStiffness (a factor of their stiffness): the knees bend under the weight and go to the floor before the
+	 * trunk, the hands catching ahead (the forward fall went over from its feet, straight, and met the floor with the chest). 0: none.
+	 */
+	double Kneel = 0.0;
+	double KneelFrom = 0.0;
+	double KneelBlendS = 0.0;
+	double KneelLegStiffness = 0.0;
+	/**
 	 * R3, item e: 1 turns a fall backward or forward toward a side when there is time (the sensed time to impact at its first tick at
 	 * least TurnMinS): poses.fall_turn, written for a turn to the left, mirrored for the right, laid on top over TurnBlendS; 0 does not.
 	 */
@@ -1843,6 +1865,17 @@ struct FSandboxPerceptionTuning
 	 * Guard and Anticipate (a session with -Perception has both).
 	 */
 	double GuardThings = 0.0;
+	/**
+	 * The Morphix comparison (11 December 2026): GuardGradedThings 1: a thing (not a hand) the body has noticed coming at its head raises
+	 * the graded guard's both hands before the face at once, as a fist at the face would (its gap taken as 0), and keeps them there for
+	 * GuardGradedThingsHoldS after it was last a threat; they come down over GuardFallS. Only with GuardGraded. 0: none. s. Before the
+	 * face for a thing: GuardGradedThingsForeCm ahead of the chest and GuardGradedThingsSpreadCm to each side, in place of the fist's
+	 * GuardFaceForeCm and GuardFaceSpreadCm (with those the hands stood beside the cheeks and a box passed between them). cm.
+	 */
+	double GuardGradedThings = 0.0;
+	double GuardGradedThingsHoldS = 0.0;
+	double GuardGradedThingsForeCm = 0.0;
+	double GuardGradedThingsSpreadCm = 0.0;
 	double GuardReadyFarCm = 0.0;
 	double GuardReadyNearCm = 0.0;
 	double GuardFaceFarCm = 0.0;
@@ -2547,6 +2580,21 @@ struct FSandboxLifeTuning
 	 *  they go over life.lie_rest_blend_s (their damping, 0.2 s, slowed a head's cover begun 0.5 s after lying, and its elbows stood
 	 *  45.26 cm apart for 44.85, over C43's 45). */
 	double SupineArmsYield = 0.0;
+	/**
+	 * The Morphix comparison (11 December 2026): Writhe 1: a body felled by a blow of WritheFromNs or more, once it has lain WritheAfterS,
+	 * draws its knees up and rocks from side to side (poses.writhe and its mirror in turn, a whole rock in WrithePeriodS) for WritheS,
+	 * in and out over WritheBlendS, with muscles of its own on the legs and the trunk (WritheLegsNmPerRad, WritheSpineNmPerRad,
+	 * WritheDampingS) by its weight; once a fall. 0: none. N*s, s, N*m/rad.
+	 */
+	double Writhe = 0.0;
+	double WritheFromNs = 0.0;
+	double WritheAfterS = 0.0;
+	double WritheS = 0.0;
+	double WritheBlendS = 0.0;
+	double WrithePeriodS = 0.0;
+	double WritheLegsNmPerRad = 0.0;
+	double WritheSpineNmPerRad = 0.0;
+	double WritheDampingS = 0.0;
 	/**
 	 * The neck's reflex (theme T2 of the audit: the head lolls to the neck's end stop while the trunk is thrown about). neck_reflex
 	 * 1: on its feet, as the head is turned from where the pose asks it to be, seen from the chest, by more than neck_reflex_from_deg

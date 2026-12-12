@@ -39,6 +39,7 @@
 #include "Behaviours/SandboxBellyHold.h"
 #include "Behaviours/SandboxFaceHold.h"
 #include "Behaviours/SandboxDownLimbs.h"
+#include "Behaviours/SandboxWrithe.h"
 #include "Behaviours/SandboxLieRest.h"
 #include "Behaviours/SandboxIdleLife.h"
 #include "Behaviours/SandboxVary.h"
@@ -555,6 +556,10 @@ void FSandboxBodySetup::MakeBehaviours(bool bAtStart)
 	{
 		Body.SupineArms = static_cast<FSandboxSupineArms*>(Body.Behaviours.Add_GetRef(MakeUnique<FSandboxSupineArms>(Body)).Get());
 	}
+	if (!Body.Writhe && Body.Tuning.Life.Writhe > 0.5)
+	{
+		Body.Writhe = static_cast<FSandboxWrithe*>(Body.Behaviours.Add_GetRef(MakeUnique<FSandboxWrithe>(Body)).Get());
+	}
 	if (!Body.ProneLegs && (Body.Tuning.Life.ProneLegs > 0.5))
 	{
 		Body.ProneLegs = static_cast<FSandboxProneLegs*>(Body.Behaviours.Add_GetRef(MakeUnique<FSandboxProneLegs>(Body)).Get());
@@ -658,7 +663,7 @@ void FSandboxBodySetup::MakeBehaviours(bool bAtStart)
 	// AQ-12: the strength's layers, in the order the push has always laid them (a cover's muscles first; the lie rest's and the
 	// supine arms' less by its share; the offered arm's; the struggle's last). Made again with the behaviours, so a layer made later
 	// by its switch takes its own place.
-	const FSandboxBodyBehaviour* const InOrder[] = { Body.Cover, Body.LieRest, Body.SupineArms, Body.Offer, Body.Struggle };
+	const FSandboxBodyBehaviour* const InOrder[] = { Body.Cover, Body.LieRest, Body.SupineArms, Body.Writhe, Body.Offer, Body.Struggle };
 	Body.ShapeLayers.Reset();
 	for (const FSandboxBodyBehaviour* Layer : InOrder)
 	{

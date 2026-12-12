@@ -17,6 +17,7 @@
 #include "Behaviours/SandboxHurtLeg.h"
 #include "Behaviours/SandboxFaceHold.h"
 #include "Behaviours/SandboxDownLimbs.h"
+#include "Behaviours/SandboxWrithe.h"
 #include "Behaviours/SandboxLieRest.h"
 #include "Behaviours/SandboxVary.h"
 #include "Animation/AnimSequence.h"
@@ -68,6 +69,11 @@ void FSandboxBodyPose::ApplyPose(double BlendS)
 	// with the falling body's soft muscles.
 	// Getting up, the clip's pose lies over this one (SetLayer): under it the body keeps the pose it lay in.
 	const bool bDown = (Body.States.Now == ESandboxBodyState::Falling || Body.States.Now == ESandboxBodyState::Lying || Body.States.Now == ESandboxBodyState::GetUp) && !Body.bHeldUp;
+	// reactions.knee_fell_pose: a fall by the knee is forgotten once the body is up again (only the pose reads it).
+	if (Body.IsUpright() && Body.States.Now != ESandboxBodyState::Falling)
+	{
+		Body.KneeFellS = -1.0;
+	}
 	FSandboxPose Mirror;
 	// Decision 449 (life.prone_legs): the fall's pose with its legs let down; here, so that it outlives the branch that points Pose at it.
 	FSandboxPose Lowered;
@@ -88,6 +94,11 @@ void FSandboxBodyPose::ApplyPose(double BlendS)
 		if (Body.IsKnockoutBackFall())
 		{
 			Pose = &Body.Tuning.Poses.FallKnockout;
+		}
+		// reactions.knee_fell_pose: legs knocked from under it, it sinks onto its heels and goes back onto its seat, knees up.
+		if (Body.Tuning.Reactions.KneeFellPose > 0.5 && Body.KneeFellS >= 0.0)
+		{
+			Pose = &Body.Tuning.Poses.FallKnee;
 		}
 		// Decision 449 (life.prone_legs): come to lie on its front, the fall's hips and knees let down, so that the shins lie.
 		if (Body.ProneLegs && Body.ProneLegs->IsDown())
@@ -324,8 +335,18 @@ void FSandboxBodyPose::UpdatePoseTurns()
 			MergeTurn(Turns, Each.MeshBoneIndex, Each.Turn);
 		}
 	}
+	// The Morphix comparison (life.writhe): a felled body writhing as it lies, knees up, rocking from side to side.
+	if (Body.Writhe && Body.Writhe->Weight() > 0.0)
+	{
+		TArray<FSandboxPoseTurn> Writhing;
+		Body.Writhe->BuildTurns(Writhing);
+		for (const FSandboxPoseTurn& Each : Writhing)
+		{
+			MergeTurn(Turns, Each.MeshBoneIndex, Each.Turn);
+		}
+	}
 	// R3 (items c and e): the head kept off the floor, the sit and the turn, as much of each as is on now.
-	if (Body.FallRunner->Run.HeadShare > 0.0 || Body.FallRunner->Run.SitShare > 0.0 || Body.FallRunner->Run.TurnShare > 0.0 || Body.FallRunner->Run.CrouchShare > 0.0 || Body.FallRunner->Run.PalmIn[0] > 0.0 || Body.FallRunner->Run.PalmIn[1] > 0.0 ||
+	if (Body.FallRunner->Run.HeadShare > 0.0 || Body.FallRunner->Run.SitShare > 0.0 || Body.FallRunner->Run.KneelShare > 0.0 || Body.FallRunner->Run.TurnShare > 0.0 || Body.FallRunner->Run.CrouchShare > 0.0 || Body.FallRunner->Run.PalmIn[0] > 0.0 || Body.FallRunner->Run.PalmIn[1] > 0.0 ||
 		Body.FallStepShare > 0.0)
 	{
 		Body.FallRunner->AddTurns(Turns);
