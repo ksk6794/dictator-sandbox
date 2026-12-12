@@ -630,7 +630,6 @@
     "clip_lead_touch_mps": 0,
     "clip_lead_trunk_upright": 0,
     "clip_lead_assist_off": 1,
-    "clip_lead_yield": 1,
     "clip_lead_drop_ns": 20,
     "lead_trip_ns": 12,
     "clip_lead_lay_facing": 0,

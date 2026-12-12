@@ -11977,3 +11977,13 @@ Decisions 588, 589 and 591 at their proposed values at once (`balance.arm_blend_
 when it goes on); the push matrix and the knockdowns as the files' verdict lines; the full scorecard 22 within, 13 outside, 16 not
 measured, against the files' 21, 14 and 16 (`full590`): C18 from outside to within (0.0 s), no other verdict changed; C19's share
 7% of 164 attempts, its 3.0 s the same. Together they add up to what each does alone.
+
+## Decision 592: `clip_lead_yield`'s 0 branch deleted (12 December 2026)
+
+<!-- removed: balance.clip_lead_yield clip_lead_yield -->
+
+AQ-27: a switch the owner keeps on loses its 0 branch at the next change of its code. The night's mend of the push walk changed the
+line of `FSandboxBodyFeel::Frame` that reads `balance.clip_lead_yield` (on since decision 266, set to 0 by no scenario); the value, its
+field and its README row are gone, and the three places that read it (the hit that ends a lead, the hit a lead answers, a fall or a
+stagger while led) read a lead alone. The suite 434 of 434, every hash as `rev587`'s; the push matrix and the knockdowns as the files'
+verdict lines (`Saved\Checks\d592`); the stand's 150 falls on three seeds every hash as `natural_full590`'s.

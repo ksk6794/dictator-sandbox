@@ -1085,3 +1085,5 @@ nothing, which reads like proof that it makes no difference. `Tools\scenario.ps1
 `trace.json` holds the transforms at each checkpoint for measuring how far two runs drifted apart
 (`Tools\compare-runs.ps1`). Its first checkpoint (`t` = 0, `frame` = -1) is the spawn pose before any physics
 step, so every later one can be read as a displacement from it.
+
+<!-- removed: balance.clip_lead_yield clip_lead_yield -->

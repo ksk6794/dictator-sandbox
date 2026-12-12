@@ -185,13 +185,15 @@ void FSandboxBodyFeel::Frame(double DeltaTime)
 		}
 		EventFeltS = Body.ElapsedS;
 		EventHitNs += HitNs;
-		// R4 after decision 248 (balance.clip_lead_yield): a contact whose hit reaches clip_lead_drop_ns ends a lead before anything below
-		// answers it, so that the knockdowns, the flinch and the balance of this tick are the body's own.
+		// R4 after decision 248 (decision 245's "a hit takes the lead at once"; a switch until decision 592): a contact whose hit, summed as one
+		// contact is told, reaches clip_lead_drop_ns ends a lead before anything below answers it: the clip's pose let go, the carry's share 0
+		// in this tick, so that the knockdowns, the flinch and the balance of this tick are the body's own. A lighter hit is answered within the
+		// lead (getup.hit_frees_*, below).
 		// The contact whose blow a push walk walks off (balance.push_walk) ends the walk it began only by what it brings beyond that blow:
 		// a shove goes on for a few frames after the step was chosen, and a heavier one fells as before.
 		const bool bWalksThisContact = Body.PushWalkContactS >= 0.0 && EventBeganS == Body.PushWalkContactS;
 		const double LeadHitNs = bWalksThisContact ? EventHitNs.Size() - Body.PushWalkContactNs : EventHitNs.Size();
-		if (Body.Tuning.Balance.ClipLeadYield > 0.5 && Body.IsClipLed() && LeadHitNs >= Body.Tuning.Balance.ClipLeadDropNs && (EventHitNs | Felt) > 0.0)
+		if (Body.IsClipLed() && LeadHitNs >= Body.Tuning.Balance.ClipLeadDropNs && (EventHitNs | Felt) > 0.0)
 		{
 			// Decision 274 (balance.clip_lead_finish): the step the clip has under way is finished first, by what the hit leaves of the lead
 			// (once: a lead already finishing is dropped by the next such hit).
@@ -734,8 +736,8 @@ void FSandboxBodyFeel::Frame(double DeltaTime)
 				FadeHitNs += HitNs;
 				if (FadeHitNs.Size() >= Body.Tuning.Thresholds.FlinchImpulseNs && (FadeHitNs | Felt) > 0.0)
 				{
-					// R4 after decision 248 (balance.clip_lead_yield): a hit that a lead answers frees the struck part as a hit in the get-up does.
-					const bool bLeadAnswers = Body.Tuning.Balance.ClipLeadYield > 0.5 && Body.IsClipLed();
+					// R4 after decision 248 (decision 592): a hit that a lead answers frees the struck part as a hit in the get-up does.
+					const bool bLeadAnswers = Body.IsClipLed();
 					const double HitFreeBefore = Body.HitFree;
 					Body.CarryAim->TakeByHit(FadeHitNs.Size(), bLeadAnswers ? TEXT("while a clip leads") : TEXT("as the world's pull fades"), bLeadAnswers ? Body.FrameBone : NAME_None);
 					// (Decision 274: a lead that finishes its step after a hit has the share the hit left it, ClipLead.Share; the struck part is

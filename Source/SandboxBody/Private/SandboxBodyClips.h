@@ -32,7 +32,7 @@ public:
 	void ChainClipPose(const FString& ThenPath, double LeaveS, double FromS, bool bReleaseAtEnd);
 	void ReleaseClipPose();
 	/**
-	 * R4 after decision 248 (balance.clip_lead_yield): the lead ends at once and the body is its own: the carry's share goes to 0 in this tick,
+	 * R4 after decision 248 (decision 592): the lead ends at once and the body is its own: the carry's share goes to 0 in this tick,
 	 * the clip's pose is let go as at a lead's end (ReleaseClipPose: the feet planted where they stand, the assist anchored there), and the
 	 * body judges its balance again in this tick.
 	 */

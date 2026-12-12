@@ -4025,7 +4025,7 @@ void UScenarioRunnerSubsystem::WriteControlJson(const FFinishState& S, const TSh
 				Held->SetNumberField(TEXT("weight"), ClipWeight);
 				ControlJson->SetObjectField(TEXT("clip_pose"), Held);
 			}
-			// R4 after decision 248 (balance.clip_lead_yield): the leads a hit or a fall ended, and when the first was (-1 none).
+			// R4 after decision 248 (decision 592): the leads a hit or a fall ended, and when the first was (-1 none).
 			ControlJson->SetNumberField(TEXT("clip_lead_drops"), Controller->GetClipLeadDrops());
 			ControlJson->SetNumberField(TEXT("clip_lead_dropped_s"), Controller->GetClipLeadDroppedS());
 			// Decision 522 (balance.lead_trip_ns): the leads a thing on the way tripped.

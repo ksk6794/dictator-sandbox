@@ -533,16 +533,7 @@ struct FSandboxBalanceTuning
 	 * left a standing body with no assist to stand by.) 0 or 1.
 	 */
 	double ClipLeadAssistOff = 0.0;
-	/**
-	 * R4 after decision 248 (decision 245's "a hit takes the lead at once"): 1, a contact whose hit, summed as one contact is told
-	 * (FeelFrame), reaches clip_lead_drop_ns ends a lead at once: the clip's pose let go, the carry's share 0 in that tick, and the body judges
-	 * its balance again in the same tick and answers with its own muscles and states (a flinch, a stagger, a fall); a fall or a stagger while
-	 * led ends it too. A lighter hit is answered within the lead: the struck part and its neighbours are let go of the carry whole and come back
-	 * (getup.hit_frees_*), and the rest's share goes by decision 20. 0: every hit takes the share by decision 20 alone and it comes back over
-	 * getup.hit_back_s, the lead going on. A press or a hold takes the carry in proportion either way (getup.hold_*). 0 or 1.
-	 */
-	double ClipLeadYield = 0.0;
-	/** The hit of one contact that ends a lead with clip_lead_yield: a slap is answered within the walk, a blow or a shove is not. N*s. */
+	/** The hit of one contact that ends a lead (decision 592, FSandboxBodyFeel::Frame): a slap is answered within the walk, a blow or a shove is not. N*s. */
 	double ClipLeadDropNs = 0.0;
 	/**
 	 * Decision 522: a led body (a clip's lead, the pull's walk) whose leg or toe runs into a thing with weight, not a light one and not one
@@ -635,7 +626,7 @@ struct FSandboxBalanceTuning
 	 * A hold that is gone: the stop at the next join, at once, walked at the pace the walk had of late, its lead let go once the stop
 	 * only stands (stands_s of the list). The arm the body is held by goes out to the hand as a held arm's of a get-up does
 	 * (getup.arm_yield_scale, arm_reach_cm).
-	 * The lead is any lead's to a hit (clip_lead_yield, clip_lead_finish) and to the hold itself (getup.hold_chain_*, hold_rest_full_n).
+	 * The lead is any lead's to a hit (decision 592, clip_lead_finish) and to the hold itself (getup.hold_chain_*, hold_rest_full_n).
 	 */
 	double PullWalk = 0.0;
 	double PullWalkFromN = 0.0;

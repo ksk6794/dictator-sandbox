@@ -468,9 +468,9 @@ void FSandboxBodyStateFlow::EnterState(ESandboxBodyState NewState, const FString
 // What the state that ends leaves before the change: the lead a fall or a stagger ends, the stagger's hold, the get-up's hands.
 void FSandboxBodyStateFlow::LeaveState(ESandboxBodyState NewState, const FString& Reason)
 {
-	// R4 after decision 248 (balance.clip_lead_yield): a body that falls or staggers while a clip leads is its own (a knockdown by a fist's
+	// R4 after decision 248 (decision 592): a body that falls or staggers while a clip leads is its own (a knockdown by a fist's
 	// speed, a leg swept, a step asked for), the lead ended first.
-	if (Body.Tuning.Balance.ClipLeadYield > 0.5 && Body.IsClipLed() && (NewState == ESandboxBodyState::Falling || NewState == ESandboxBodyState::Stagger))
+	if (Body.IsClipLed() && (NewState == ESandboxBodyState::Falling || NewState == ESandboxBodyState::Stagger))
 	{
 		Body.PartBodyClips->DropClipLead(FString::Printf(TEXT("going to %s: %s"), FSandboxBodyTuning::StateName(NewState), *Reason));
 	}

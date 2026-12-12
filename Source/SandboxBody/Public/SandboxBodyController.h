@@ -320,7 +320,7 @@ public:
 	const FSandboxAuthority& GetAuthority() const { return Authority; }
 	/** Whether a clip asked for from outside leads the body now (SetClipPose with a lead): the world's help is then the lead's budget. */
 	bool IsLedByClip() const { return IsClipLed(); }
-	/** R4 after decision 248 (balance.clip_lead_yield): how many leads a hit or a fall ended, and when the first was (below 0: none). */
+	/** R4 after decision 248 (decision 592): how many leads a hit or a fall ended, and when the first was (below 0: none). */
 	int32 GetClipLeadDrops() const { return ClipLeadDrops; }
 	double GetClipLeadDroppedS() const { return ClipLeadDroppedS; }
 	/** Decision 522 (balance.lead_trip_ns): how many leads a thing on the way tripped. */
