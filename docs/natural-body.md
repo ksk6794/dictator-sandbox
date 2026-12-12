@@ -93,7 +93,7 @@ decision 103, the owner's choice of that afternoon: the step first; the owner's 
 
 C14 to C17 are R3's gates ([`docs/active-ragdoll.md`, R3](active-ragdoll.md#r3-the-fall-as-the-references-drive-it)). R3 was built
 behind switches at 0 and not switched on (decision 58 there; its catch, head, palms and turn are on as L5's landing since
-30 November, decision 174): its variant A brings C15 down (by hand 9% of the scorecard's falls
+30 November, decision 174, its blend, `fall.blend`, since decision 586): its variant A brings C15 down (by hand 9% of the scorecard's falls
 against 55%) but does not meet C16 by hand nor, on a larger set of 96 falls, C14 by hand; the figures are in `docs/testing.md`, "R3".
 **Since 29 November 2026** (decisions 100 and 104): the owner saw A beside today's body on seven falls and saw no softening by the
 arms, so R3's catch was not switched on then; L5 of the living body builds the landing on the hands anew, with C48 and the owner's look as
