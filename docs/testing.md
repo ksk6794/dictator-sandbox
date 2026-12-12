@@ -12007,3 +12007,11 @@ setter and the README row are gone; every joint-blended arm takes a near half tu
 `balance.arm_blend_by_lift`. The suite 434 of 434, every hash as `rev587`'s; the push matrix and the knockdowns as the files' verdict
 lines and the stand's 150 falls every hash as `natural_full590`'s (`Saved\Checks\d593`); decision 588's film's scenario at 1 the same
 hashes as its film.
+
+## AQ-24's table of the README, as it stands (12 December 2026, 02:20)
+
+Decision 549 put the table of `Config/Tuning/README.md` made from the declarations after AQ-31's documents; AQ-31 was built
+(decision 556) and the table was not. Counted on `a30b5f49`: 911 values declared by `SANDBOX_VALUE` in `SandboxBodyValues.inl` and
+166 by `X(...)` in `SandboxInteractionTuning.cpp`; the README's 573 rows name 519 of them and 54 groups, patterns, states and values
+the code checks itself (`SANDBOX_UNCHECKED`); 558 declared values have no row, their why in the field's comment in the header. No row
+names a value the files lack (`Tools\check-links.ps1` holds every tuning name in the documents to the files). Left open in the status.
