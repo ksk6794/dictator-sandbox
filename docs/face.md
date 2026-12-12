@@ -31,7 +31,8 @@ body in F12. A headless run poses the face by its rig when its scenario gives `b
 
 - **The rig poses the face.** `USandboxFaceRigComponent` (`Source/SandboxCharacter/Private/SandboxFaceRigComponent.cpp`) runs the
   MetaHuman's rig (RigLogic, from the face mesh's DNA) for raw controls by name and gives the bones to a native animation
-  instance. It touches no body and nothing a run measures; a headless run makes no face rig.
+  instance. It touches no body and nothing a run measures; a headless run makes no face rig unless its scenario gives
+  `body.face_controls` (as above).
 - **The rig's wrinkle maps reach the skin behind a switch at 0** (F1). The rig has 82 "animated maps", each of 41 twice, for the
   relief and for the colour. The skin's material `M_skin_unified_baked` has one scalar for each of the 41, by the relief's name
   (`head_wm1_normal_head_wm1_blink_L`), and that one drives both. With `face.wrinkle_maps` over 0 the component works the maps out
@@ -84,7 +85,7 @@ head, on today's head with `face.eye_look_up` at 0, and on `SandboxNPC70` (the M
 1. **The edges do not meet (the shape).** The upper lid's edge comes down in a wave. In the middle of the left eye a dark gap
    with the eyeball in it is left at blink 1, and toward the corners the lids run over each other. The lid's wet rim is turned
    outward and shows as a pale glossy ribbon along the eye. **The cause is not proven.** `SandboxNPC70` shuts in a smooth line
-   by the same controls, so it lies in today's head: its lids are the wrap's (`Tools/python/head_lids.py`, the arch of decision
+   by the same controls, so it lies in today's head: its lids are the wrap's (`Tools/python/head_lids.py`, deleted by decision 553, git keeps it; the arch of decision
    292, the skin brought forward of 295), and the closing is the rig's own, made by the cloud for that shape. Which of them
    bends the edge only a trial tells (F4).
 2. **The lid's skin is rubbish where an open eye hides it (proven).** The delivered head had its eyes open, so nothing was ever
@@ -145,7 +146,7 @@ only bound a part. The figures in the parts below are proposals until the owner 
   (decision 302); since decision 390 the headset's runs start with the values of `Config\HeadsetCVars.txt`, while the face's
   look is judged on the desktop's values, and `Tools\frame-budget.ps1` (decision 393) holds the frame after a build of the face.
 - A build of the face needs the head import made again (`Content/HeadImport` is absent by decision 303; the chain is about 6
-  minutes) and, after it, the uniform's cloth (`Tools\outfit-style.ps1 -Steps apply`, decision 307), the grooms' colours
+  minutes) and, after it, `Tools\face-rebuild.ps1` (decision 556), which runs these steps in order: the uniform's cloth (`Tools\outfit-style.ps1 -Steps apply`, decision 307), the grooms' colours
   (`Tools\metahuman-outfit.ps1 -ColorOnly`), both `Tools\hair-style.ps1` specs and the fold's textures on the skin's
   materials (`Tools\face-fold.ps1 -Force`, F3 and F7: export, textures, apply) and the lashes' materials
   (`Tools\metahuman-head.ps1 -Steps lashes -LashesSpec Specs\face\lashes.json`, F5); the lids' corrective,
@@ -723,8 +724,9 @@ lines on by the owner's yes that evening (decision 339), the flush on by the own
 - **Lashes** (F5): the build left them out because the character's lash type was `NONE`; built. The cards are the
   MetaHuman's, laid on its own lid: where this face's fold hangs lower, a few come through it.
 - **The headset.** The scene was over its frame on 4 December 2026 (decision 302). Since decision 390 the headset's runs start
-  with the values of `Config\HeadsetCVars.txt`, and on the stand the frame at the face is under its budget (7.85 ms); it is not
-  yet measured in the headset (`docs/headset-performance.md`). Each part's cost is measured.
+  with the values of `Config\HeadsetCVars.txt`, and on the stand the frame at the face is under its budget (7.85 ms); measured
+  in the headset on 9 December (4.7 ms of the GPU) and on 11 December at SteamVR's 120% (8.18 ms with DLSS, decision 581, 90 a
+  second held; `docs/headset-performance.md`). Each part's cost is measured.
 - **A corrective on joints is not a shape.** The lids' edge has edges of about 2.7 mm (decision 295); a wave finer than the
   mesh cannot be taken out by joints.
 

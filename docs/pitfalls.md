@@ -82,7 +82,8 @@ The entries that spoil a result in any part without a sign, moved whole from `CL
   gave 48 of 50 on seed 1, and 45 and 45 on seeds 2 and 3: on the criterion's edge. A setting is chosen on three
   seeds (`Tools\getup-stand.ps1 -Seed`), and a single failed fall that changes with a setting is no finding.
 - **An engine process takes 1.75 GB.** Fifteen side by side (three stands at once) took 26 GB of 32 and the
-  batch was stopped for want of memory. Nine is the most that run at a time (`Tools\getup-seeds.ps1`).
+  batch was stopped for want of memory. Nine is the most that run at a time, and every start leaves 1.5 GB
+  free (`Test-EngineRoom` in `Tools\SandboxTools\Room.ps1`, which every launcher asks; 1.7 GB at a process's peak, 2.5 GB rendered).
 - **A gate's figure is measured at the gate.** "Under 300 N two bodies of three get up" was measured in step 1 of
   part 7 and carried to the gate; step 2 changed the body's friction and nobody ran the pressed stand again: it
   was one of three. A change to the body is followed by every measurement that a written claim rests on, not only
@@ -94,7 +95,8 @@ The entries that spoil a result in any part without a sign, moved whole from `CL
   for PIX profiling" and "Aftermath enabled"). Every uncommitted change was open; none was lost. The scripts now
   refuse a `-VR` run unless `vrserver` and `vrcompositor` are running, the compositor has been up for 30 s and
   SteamVR's own log says ready or standby (`Get-HeadsetBlocker` in `Tools\SandboxTools\Headset.ps1`), and say when it is
-  standby (nobody wears the headset). **A headset run is
+  standby (nobody wears the headset); a log it cannot read lets the run through, and `SANDBOX_VR_UNCHECKED=1` skips the check,
+  never in unattended work. **A headset run is
   started only when the owner has said, in that message, that the headset is on and SteamVR is up; never in
   unattended work.** Before a run that opens the GPU in unattended work, copy what is not committed
   (`Saved\Backups\backup.ps1`). The dump (`C:\Windows\Minidump`) needs an administrator to read.
@@ -181,7 +183,7 @@ The entries that spoil a result in any part without a sign, moved whole from `CL
   `BodyInstance.bNotifyRigidBodyCollision`, and `FBodyInstance::BuildBodyFilterData` wants both. With the
   bodies' flags alone the character heard of a contact only when the other body asked for events itself, as
   the hands do: every hand scenario passed while the floor, and any prop to come, went unreported. Found
-  in step 5 because the overlay had no foot contacts to draw. `USandboxBodyController::Start` sets both.
+  in step 5 because the overlay had no foot contacts to draw. `FSandboxBodySetup::StartBody` (from `USandboxBodyController::Start`) sets both.
 - **A body spawned in the middle of a frame is ticked in that frame, before its mesh has a pose.** The
   session's reset does that: the new character's controller ran with no bone transforms to take the muscles'
   targets from, and Physics Control logged 30 warnings ("Failed to find bone data", two per muscle) that no
@@ -204,20 +206,20 @@ The entries that spoil a result in any part without a sign, moved whole from `CL
   and the hands have the engine's 0.7 and 0.3: `surface.friction` 0.3 is 0.5 on the floor, and under the average
   no value of the body gives less than 0.35. A material's "override combine mode" flags are read by nothing. What
   the floor gives is measured (`Tools\surface-friction.ps1`), and a new value of a material reaches the solver
-  only through `FChaosEngineInterface::UpdateMaterial` (`USandboxBodyController::ApplySurface`).
+  only through `FChaosEngineInterface::UpdateMaterial` (`FSandboxBodyMuscles::ApplySurface`).
 - **A passive body keeps the engine's default surface.** The surface values are the controller's; `drop_*` and
   `impulse_passive` slide and bounce on 0.7 and 0.3.
 - **A skeletal mesh answers an overlap query as one thing.** `FOverlapResult::ItemIndex`, by the engine's own
   comment the body's index, came back -1 from `OverlapMultiByObjectType`. To learn which body of a character is
-  near, ask each (`SandboxShapes::OverlapTest`: the engine's `FBodyInstance::OverlapTest` over the shapes that collide), as `USandboxEffectorComponent::FindGrabbable` and the runner's
-  hand probe do.
+  near, ask each (`SandboxShapes::OverlapTest`: the engine's `FBodyInstance::OverlapTest` over the shapes that collide), as the runner's hand probe does
+  (`USandboxEffectorComponent::FindGrabbable` takes the nearest by `SandboxShapes::SquaredDistanceToBody`).
 - **A joint's "force" from the engine is its impulse over the last substep of the frame** (`FConstraintInstance::
   GetConstraintForce`): divide by the substep. Calibrated on a hand that drags at a steady 231 N of its spring
   (124 kg*cm/s at 180 Hz). A comment in the solver speaks of force times the step squared; the number does not. And a
   largest force read once a frame misses a jolt in the first of two substeps.
 - **A contact event has one point of the contact, the nearest, with the impulse of all of them.** A foot's centre of
   pressure made from the events' points lay 8.6 cm behind the body's centre of mass. Where a force goes through is in
-  the solver's manifold points with their own impulses, after each substep (`FNaturalMeasures::AddPressure`); the last
+  the solver's manifold points with their own impulses, after each substep (`FNaturalPressureTap::Add`); the last
   substep alone will not do either.
 - **The solver moves the bodies after its drives.** Joint projection and unfinished iterations turn a joint by 0.2 to 0.35
   degrees after the drive has acted, so a torque worked out from the spring law is off by about 0.005 rad times the
@@ -407,11 +409,12 @@ The entries that spoil a result in any part without a sign, moved whole from `CL
 - **The stand draws a trial again when its body never comes down to the floor, and that hides a body that stands up from a
   table.** `Tools\getup-stand.ps1` keeps a trial only if `metrics.fell` (the pelvis down near the floor); a body thrown onto the
   tabletop that gets up from there (FR-63, `getup.over_surface`; since decision 213 by `getup.table_palms`, and
-  `getup.over_surface` is 0 since decision 185 of 1 December; noted 3 December 2026) never is, so its trial is drawn again and every later trial of
+  `getup.over_surface`, 0 since decision 185 of 1 December, went with its code by decision 584; noted 3 December 2026) never is, so its trial is drawn again and every later trial of
   the seed is reshuffled. A switch that changes what happens at the table then moves the stand's count by three or four first
   attempts either way while the table itself got better (the seventh window: 133 and 137 first attempts on the same values; the
   table's 48 falls run as fixed files gave 43 at the first attempt for 32). Measure such a change on the stand's scenario files as
-  they are (`Saved\Matrix\getup_seeds\<label>\seed_N\scenarios`, through `Tools\sweep.ps1 -Files`), and judge the stand on six seeds.
+  they are (`Saved\Matrix\getup_seeds\<label>\seed_N\scenarios`, through `Tools\sweep.ps1 -Files`), and judge the stand on six seeds
+  for a change of the table (the three of the rule are not enough there).
 - **A rendered run's bones hash moves between builds and between runs of one build, through the fingers.** In the audit of 3 December 2026
   `bench.ps1 -Hashes` held 1950 of 1951 runs and files, the one `scenario-shot` (the rendered `hit_chest_200_falls`): bodies
   `ed0cef06` as before, bones `e15a4382` for `56f943c3`. Building each commit's Source in place, one comment line added at the
@@ -564,7 +567,7 @@ The entries that spoil a result in any part without a sign, moved whole from `CL
   at 4.4 cm, the body steps, and the cell is judged by how its feet shuffle.
 - **A glide that is cut short has to be gone on from where it was cut.** `PlaceFoot` without `bFromLast` starts a change of
   frame from the frame the leg was going to, not from the one it was last solved in: 21 cm, 27 degrees of the thigh in one
-  frame after a lift. Repaired by `balance.lift_smooth` (on since 26 November 2026; `docs/natural-body.md`, decision 13).
+  frame after a lift. Repaired by `balance.lift_smooth` (on since 26 November 2026; the natural-body track's decision 13 in `docs/decisions.md`).
 - **What held the head back from turning was the world.** "A slap does not turn the head because the neck is stiff and the head
   round" was written on 25 November; over necks of 40 down to 1 N*m/rad the turn went from 6 to 15 degrees only. The assist's hold
   on the head (10 N*m/rad, 0.2 s: a damper of 2 N*m*s/rad on 0.02 kg*m2) took most of it. When a figure hardly moves with the
@@ -839,11 +842,12 @@ The entries that spoil a result in any part without a sign, moved whole from `CL
   standing pelvis is turned from the character's facing by how its feet stand (the neutral starts' by 15.6 degrees, the left foot 43 cm
   ahead; the relaxed walk's, which the owner took, by 7.7), so every led clip went that far off its way and a step to the left went 15.6
   degrees off (R4's steps every way, 3 December 2026). A clip's facing is +y of its root; the body's is +y of the mesh at Start turned by
-  its feet (`balance.clip_lead_lay_facing`). Read the log's "turned by" before trusting where a led clip goes.
+  its feet (`balance.clip_lead_lay_facing`, 0 in the files, on decision 552's list of switches at 0). Read the log's "turned by" before trusting where a led clip goes.
 - **A foot held where the body stands is dragged by its own leg led elsewhere.** `clip_lead_feet_own` holds a planted foot's carry target
   where the body's foot is; the calf and the thigh above it were still led to where the clip has them, 20 to 40 cm away when the clip's
   stance is not the body's, and pulled the foot along the floor (the neutral starts slid a foot 14 to 25 cm in their first 0.3 s). Move a
-  held part's neighbours with it (`clip_lead_legs_own`), or the hold holds nothing.
+  held part's neighbours with it (`clip_lead_legs_own`; it and `clip_lead_feet_own` are 0 in the files, on decision 552's list), or
+  the hold holds nothing.
 - **A pointer into the controller's map of clips does not live past the next clip read.** `Clips` is a `TMap`; reading another clip
   may move every one in it. The old choice of a get-up kept the pointer of its best clip while it read the others (it never showed:
   every hash is the same with it found again by its path, R2's step 8). Keep a clip's key, and find it again after any read.
@@ -923,7 +927,7 @@ The entries that spoil a result in any part without a sign, moved whole from `CL
   hands touched. A cap on the arms' torque bounds it (`fall.catch_max_torque_scale` 0.4: 40 J when this was found; 0.35 in the files now), a softer landing does not.
   Read when the gain peaks before deciding what it is.
 
-- **A scenario that switches settings on for itself films a body that is not today's.** `getup_one_foot_stands` keeps the roll onto the
+- **A scenario that switches settings on for itself films a body that is not today's.** `getup_one_foot_stands` (deleted by decision 584) kept the roll onto the
   front and the pace of before decisions 195 and 196 (its case needs them); filmed as "the body by the chair" for decision 201, both halves
   showed a get-up the owner had already turned down, and the owner judged the film by it ("a wooden body"). Before a scenario's film goes
   to the owner, read its `console` events for `Sandbox.Tune`, or take the case from the stand on today's files.
@@ -1055,15 +1059,17 @@ The entries that spoil a result in any part without a sign, moved whole from `CL
 
 - **`-nohmd` does not stop the OpenXR plugin from creating an OpenXR instance at start-up.** With SteamVR
   as the runtime and no headset on, that call took 26 s per launch and ended in "Instance is not viable".
-  So every tool launch passes `-nohmd -DisablePlugins=OpenXR` (`Invoke-Editor` in `Tools\SandboxTools\Engine.ps1`); a VR
+  So every tool launch through `Invoke-Editor` (`Tools\SandboxTools\Engine.ps1`) passes `-nohmd -DisablePlugins=OpenXR`;
+  `pack-check.ps1` and `ship-check.ps1` start the cooked game themselves without `-DisablePlugins=OpenXR` (the first with `-nohmd`); a VR
   run must leave both out. The plugin stays enabled in the `.uproject`.
 - **Do not switch anti-aliasing back to TSR for VR.** At the headset's render target it cost 8.5 ms by
   itself and halved the frame rate. Renderer experiments go through `Tools\scenario.ps1 -VR -CVars "a=1,b=2"`,
   and every rendered run records the deciding console variables in `metrics.json` (`renderer`).
 - **With a fixed timestep the engine does not limit the frame rate.** An interactive session would run as
-  fast as the machine allows. `USandboxPlaySubsystem::HoldFrameRate` waits each frame out; it is the one
-  place in the session that reads the clock (the runner and the queue read it only to measure and to time out), and it must
-  stay outside simulation code.
+  fast as the machine allows. `USandboxPlaySubsystem::HoldFrameRate` waits each frame out off the headset; in a
+  headset the runtime paces the frames and `ChooseFrameSteps` (decision 567) reads the clock to make a frame one or two steps. These are
+  the places in the session that read the clock (the runner and the queue read it only to measure and to time out); neither decides
+  what happens in a step, and both must stay outside simulation code.
 - **The suite starts every body before the world's first tick; only the session starts one in a running world.** With AQ-20's split
   (decision 582) a body put back in the middle of a session pushed its muscles in the frame it was made, after its mesh's tick but
   with no pose of the mesh yet: Physics Control warned 38 times and `play.ps1 -Smoke` failed while all 440 scenarios passed with the
@@ -1095,7 +1101,9 @@ The entries that spoil a result in any part without a sign, moved whole from `CL
 - **Without a mapping context given to it before the session begins, the OpenXR plugin makes an action of every
   controller key** (`BuildLegacyActions`) and sends them as ordinary key events: that is how the squeeze reaches
   the player's input here (`FSandboxXRControllers::ReadSqueeze`). Such events go through the window's focus, as
-  a keyboard's do, and the plugin logs a deprecation warning at every start.
+  a keyboard's do, and the plugin logs a deprecation warning at every start. (So until decision 568: since then
+  `FSandboxXRActions` hands the runtime its mapping before the session begins, `tools.headset.xr_actions` 1; `ReadSqueeze`
+  reads keys only where a runtime bound its actions earlier.)
 - **OpenXR Toolkit (`XR_APILAYER_MBUCCHIA_toolkit`), an API layer installed on this machine, crashed the session
   in the headset 7 s after its start** (an access violation in its DLL, called from the D3D12 RHI), though M1's
   headset scenarios had run with it. `Invoke-Editor -VR` sets the variable its manifest names
@@ -1372,7 +1380,7 @@ The entries that spoil a result in any part without a sign, moved whole from `CL
   saved; the scripts now refuse the default character unless `-DressDefault` names it.
 - **The plugin's conform folds a head it was not made for.** (2 December 2026, head replacement.) `conform` on the freelancer's head
   (a sculpt of 181 thousand vertices, its own topology) folded the nose into a cone and shrank the ears whatever the iterations: the
-  face is fitted instead to the MetaHuman's own skin wrapped onto the head in Blender (`Tools\python\head_wrap.py`) and given by
+  face is fitted instead to the MetaHuman's own skin wrapped onto the head in Blender (`Tools\python\head_wrap.py`, deleted by decision 553, git keeps it) and given by
   `import_from_template` with its vertices matched by UVs (`metahuman-head.ps1 -Steps template`). In Python the parameters are spelled
   `match_vertices_by_u_vs` and `unreal.MetaHumanAlignmentOptions.NONE` (not `match_vertices_by_uvs`, not `AlignmentOptions`), and the
   call returns an `unreal.ImportErrorCode`, not an exception. The face rig of the character it was copied from stays on a fitted face
@@ -1381,14 +1389,14 @@ The entries that spoil a result in any part without a sign, moved whole from `CL
   lids meet the lid or the eyeball by chance, and the target's eye openings are holes: the fitted lids were jagged and thin and
   the opening missed the head's by 15 degrees about the eyeball, and only the owner's eye on a close picture saw it. Measure the
   opening about the eyeball's centre on both meshes, and carry the MetaHuman's own lids onto the new eyeball
-  (`Tools\python\head_lids.py`).
+  (`Tools\python\head_lids.py`, deleted by decision 553, git keeps it).
 - **The eye opening about the eyeball's centre is not the one the camera sees.** (2 December 2026.) The MetaHuman's lid edge is
   thick and stands off the eyeball: matched to 0.5 degrees about the centre, the opening seen from the front was a fifth larger than
   the delivery's, taller, with a blunt inner corner, and the face looked less like it. Measure the opening as the front sees it
-  (rays straight back, the eyeball before the skin) on both heads (`Tools\python\head_lids.py`, its front pass).
+  (rays straight back, the eyeball before the skin) on both heads (`Tools\python\head_lids.py`, its front pass; deleted by decision 553).
 - **A colour map made by a generator can carry a pattern that no normal map shows.** (2 December 2026.) The delivered head's
   BaseColor (made with Meshy AI) has cells some 3 mm across, as of a reptile's skin, with light baked in; at 2048 and from afar
-  it reads as skin, close up as scales. Look at a close picture of the colour alone (`head_bake.py colour_detail` softens it).
+  it reads as skin, close up as scales. Look at a close picture of the colour alone (`head_bake.py colour_detail` softened it; deleted by decision 553, git keeps it).
 - **A groom's colour from Blender arrives only per point, in three components, and turned.** (2 December 2026.) Unreal's groom
   builder reads `groom_color` from the points (a value a strand is kept and not used), its Alembic importer reads attributes of
   one, two or three components and drops Blender's colour type (RGBA) without a word, and Blender's Alembic export turns every
@@ -1428,7 +1436,7 @@ The entries that spoil a result in any part without a sign, moved whole from `CL
   face's own textures go in as the character's texture overrides (`metahuman-head.ps1 -Steps skin`) and the build bakes them; the
   built textures and face mesh are read back with `-Steps texout`.
 - **A scene capture in an unattended editor renders black.** Pictures of a face for the tracker are rendered in Blender
-  (`Tools\python\head_track_render.py`) and read by the editor's tracker, not captured in the editor.
+  (`Tools\python\head_track_render.py`, deleted by decision 553, git keeps it) and read by the editor's tracker, not captured in the editor.
 - **The conforming calls refuse a built mesh.** `get_mesh_for_body_conforming_from_template` returns `INVALID_INPUT_DATA` and garbage
   for the assembled body mesh (an optimised LOD 0 of 6 to 8 thousand vertices against the model's 30455), by index and by UVs alike: a
   part of another body (a foot) cannot be put on a preset that way.

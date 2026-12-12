@@ -5,7 +5,7 @@ Planned on 5 December 2026 after the audit of the GPU's frame (the owner: "вм�
 source are in [`docs/testing.md`, "The headset's frame taken apart"](testing.md#the-headsets-frame-taken-apart-5-december-2026-1635-to-1805);
 this page is the plan alone. **On since decision 390 (5 December, the owner: "Сегодня все оптимизации которые очевидны"),
 for the headset's runs only and before his look in the headset: step 1 and one shadow for the whole character
-(`Config\HeadsetCVars.txt`). Measured in the headset on 9 December 2026: 4.7 ms of the GPU a frame for 8.3 without it, 90 frames
+(`Config\HeadsetCVars.txt`, which since decision 581 also holds DLSS, preset E at 77%). Measured in the headset on 9 December 2026: 4.7 ms of the GPU a frame for 8.3 without it, 90 frames
 a second held; the lenses' mask (decision 538) given to the engine and saving 0 to 0.3 ms ([`docs/testing.md`](testing.md#the-headsets-frame-in-the-headset-9-december-2026)).**
 
 ## Where things stand
@@ -74,8 +74,7 @@ The figures are the stand's, far / at the face / the session's scene; the headse
    corners of each eye are shaded for nothing. It still said so on 1 December: SteamVR lists the extension and answers
    the plugin's one question, on the first frame, with no triangles; the plugin asks again only if the runtime says the
    mask changed, and logs nothing when that works. A run in the headset now says it: `xr.hidden_area_mesh` in
-   `metrics.json`, and the headset's line of `Tools\scenario.ps1`. If it is false, the share of the view the mask would
-   take is measured before anything is built. Its saving is not in the table.
+   `metrics.json`, and the headset's line of `Tools\scenario.ps1`. Measured and built since: D2 below (decision 538).
 5. **Reserve: the target at 80%.**
 
 ## How a step is tried in the headset
@@ -102,7 +101,7 @@ run prints the values it ran with ("the headset plan's values").
 
 Asked by the owner on 5 December 2026 ("глубокую оптимизацию... GPU и VRAM без существенного снижения качества видео").
 The figures are [`docs/testing.md`'s](testing.md#the-headsets-frame-memory-on-the-card-and-the-internal-size-5-december-2026-1847-to-1901);
-nothing below is on. After decision 390 the stand's frame at the face is 7.85 ms: the hair 2.3, everything that is paid
+D1 is built; D2, D7 and D8 are on (decisions 538, 537, 581); D3 is built and off; D4, D5 and D6 are not built. After decision 390 the stand's frame at the face is 7.85 ms: the hair 2.3, everything that is paid
 per pixel whatever is in view about 4.5, the character's shadow 0.3. So two things are left worth the work: **fewer
 pixels shaded, and the hair**. Memory is not a limit (4.7 GB of the card's 16) and goes down with the pixels.
 
@@ -110,29 +109,29 @@ pixels shaded, and the hair**. Memory is not a limit (4.7 GB of the card's 16) a
 | --- | --- | --- | --- | --- |
 | D1, **built** (`Tools\frame-budget.ps1`, decision 393) | **A budget that is checked.** The stand into `Tools\` as a tool with a verdict: the frame far, at the face and in the session's scene, and the memory, against limits, run after every change to the character, the room or the renderer | nothing by itself: it keeps what is won. The hair's 4.6 ms came in unseen between M1 and December | none | no headset |
 | D2, **built, on, seen in the headset on 9 December: the mask taken, 22.5% of each eye, 0 to 0.3 ms saved** (decision 538; its measurement `Tools\lens-mask.ps1`) | **The lenses' hidden area.** SteamVR gave the plugin no mask. The plugin asks for the visible area first and the hidden one only if the visible one came, and gives both up when either is missing; `Source/SandboxXR` sits between it and the runtime: the runtime's hidden area with the whole view as the visible one where the runtime has none, a word to the engine when a mask comes later, and the log of what the runtime answered with the hidden share (printed by `Tools\scenario.ps1 -VR`); every headset's own mask, from its runtime. A runtime with no mask at all is left as it is (`sandbox.XR.VisibilityMask` 0: the runtime's answers as they are) | every pass loses the corners: by other headsets 10 to 20% of the pixels, to be measured before it is built | none: what is cut is never seen | the headset, to measure the share |
-| D3, **built, off** (`sandbox.DynamicResolution`, decision 393) | **Dynamic resolution.** The engine lowers the internal size only on frames that would miss 9 ms (the face filling the view) and renders at full size otherwise | holds 90 by itself; its floor is 75% of the size (`sandbox.DynamicResolution.MinPercent`); at a fixed 77% a frame of 7.85 ms is 5.65 | softer for the moments it is low; none otherwise | the headset. The engine's own refuses in stereo, so it is a state of our own; on the stand it holds a budget of 6.5 ms at 75 to 80% of the size |
+| D3, **built, off** (`sandbox.DynamicResolution`, decision 393) | **Dynamic resolution.** The engine lowers the internal size only on frames that would miss 9 ms (the face filling the view) and renders at full size otherwise | holds 90 by itself; its floor is 75% of the size (`sandbox.DynamicResolution.MinPercent`); at a fixed 77% a frame of 7.85 ms is 5.65 | softer for the moments it is low; none otherwise | the headset. The engine's own refuses in stereo, so it is a state of our own; on the stand it held a budget of 6.5 ms at 75 to 80% of the size on 5 December (a scenario run no longer turns it on, AQ-7) |
 | D4 | **A fixed smaller internal size**, if D3 cannot be had: 85% | 18% (7.85 to 6.34); memory about 0.6 GB | edges 7% softer on the stand's stills; the target is still 1.35 times the panel's own 2000 x 2040 | the owner's look |
 | D5 | **The hair's voxels off** (the old step 2) | 0.2 to 0.6 ms | the hair against light | the owner's look |
 | D6 | **The hair as cards beyond about 2 m**, strands near. The haircut's far levels are empty today, which is why the strands are forced at every distance | up to 2.3 ms on a body that is far, where the frame is already the lightest | the hair from afar, if the cards are good; a visible switch if not | asset work on the groom; last |
 | D8, **on in the headset** (decisions 580, 581; `Tools\dlss.ps1` installs NVIDIA's plugin from the owner's download) | **DLSS as the upscaler**, preset E: the smaller internal size brought up by DLSS, not TAA; with D3, its largest size `sandbox.DynamicResolution.MaxPercent` | 77%: 7.98 to 6.80 ms at the face, memory 4.90 to 4.46 GB; 66.7%: 5.92 ms, 3.94 GB | the stills nearer TAA at 100% than TAA at the same size; softer pores and single hairs at 67% | the owner's look in the headset, motion and hair included |
 | D7, **on** (decision 537) | **Memory, by what is wasted**: the body's two 8192 maps under the uniform capped at 4096 by their texture groups, `Config/DefaultDeviceProfiles.ini` (128 MB; 2048 would have saved 32 MB more and needs a change to the assets after every build); the outfit's first camouflage (33 MB) is sampled by the bought outfit's own materials and stays; the GPU particles' buffers (10 MB measured) stay | 128 MB of 4.7 GB | the finest creases of the knuckles a little softer at 30 cm; nothing elsewhere | none; it holds after every build of the character |
 
-**The order.** D1 is built (decision 393). First the owner's look and the measurement of decision 390 in the headset; in
-the same headset session: the mask's share for D2, D3 tried, D5 looked at. D2 is built if its share is
-10% or more. D4 only if D3 does not work. D7 when a build of the character comes anyway. D6 only if far bodies still
-drop frames, which the figures do not suggest.
+**The order.** D1 is built (decision 393). Done since: decision 390's values measured in the headset (9 December), D2
+(538), D7 (537), D8 (581). Held in reserve, not needed at 90 a second: D3, D5 and the target at 80%. D4 only if D3 does not
+work; D6 only if far bodies drop frames, which the figures do not suggest.
 
 **What it adds up to, on the stand at the face:** 13.3 ms before, 7.85 now, about 6.7 with the mask at 15%, and a floor
 of about 4.8 on the heaviest frames with dynamic resolution; in the headset by the same ratio about 7.5, 6.4 and 4.6 ms
 against the budget of 9.
 
-**Looked at and not in the plan:** TSR as the upscaler (it costs more than it saves; the smaller sizes above are brought up by TAA's own upsampling),
+**Looked at and not in the plan:** TSR as the upscaler (it costs more than it saves; the smaller sizes above are brought up by DLSS in the headset, D8, and by TAA on the desktop),
 foveation by variable-rate shading (slower in the deferred renderer; the headset's eye tracking does not reach the PC),
 forward shading (the strands and the skin are the deferred renderer's), a lighter TAA history (the engine keeps float
 RGBA), the hair's two whole-view passes, 0.74 ms that do not depend on the hair (no switch in the engine; the engine is
 the launcher's and is not patched).
 
-**For the session in the headset** (the owner there, SteamVR up), in this order:
+**For a session in the headset** (the owner there, SteamVR up; the sessions of 9 and 11 December 2026 ran these, kept as the
+commands to measure again; 4 and 5 are the reserve), in this order:
 
 1. `powershell -ExecutionPolicy Bypass -File Tools\lens-mask.ps1`: the share of each eye the lenses hide, no engine.
 2. `Tools\scenario.ps1 -Name vr_room_perf -VR`: the frame with decision 390's values and the lenses' mask of decision 538 (the
@@ -141,11 +140,11 @@ the launcher's and is not patched).
    before decision 390 (the list is in "How a step is tried in the headset").
 3. `Tools\play.ps1 -VR`: the owner's look at decision 390's picture.
 4. Dynamic resolution, to see it act while the frame is under its budget, with a budget set low:
-   `Tools\play.ps1 -VR -CVars "sandbox.DynamicResolution=1,sandbox.DynamicResolution.BudgetMs=6"`; the figure by
-   `Tools\scenario.ps1 -Name vr_room_perf -VR` with the same `-CVars` (it prints the rendered size).
+   `Tools\play.ps1 -VR -CVars "sandbox.DynamicResolution=1,sandbox.DynamicResolution.BudgetMs=6"`; the figure is the
+   session's own: its log gives the rendered size's range every 900 frames (a scenario run never turns dynamic resolution on, AQ-7).
 5. The hair's voxels: `Tools\play.ps1 -VR -CVars "r.HairStrands.Voxelization=0"`.
 
-Added by decision 580 (the cooked game staged first on the desktop, `Tools\stage.ps1`, 2 to 3 min; a `-Cooked` run brings the game's code, the tuning, the specs and the scenarios up to date itself, but the content is the stage's: after a change to an asset or a map, stage again):
+Added by decision 580 (the cooked game staged first on the desktop, `Tools\stage.ps1`, about 10 minutes the first time, 2 to 3 after a small change; a `-Cooked` run brings the game's code, the tuning, the specs and the scenarios up to date itself, but the content is the stage's: after a change to an asset or a map, stage again):
 
 6. The cooked game against the editor, with a trace: `Tools\scenario.ps1 -Name vr_room_perf -VR -Cooked -Insights`, then the same
    without `-Cooked`; `Tools\play.ps1 -VR -Cooked -Insights` for a session, its frame's heaviest scopes printed at the end.

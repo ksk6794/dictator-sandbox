@@ -3,8 +3,8 @@
 # Only DLSS Super Resolution and DLAA are taken: the plugin DLSS and the one it needs, StreamlineNGXCommon; Streamline's
 # frame generation, Reflex, NIS and the samples stay in the zip. The copies are not committed (third-party binaries, about
 # 2.4 GB with their symbols); bootstrap does not need them: without them the project builds and runs as before.
-# Nothing switches DLSS on by itself: r.NGX.DLSS.Enable is 0 by default, and a run asks for it by its console variables
-# (docs/headset-performance.md, "DLSS").
+# r.NGX.DLSS.Enable is 0 by default: every run with -VR switches DLSS on through Config\HeadsetCVars.txt (decision 581,
+# docs/headset-performance.md, D8); a desktop run asks for it by its own console variables.
 #   powershell -ExecutionPolicy Bypass -File Tools\dlss.ps1                       the newest zip of the plugin in Downloads
 #   ... -Zip <path>                                                               a zip of its own
 #   ... -Remove                                                                   takes the plugin out of the project

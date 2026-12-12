@@ -667,12 +667,12 @@ before it.
 
 **Starting a run in the headset**
 
-- A run in the headset is started only when the owner has said, in that message, that the headset is on and SteamVR is up; never in unattended work or under a delegation. By: `Tools/common.ps1` (Get-HeadsetBlocker refuses a -VR run unless SteamVR's server and compositor run, the compositor has been up 30 s and SteamVR says ready or standby); CLAUDE.md. Decisions: 420, 219.
+- A run in the headset is started only when the owner has said, in that message, that the headset is on and SteamVR is up; never in unattended work or under a delegation. By: `Tools/SandboxTools/Headset.ps1` (Get-HeadsetBlocker refuses a -VR run unless SteamVR's server and compositor run, the compositor has been up 30 s and SteamVR says ready or standby); CLAUDE.md. Decisions: 420, 219.
 
 **The frame**
 
 - Every run in the headset starts with seven console variables: r.HairStrands.SkyAO=0, r.AmbientOcclusionMaxQuality=20, r.SSS.HalfRes=1 and sandbox.CharacterShadow=2 (the character's parts cast the lamp's shadow as one group, the grooms cast none); r.NGX.DLSS.Enable=1, r.NGX.DLSS.Preset=5 and r.ScreenPercentage=77 (DLSS's preset E at 77% of the size). By: `Config/HeadsetCVars.txt`, as the file has it today. Decisions: 581, 390a, 302.
-- The headset's values live in `Config/HeadsetCVars.txt`, read by every run with -VR, not in `Config/DefaultEngine.ini`: the desktop and its films keep their picture; a run's own -CVars come after the file's and win. By: `Tools/common.ps1` (Get-HeadsetCVars, Add-HeadsetCVars). Decisions: 390a.
+- The headset's values live in `Config/HeadsetCVars.txt`, read by every run with -VR, not in `Config/DefaultEngine.ini`: the desktop and its films keep their picture; a run's own -CVars come after the file's and win. By: `Tools/SandboxTools/Headset.ps1` (Get-HeadsetCVars, Add-HeadsetCVars). Decisions: 390a.
 - A further value goes into `Config/HeadsetCVars.txt` only by the owner's yes on the picture in the headset; its four values of 390a came by his word before his look, and he has run the headset with them since (9 and 11 December), DLSS's three by his yes there (581). By: the file's head comment; `docs/headset-performance.md`. Decisions: 581, 451, 443, 393, 390a. (Question 23 below; answered by 451.)
 - The body keeps its one shadow in the headset: no shadow of the body at all (0.05 to 0.17 ms more) is not offered. By: sandbox.CharacterShadow=2 in `Config/HeadsetCVars.txt`. Decisions: 390a.
 - The headset's frame is held to limits on the desktop stand, after every change to the character, the room or the renderer. By: `Tools/frame-budget.ps1` with `Tools/frame_budget.json`: far 7.9 ms, at the face 8.5 ms, the session's scene 7.5 ms, the session with things to take 8.5 ms, 6.2 GB on the card; scenarios `vr_room_perf`, `room_stand_npc` and `prop_take_bat_corner`. Decisions: 512, 393.
