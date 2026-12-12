@@ -11984,6 +11984,32 @@ off; `life_felled_from_behind`, its head struck in a fall that a lead of 0.022 s
 its limit, fail); the whole walk 24. `arm_blend_by_lift` 1: no failure, every hash as before the mend (`Saved\Checks\lift2`). The films
 of decisions 588 and 590 run again with the same hashes. Decision 590's verdict stands.
 
+## The mends read again by a second reader (12 December 2026, 03:14 to 03:36)
+
+The mends of the night's review (`b02401d2`, the section above) were given to a reader who had not written them: at 0, every switch,
+nothing differs; the check of `FChosenStep::Place` is not inverted, no time is compared by `==` that can fail, and a later, unrelated
+contact is not spared. Four things were found at 1 and one that cannot happen today. Each was mended:
+
+- **`balance.push_walk`: the spared contact outlived its walk.** `PushWalkContactS` was cleared only by a new contact, so a pull walk,
+  a scenario's clip or a get-up's lead begun later in the same contact (a hand kept on the chest) was spared the walk's blow as well.
+  The contact is now spared only while the push walk itself leads (`FSandboxPullWalkRun::bPushWalk`, cleared with the run).
+- **`balance.push_walk`: the step finished under a hit counted the spared blow.** The lead's share kept after a hit (`clip_lead_finish`)
+  and both log lines took the whole contact's sum; they take what the contact brought beyond the blow now.
+- **`balance.push_walk`: a contact in the run's first 0.15 s had no start,** so its blow was not spared (the 0.011 s drop again). The
+  contact's start is kept then too (`FSandboxBodyFeel::Frame`); nothing else reads it.
+- **`balance.arm_blend_by_lift`: read every tick, the choice could flip on a body lying on its side,** whose front's height is near 0,
+  and turn an arm's blend the other way midway. The side is held now through a band of 0.1 about it (a named constant,
+  `FSandboxBodyPose::UpdatePoseTurns`; `ApplyPose` reads the same held side).
+- **The stepper:** with no stance foot (none today) the swing kept the pass point of the swing before; its pass is 0 then, a straight
+  swing.
+
+Measured after the mends: at 0, `Saved\Checks\mends2`, the suite 434 of 434 with every hash as `rev587`'s, the push matrix's 160
+and the stand's 150 falls (149 standing) with every hash as before (`d593b`, `natural_full590`), the knockdowns 8 of 8, 128 tests;
+at 1 (`Saved\Sweeps\rev_fix3`, the suite's 434 on each of `push_walk` with `push_walk_first_step`, `push_walk` alone and
+`arm_blend_by_lift`): every hash as `rev_fix2`'s and `checks_lift2`'s, 18, 24 and 0 failing as before; decision 588's film's run
+(`bph_0860`, `Saved\Sweeps\bph_fix3`) the same hashes, 7beff2d8 and ff3e6ac1. No run of today's reaches what was mended; the films and
+the decisions' verdicts stand.
+
 ## The three switches that wait for a yes, together (12 December 2026, 01:24)
 
 Decisions 588, 589 and 591 at their proposed values at once (`balance.arm_blend_by_lift` 1, `behaviour.breath_still_s` 0.5,

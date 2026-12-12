@@ -61,6 +61,8 @@ private:
 	double BreathSitShare = 0.0;
 	/** Whether the animation instance holds turns from an earlier tick. */
 	bool bPoseTurnsSet = false;
+	/** balance.arm_blend_by_lift: the lying body's front taken as up, held through a band about its side (UpdatePoseTurns). */
+	bool bArmLiftFrontUp = true;
 	double FingerShare[2][4] = { { 0.0, 0.0, 0.0, 0.0 }, { 0.0, 0.0, 0.0, 0.0 } };
 	bool bFingersSet = false;
 	double HeldWatchS = 0.0;

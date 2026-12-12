@@ -61,8 +61,8 @@ void FSandboxBodyPose::ApplyPose(double BlendS)
 	Animation->SetArmTwistHold(TwistHoldWay < 3 ? TwistHoldWay : (Body.States.Now == ESandboxBodyState::Lying || Body.States.Now == ESandboxBodyState::GetUp ? 2 : 0));
 	// (balance.arm_blend_by_lift) For a body that lies with its front not down, the way that keeps the elbow off the floor instead (0: the
 	// reference's). (Not on its chest: there the higher elbow is over the back, and the cover of a body on its front, breath_front_hit,
-	// never brought both hands in.)
-	Animation->SetArmBlendByLift(Body.Tuning.Balance.ArmBlendByLift > 0.5 && Body.States.Now == ESandboxBodyState::Lying && Body.TrunkForward().Z >= 0.0);
+	// never brought both hands in.) The side as UpdatePoseTurns holds it, through the band about a body on its side.
+	Animation->SetArmBlendByLift(Body.Tuning.Balance.ArmBlendByLift > 0.5 && Body.States.Now == ESandboxBodyState::Lying && bArmLiftFrontUp);
 	// Upright the body holds its stance. Going down, and lying, it holds the pose of its fall, unless the fall does
 	// not happen because something holds the body up (UpdateHeld): then it hangs, in its stance's pose again and
 	// with the falling body's soft muscles.
@@ -244,7 +244,20 @@ void FSandboxBodyPose::UpdatePoseTurns()
 		return;
 	}
 	// balance.arm_blend_by_lift, read again every tick: a lying body rolled over keeps no side's choice (ApplyPose sets it on an entry).
-	Animation->SetArmBlendByLift(Body.Tuning.Balance.ArmBlendByLift > 0.5 && Body.States.Now == ESandboxBodyState::Lying && Body.TrunkForward().Z >= 0.0);
+	// A body that lies on its side has its front's height near 0: the choice is held through a band about it, so that a blend under way
+	// does not change its way from tick to tick (outside lying it follows the sign, the side the body will lie on).
+	constexpr double ArmLiftBandZ = 0.1;
+	const double FrontUpZ = Body.TrunkForward().Z;
+	const bool bLyingNow = Body.States.Now == ESandboxBodyState::Lying;
+	if (!bLyingNow)
+	{
+		bArmLiftFrontUp = FrontUpZ >= 0.0;
+	}
+	else if (FrontUpZ >= ArmLiftBandZ || FrontUpZ <= -ArmLiftBandZ)
+	{
+		bArmLiftFrontUp = FrontUpZ > 0.0;
+	}
+	Animation->SetArmBlendByLift(Body.Tuning.Balance.ArmBlendByLift > 0.5 && bLyingNow && bArmLiftFrontUp);
 	TArray<FSandboxPoseTurn> Turns;
 	// The struck body gives way: its joint turns so that the body moves along the hit, about the axis across the line from
 	// the joint to the body's centre of mass and the hit (a standing body's flinch and, L4, a lying body's).

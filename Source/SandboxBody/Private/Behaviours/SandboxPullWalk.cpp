@@ -546,6 +546,7 @@ bool FSandboxPullWalk::StartPushWalk()
 	Run.bStopping = true;
 	Run.StopStandsS = bFirstOnly ? Join.LeaveS : Join.StandsS;
 	Run.bPushFirst = bFirstOnly;
+	Run.bPushWalk = true;
 	Run.StartPath = Body.ClipHold.Path;
 	Run.Way = WayIndex;
 	Run.Dir = Dir;

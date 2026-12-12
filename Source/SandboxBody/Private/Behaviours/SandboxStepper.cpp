@@ -996,6 +996,11 @@ void FSandboxStepper::StartSwing(const FSandboxStepRecord& Plan, const TArray<FV
 		const FVector StanceAt = StanceFoot->GetUnrealWorldTransform().GetLocation();
 		Body.Swing.PassPoint = FVector2D(StanceAt.X, StanceAt.Y) + CrossForward(Other) * (Body.Swing.Pass * Limits.CrossOffsetCm);
 	}
+	else
+	{
+		// No stance foot sensed (none today): the swing goes straight rather than round a point of the swing before.
+		Body.Swing.Pass = 0;
+	}
 	Body.PartBodyFeet->PlaceFoot(Side, USandboxBodyController::EPlacement::Swing, Body.Swing.Point, USandboxBodyController::EFrame::Actual, Body.Swing.EaseS, nullptr, Limits.LiftSmooth > 0.5);
 	// The other leg carries the body while the foot is in the air.
 	const FVector StancePoint = Body.Placement[Other].Mode != USandboxBodyController::EPlacement::None ? Body.Placement[Other].Point : Body.PartBodyFeet->FlatFootPoint(Other);

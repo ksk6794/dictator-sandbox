@@ -183,6 +183,12 @@ void FSandboxBodyFeel::Frame(double DeltaTime)
 				Body.Stir->NewContact();
 			}
 		}
+		else if (EventBeganS < 0.0)
+		{
+			// A contact in the run's first flinch window has no felt contact before it to be told new against; its start is kept all the same
+			// (read only by a push walk, FSandboxPullWalk::StartPushWalk).
+			EventBeganS = Body.ElapsedS;
+		}
 		EventFeltS = Body.ElapsedS;
 		EventHitNs += HitNs;
 		// R4 after decision 248 (decision 245's "a hit takes the lead at once"; a switch until decision 592): a contact whose hit, summed as one
@@ -191,7 +197,9 @@ void FSandboxBodyFeel::Frame(double DeltaTime)
 		// lead (getup.hit_frees_*, below).
 		// The contact whose blow a push walk walks off (balance.push_walk) ends the walk it began only by what it brings beyond that blow:
 		// a shove goes on for a few frames after the step was chosen, and a heavier one fells as before.
-		const bool bWalksThisContact = Body.PushWalkContactS >= 0.0 && EventBeganS == Body.PushWalkContactS;
+		// Only while that walk leads: once it ended, by its stop or otherwise, a lead begun in the same contact is spared nothing.
+		const bool bWalksThisContact = Body.PushWalkContactS >= 0.0 && EventBeganS == Body.PushWalkContactS && Body.PullWalker &&
+			Body.PullWalker->State().bActive && Body.PullWalker->State().bPushWalk;
 		const double LeadHitNs = bWalksThisContact ? EventHitNs.Size() - Body.PushWalkContactNs : EventHitNs.Size();
 		if (Body.IsClipLed() && LeadHitNs >= Body.Tuning.Balance.ClipLeadDropNs && (EventHitNs | Felt) > 0.0)
 		{
@@ -201,7 +209,7 @@ void FSandboxBodyFeel::Frame(double DeltaTime)
 			if (Swinging != INDEX_NONE)
 			{
 				const double FullNs = Body.Tuning.Balance.ClipLeadFinishFullNs;
-				const double Kept = FullNs > 0.0 ? 1.0 - FMath::Clamp(EventHitNs.Size() / FullNs, 0.0, 1.0) : 0.0;
+				const double Kept = FullNs > 0.0 ? 1.0 - FMath::Clamp(LeadHitNs / FullNs, 0.0, 1.0) : 0.0;
 				Body.ClipLead.Share *= Kept;
 				Body.ClipLead.FinishSide = Swinging;
 				Body.ClipLead.FinishUntilS = Body.ElapsedS + Body.Tuning.Balance.ClipLeadFinishMaxS;
@@ -214,11 +222,11 @@ void FSandboxBodyFeel::Frame(double DeltaTime)
 				// step is down).
 				Body.ClipLead.bFinishToStop = Body.Tuning.Balance.ClipLeadFinishToStop > 0.5 && (!Body.ClipChain.Path.IsEmpty() || Body.ClipLead.bContinued);
 				UE_LOG(LogSandbox, Display, TEXT("Body controller: a hit of %.1f N*s on %s at %.3f s: the lead finishes the step of its %s foot with %.2f of its share"),
-					EventHitNs.Size(), *Body.FrameBone.ToString(), Body.ElapsedS, Swinging == 0 ? TEXT("left") : TEXT("right"), Body.ClipLead.Share);
+					LeadHitNs, *Body.FrameBone.ToString(), Body.ElapsedS, Swinging == 0 ? TEXT("left") : TEXT("right"), Body.ClipLead.Share);
 			}
 			else
 			{
-				Body.PartBodyClips->DropClipLead(FString::Printf(TEXT("a hit of %.1f N*s on %s"), EventHitNs.Size(), *Body.FrameBone.ToString()));
+				Body.PartBodyClips->DropClipLead(FString::Printf(TEXT("a hit of %.1f N*s on %s"), LeadHitNs, *Body.FrameBone.ToString()));
 			}
 		}
 		// R10, step 4 (behaviour.fear): a contact that is a hit (as large as makes a standing body flinch) raises fear by its whole hit,

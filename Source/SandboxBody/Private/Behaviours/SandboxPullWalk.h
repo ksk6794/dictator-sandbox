@@ -49,6 +49,8 @@ struct FSandboxPullWalkRun
 	bool bPastHeld = false;
 	/** balance.push_walk_first_step: a blow's walk let go on its start at StopStandsS. */
 	bool bPushFirst = false;
+	/** balance.push_walk: this walk walks a blow off (StartPushWalk); the contact that brought it is spared while it leads. */
+	bool bPushWalk = false;
 };
 
 /**
