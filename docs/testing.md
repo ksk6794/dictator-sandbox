@@ -12052,7 +12052,7 @@ Decision 549 put the table of `Config/Tuning/README.md` made from the declaratio
 the code checks itself (`SANDBOX_UNCHECKED`); 558 declared values have no row, their why in the field's comment in the header. No row
 names a value the files lack (`Tools\check-links.ps1` holds every tuning name in the documents to the files). Left open in the status.
 
-## Decision 594: every declared value in a generated table (12 December 2026, 03:40 to 03:55)
+## Decision 594: every declared value in a generated table (12 December 2026, 03:38 to 03:42)
 
 AQ-24's last piece. `Tools/python/tuning_values.py` reads the declarations (928 lines of `SandboxBodyValues.inl`, values and
 unchecked ones; 166 of `SandboxInteractionTuning.cpp`), each value in the files and the doc comment of the field it is read into,
