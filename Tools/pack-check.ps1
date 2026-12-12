@@ -4,7 +4,7 @@
 # hashes are compared. It answers finding M10: every measurement is made on the editor's binary, where the clips are read by their
 # raw keys (WITH_EDITOR), and the game's build reads them otherwise. A Shipping game has no harness to run scenarios; it has the
 # same WITH_EDITOR, 0, as the Development game, so what this finds of the clips holds for both.
-#   powershell -ExecutionPolicy Bypass -File Tools\pack-check.ps1                  build, cook, stage, run, compare; about 10 minutes
+#   powershell -ExecutionPolicy Bypass -File Tools\pack-check.ps1                  build, cook, stage, run, compare; about 4 minutes after the first cook
 #   ... -SkipBuild        the Development game's executable as it is
 #   ... -SkipCook         the staged build as it is (the content unchanged since its cook); the loose files are copied again
 #   ... -Tier smoke       the scenarios of a tier (default smoke); -Names "a,b" some by name instead

@@ -21,7 +21,7 @@
 # missing, with -FailOnOutcome 1 if an outcome changed outside -Moves; 2 if there is nothing to compare.
 #
 # -Commit (with -Save) also writes the baseline small, Baselines\<name>.json in the repository (AQ-28 of
-# docs/architecture-audit.md): each scenario's verdict, both hashes and the figures -Compare prints, about 200 KB, for a revision a
+# docs/architecture-audit.md): each scenario's verdict, both hashes and the figures -Compare prints, about 300 KB, for a revision a
 # decision names; it is committed, so that the baseline of that revision is in git and not only on this disk. -Compare reads it when
 # Saved\Baselines has no folder of that name. -Pack <name> writes the same small file from a baseline already kept in
 # Saved\Baselines\<name> (its suite.json and metrics), for a revision kept before it was committed; its "commit" is then empty. The hashes hold on this machine and its build chain only (docs/testing.md, policy 3).

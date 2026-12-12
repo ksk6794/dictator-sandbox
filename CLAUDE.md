@@ -69,7 +69,7 @@ the job queue; `Source/SandboxXR` a layer between the engine's OpenXR plugin and
 generators. `Specs/` the specs assets are generated from,
 `Scenarios/` scenario files, `Config/Tuning/` every tunable number, `Baselines/` small baselines a decision names, `Recordings/`
 sessions' hands that scenarios replay, `Tools/` the scripts (their helpers the module `Tools/SandboxTools`, `Tools/python` the
-editor's and Blender's scripts). Each in full: [`docs/layout.md`](docs/layout.md).
+Python scripts, the editor's and Blender's among them). Each in full: [`docs/layout.md`](docs/layout.md).
 
 ## Rules
 
