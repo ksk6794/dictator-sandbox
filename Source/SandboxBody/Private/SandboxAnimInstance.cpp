@@ -140,7 +140,6 @@ void FSandboxAnimInstanceProxy::PreUpdate(UAnimInstance* InAnimInstance, float D
 					}
 					Added.bAnatomicHinge = Instance->AnatomicHinge.Contains(Limb.Target.EndMeshBoneIndex);
 					Added.bTwistHold = Instance->ArmTwistHold > 0;
-					Added.bBlendByReference = true;
 					Added.bBlendByLift = Instance->bArmBlendByLift;
 					Added.TwistHoldWay = Instance->ArmTwistHold;
 				}
@@ -467,7 +466,7 @@ void FSandboxAnimInstanceProxy::PlaceLimbs(FPoseContext& Output) const
 			// with the decisions a frame sooner (AQ-20), passed 130 degrees from it, the target went to 166 degrees and the arm stayed caught
 			// 40 cm from the face. Chosen once, in the blend's first frame, and gone on with as every blend goes on (FBlendWay).
 			bool bRootLonger = false;
-			if ((Limb.bBlendByReference || Limb.bBlendByLift) && !bGoesOn)
+			if (!bGoesOn)
 			{
 				const FQuat From = RootBefore.GetRotation();
 				const FQuat To = RootTransform.GetRotation();

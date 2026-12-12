@@ -1,4 +1,5 @@
-"""R4 after decision 248 (decision 245's next step): a hit or a push during a led walk or run gives the body to physics at once.
+"""Kept as the record of decisions 248 and 266: the comments it writes name balance.clip_lead_yield, deleted by decision 592.
+R4 after decision 248 (decision 245's next step): a hit or a push during a led walk or run gives the body to physics at once.
 Writes the three scenarios of the step, each a speed of docs/recon/r4/clip_speeds.py (the lead the owner took, decision 248) with a blow:
    walk_hit_chest   the walk, a blow of 60 N*s into the chest from the front, 1.0 s into the walk (its two steps go from about 3.3 to 4.6 s)
    run_push_back    the run, a shove of 60 N*s over 0.1 s into the back, 2.0 s into the run (at its full 3.5 m/s)

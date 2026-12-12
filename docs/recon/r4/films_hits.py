@@ -1,4 +1,5 @@
-"""R4 after decision 248: the film of the step, one video of three pairs one after the other, each pair the same scenario today (left,
+"""Kept as the record of decision 266: balance.clip_lead_yield is deleted (decision 592), so its `list` no longer runs.
+R4 after decision 248: the film of the step, one video of three pairs one after the other, each pair the same scenario today (left,
 balance.clip_lead_yield 0) and with the switch (right, 1), the same camera and times.
    python -I docs/recon/r4/films_hits.py list      writes Saved/Recon/r4/hits_films.json for Tools/film.ps1 -Films
    python -I docs/recon/r4/films_hits.py join      labels and joins the six videos into Saved/Recon/r4/films/r4_hits.mp4 (ffmpeg)"""

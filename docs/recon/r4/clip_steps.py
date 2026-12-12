@@ -1,4 +1,5 @@
-"""R4 after decision 266 (decision 245's third step): steps every way from either foot. A standing body led through the sample's recorded walk
+"""Kept as the record of decision 266: the comments it writes name balance.clip_lead_yield, deleted by decision 592.
+R4 after decision 266 (decision 245's third step): steps every way from either foot. A standing body led through the sample's recorded walk
 start in a direction, from a foot, joined to the recorded stop in that direction: a step or two and the feet brought together, the lead's values
 those the owner took for the walk (decision 248, docs/recon/r4/clip_speeds.py), the yield to a hit the files' (decision 266).
    python -I docs/recon/r4/clip_steps.py probe [--out <dir>]
