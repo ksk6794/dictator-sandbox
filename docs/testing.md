@@ -12085,3 +12085,13 @@ the 434 as the night's three by `-Tune` (`Saved\Suites\checks_three`), the push 
 150 of 150 standing (141 at the first attempt, 1.09 attempts a fall); the full scorecard (`Saved\Natural\rev595`) 22 within, 13
 outside, 16 not measured, every verdict as `three`'s, against the files' only C18 moved, out to in. Baseline `rev595` saved and
 committed small. The gate's night cleaning `-Hours 24`.
+
+The owner's eighth answer was put to him on a wrong premise: that the five folders of `Saved\Tools` were work folders their tools
+write anew. `hair_style`, `outfit_style` and `face_fit` are; `likeness` was not: it held the hand-written scripts of the head's
+likeness, 4 to 7 December, that `docs/pitfalls.md` and `docs/testing.md` name, and the owner's answers of 6 December
+(`sides\owner_answers_6dec.txt`). Deleted at 10:51, found by holding the documents' paths to the disk and restored by 11:03 from
+the sessions' records: 199 scripts and specs as their last write and edits left them (every Python one compiles), `h6_skin_q17.ps1`
+made again from `h6_skin.ps1`, and the answers of 6 December rebuilt from that session's questions and answers (68, without the notes
+beside them; the decisions they made are rows 402 to 454). Lost: the pictures, sheets and measured data of those folders (about 5.8
+GB), among them the stronger lids' trial's built files (`lids\t1\content`), a trial the owner did not take. Every path the documents
+name there exists again but that one and `face_fit\run`, which `Tools\head-photo-fit.ps1` writes.

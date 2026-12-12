@@ -1203,6 +1203,10 @@ The entries that spoil a result in any part without a sign, moved whole from `CL
 
 ## PowerShell, scripts and building
 
+- **`Saved\Tools` holds hand-written scripts, not only runs.** `clean-saved.ps1` leaves it alone for that reason; a folder there
+  deleted as "a tool's work folder" (decision 595, `likeness`) took the head's measuring scripts the documents cite and the owner's
+  answers of 6 December with it; they were rebuilt from the sessions' records, the pictures not. Before deleting anything under
+  `Saved\Tools`, list its scripts and text files and search the documents for its paths.
 - **A module's private precompiled header takes the place of the engine's shared one.** Includes a file took from the shared one
   without naming them are gone with it: two of the runner's files lost `UPackage` (decision 583). A file builds with its own includes;
   the precompiled headers (`SandboxBodyPCH.h`, `SandboxHarnessPCH.h`, `SandboxMeasurePCH.h`) hold the engine's headers only, so an edit of
