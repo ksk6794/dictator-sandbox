@@ -12074,3 +12074,14 @@ the page.) `Tools\check-links.ps1` runs it with `--check`: a table changed by ha
 the table as made passes, and the names of its 1,094 rows are checked against the store like any document's. `PYTHON OK`, 39 scripts.
 No code of the game changed. (Later, 03:50: the five fields given a comment in their headers, and a field of a shared struct, a
 spring's, takes the comment of the member it is in; every row has its comment now.)
+
+## Decision 595: the owner's answers of 12 December morning, 588, 589 and 591 on (12 December 2026, 10:35 to 10:50)
+
+The neighbour's branch `motions/morphix-five` merged first at 0 (`4e69e7b5`): BUILD OK, 128 tests, the suite 437 of 437 with its 434
+earlier scenarios' hashes as `rev587`'s, the tuning table in step. Then `balance.arm_blend_by_lift` 1, `behaviour.breath_still_s` 0.5,
+`balance.support_height_upright` 1 and `palm_cover_head_lying`'s `control.pose.target_step_max_deg` 98 (its first-tick turn 97.8, as
+the night's measure of 589 said): `Tools\checks.ps1 -What suite,matrix,knockdowns,seeds` CHECKS OK, the suite 437 of 437, every hash of
+the 434 as the night's three by `-Tune` (`Saved\Suites\checks_three`), the push matrix 160 runs OK, the knockdowns 8 of 8, the stand
+150 of 150 standing (141 at the first attempt, 1.09 attempts a fall); the full scorecard (`Saved\Natural\rev595`) 22 within, 13
+outside, 16 not measured, every verdict as `three`'s, against the files' only C18 moved, out to in. Baseline `rev595` saved and
+committed small. The gate's night cleaning `-Hours 24`.

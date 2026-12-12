@@ -226,7 +226,7 @@ if ($Night) {
         $steps += @{ name = 'pack'; script = 'pack-check.ps1'; arguments = @('-Label', 'gate_week'); verdict = '^PACK ' }
     }
     # Three days kept, not one: films that wait for the owner's look stay; no network from a task without a window (-NoLfs).
-    $steps += @{ name = 'clean'; script = 'clean-saved.ps1'; arguments = @('-Hours', '72', '-NoLfs'); verdict = '^CLEAN '; warnOnly = $true }
+    $steps += @{ name = 'clean'; script = 'clean-saved.ps1'; arguments = @('-Hours', '24', '-NoLfs'); verdict = '^CLEAN '; warnOnly = $true }
 } else {
     $steps += @{ name = 'smoke'; script = 'suite.ps1'; arguments = @('-Tier', 'smoke', '-Label', 'gate_smoke', '-Parallel', '4'); verdict = '^SUITE ' }
     $steps += @{ name = 'links'; script = 'check-links.ps1'; arguments = @(); verdict = '^LINKS ' }

@@ -54,7 +54,7 @@ switches and what each does: [`docs/commands.md`](docs/commands.md) and the scri
 suite with its baseline comparison closes the step. A task is done when its scenarios pass, not when the code compiles; for anything
 visual, look at the pictures. Before a change to the body or its controller take a baseline, after it `suite.ps1 -Baseline <name>`:
 a scenario the change should not touch must not be in its list, and those that are get explained in the part's report. Baselines
-a decision names and kept: `rev517`, `rev526`, `rev536b`, `rev540`, `rev579`, `rev582`, `rev585`, `rev586`, `rev587` (the suite's, `rev587` the files since decision 587; `aq4` the same hashes, which the audit's stages are
+a decision names and kept: `rev517`, `rev526`, `rev536b`, `rev540`, `rev579`, `rev582`, `rev585`, `rev586`, `rev587`, `rev595` (the suite's, `rev595` the files since decision 595; `aq4` the same hashes, which the audit's stages are
 held to), and of the bench `aq28` and `w8_bench`. **No loops over tools that start the engine:** several runs go through one
 `sweep.ps1`, several films through one `film.ps1`, several tools through one `checks.ps1`. **At the end of every autonomous
 session** run `clean-saved.ps1` after the last commit, once no run is under way (`-Keep` what a page or the owner still needs).
