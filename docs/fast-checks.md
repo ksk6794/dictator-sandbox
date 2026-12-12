@@ -10,18 +10,18 @@ table, and the stages in section 9), kept in step by hand.
 **State of this work:** decided and audited on 27 November 2026 (the owner's decisions are at the end of section 9). Stage 1
 (SP-0 to SP-3) as built and accepted (decision 10): section 11. Stage 2's SP-6 and SP-4 (started by hand) as built (decisions 12
 and 13, confirmed on 28 November): section 12. Of the rest, SP-5 is built in part and SP-11 since decision 262; SP-7 and SP-12
-were replaced by the architecture audit's AQ-1 and AQ-29, both built (decisions 541, 542), SP-8 and SP-10 are not done (decision 263) and SP-9 is postponed (decision 7), as the next paragraph says; when the rest comes is
+were replaced by the architecture audit's AQ-1 and AQ-29, both built (decisions 541, 542), SP-8 waits until R4 is passed (decision 263), SP-10 is met by the architecture audit's split of the controller (decisions 541, 583: a header edit's build 35% shorter) and SP-9 is postponed (decision 7), as the next paragraph says; when the rest comes is
 [`docs/active-ragdoll.md`, section 8](active-ragdoll.md#8-order-of-work-and-plan-of-parts), and the project's status is
 [`docs/PRD.md`, Status](PRD.md#status).
 
 **As built, 3 December 2026 (audit 9, held against the code).** Built: SP-0 to SP-4 and SP-6; SP-5 in part (`build.ps1`,
 `gen-assets.ps1`, `bake-lighting.ps1`, `bench.ps1`, `clean-saved.ps1`, since 7 December 2026 the tools that write the character's assets (`metahuman.ps1`, `metahuman-head.ps1`, `metahuman-outfit.ps1`, `outfit-style.ps1 -Steps apply`, `face-fold.ps1`'s apply and restore, `hair-style.ps1`'s and `hair.ps1`'s import) and the fetch scripts when they copy, and a run in the headset stop the pool; nothing waits for other engine
-processes or starts the pool again after a build, and that rest is postponed with decision 263); SP-11 since decision 262 (3 December: 27 scenarios, 7 s on a warm pool and 16 s without, 13 of the 15 failed suite runs kept
-under `Saved\` caught; 31 since audit 10, growing with the parts that add to it, decisions 443 and 451); SP-7 and SP-12 replaced by AQ-1 and AQ-29 (decisions 541, 542), SP-8 postponed and SP-10 not done by decision 8's own measure (decision 263); SP-9
+processes but the gate's check (AQ-28) or starts the pool again after a build, and that rest is postponed with decision 263); SP-11 since decision 262 (3 December: 27 scenarios, 7 s on a warm pool and 16 s without, 13 of the 15 failed suite runs kept
+under `Saved\` caught; 31 since audit 10, growing with the parts that add to it, decisions 443 and 451); SP-7 and SP-12 replaced by AQ-1 and AQ-29 (decisions 541, 542), SP-8 postponed (decision 263) and SP-10 met by the architecture audit's split (decisions 541, 583); SP-9
 postponed (decision 7). Where the text below says "today", it means 27
 November: since then `bench.ps1` stops the pool and measures the tools on processes of their own, the bootstrap decides by result
-files, `test.ps1` sends `Automation Now;RunTests`, `scenario.ps1` goes through the pool when one runs and is a queue of one
-otherwise, `ScenarioBatchSubsystem.h` describes the marker and the lock, a job's world opens in 0.036 s since SP-6, no result
+files, `test.ps1` sends `Automation Now;RunTests`, `scenario.ps1` goes through the pool when one runs and else gets a pool of its own (decision 572),
+`ScenarioBatchSubsystem.h` describes the marker and the lock, a job's world opens in 0.036 s since SP-6, no result
 folder is locked and no run records the build it ran on, `kick-table.ps1`, `film.ps1` and `pool.ps1` also call
 `Invoke-ScenarioBatch`, and the controller had 14,503 lines (722 KB) and the runner 4,570 (the controller is in eleven parts since decision 583). Line numbers of the scripts named
 below have moved since.
@@ -38,7 +38,7 @@ below have moved since.
 | Stage check | What closes a stage of this work: the benchmark (SP-0), the hash comparisons and a report to the owner |
 | Gate | A milestone's gate of `docs/PRD.md`; this document uses the word for nothing else (struck decision 3 keeps its old words) |
 | Check set | Several tools of runs put into one queue by `Tools\checks.ps1` (SP-3) |
-| Pool | The engine processes of this machine that stay up between batches and take jobs: one pool, shared by every session (SP-4) |
+| Pool | The engine processes of this machine that stay up between batches and take jobs: the shared one of `Tools\pool.ps1` (SP-4); a check set and a call that finds none make one of their own (decision 572) |
 | Hashes | The two hashes of a run, of all bodies and of all bones over every frame (`metrics.json`, `hashes.bodies` and `hashes.bones`) |
 | Baseline | Kept results that later runs are compared with by their hashes (`baseline.ps1`); the benchmark's times are a "measurement", such as `bench_before` |
 | N% faster, N% shorter | The time is N% less: 100 s made 40% faster take 60 s |
@@ -234,7 +234,7 @@ The speed-up must break no rule of `CLAUDE.md`. The ones this work touches:
   as new). Source files are edited with the editor, not with shell one-liners.
 - **The DDC.** Runs, sessions without the headset and the tests use the cache graph without the Zen server (decision 6).
   `Config\DefaultEngine.ini`, the owner's editor, the generator, the lighting bake and anything in the headset are not changed.
-- **Modules.** The queue lives in `SandboxHarness` and the measurements in `SandboxMeasure` (AQ-15; `SandboxScenario` until then). Splitting the controller (SP-10, if it is done) adds no
+- **Modules.** The queue lives in `SandboxHarness` and the measurements in `SandboxMeasure` (AQ-15; `SandboxScenario` until then). Splitting the controller (SP-10, met by AQ-11 and decision 583) adds no
   dependency between `SandboxBody` and `SandboxInteraction`.
 - **Headset.** The pool runs with `-nohmd -DisablePlugins=OpenXR -nullrhi`; no pool process is started while a run in the headset
   is going (SP-4, SP-5); runs in the headset happen only on the owner's word, as now.
@@ -526,7 +526,7 @@ Nothing that changes the physics or makes runs differ is part of this work.
 | The asset registry's cache not written (`-NoAssetRegistryCacheWrite`) | not done | the processes of runs never write it; the tests write it during the automation's pause, not at exit |
 | `-Multiprocess` for the processes of runs | not done | it skips the platform check, but the suite's queue took 65.1 s instead of 55.7 |
 | Early end of scenarios (SP-9) | postponed (decision 7) | at most 16% of the suite's simulated time, 4 to 5 s of a suite; the smoke tier does more for the inner loop |
-| Large files split (SP-10) | measured first (decision 8) | a build after an edit of the controller's `.cpp` is 11.3 s; done only if a header edit gains 30% or more |
+| Large files split (SP-10) | measured first (decision 8); met by AQ-11 and decision 583 | a build after an edit of the controller's `.cpp` is 11.3 s; done only if a header edit gains 30% or more |
 | A cache of results by content | deferred to the end of stage 2 | a false hit gives a wrong conclusion. Done if runs with the same build, tuning and scenario are more than 15% of all runs |
 | Memory up to 64 GB | not done | the owner's decision of 27 November: no hardware is bought; the work fits 32 GB and 9 engine processes |
 | Automatic syncing of the docs with Claude Docs | outside this document | 1.6 h of the model's time in ten sessions, but not about runs |
@@ -680,8 +680,8 @@ section 3's 10.7 s timed, takes 5.8 to 6.1 s now; the rest is PowerShell, the sc
   file of the job is written; so what comes before a call is the plan, what follows is the judgement, and a further call is a round;
   each tool runs as a process of its own, unchanged, and alone it runs as before (with a live pool, SP-4 below, its headless jobs go to the pool's queue). The suite's second run over the step limit waits
   until every process of the set's pool, and every other run of the machine (two minutes at most), has ended. `checks.ps1` judges each tool
-  by its result file. `getup-seeds.ps1` alone keeps its three
-  queues when no pool runs (with a live pool its stands go to the pool's one queue): one queue of nine took 87 to 91 s against 78 s, since a stand's trials drawn again wait there for a process the other stands
+  by its result file. `getup-seeds.ps1` alone kept its three
+  queues when no pool ran (since decision 572 each stand makes a pool of its own; in a check set they inherit its pool): one queue of nine took 87 to 91 s against 78 s, since a stand's trials drawn again wait there for a process the other stands
   keep busy; inside a set its stands use the set's pool.
 - **SP-3's acceptance, corrected by decision 10:** the four tools as one set took 147.4 s against 185.4 s one after another on the
   same build, 21% less where 35% was asked. The set started its eight processes once and its queue never emptied: what is left is
@@ -753,5 +753,5 @@ needs nothing of the owner and nothing of SP-4 (a process of a queue lives for i
   asks the pool's idle processes to give way; a stop whose lock fails leaves the pool taking batches.)
 
 <!-- removed: getup.carry -->
-<!-- planned: Tools\compare.ps1 Tools\profile.ps1 -Tier -->
+<!-- planned: Tools\compare.ps1 -->
 
