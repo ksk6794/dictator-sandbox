@@ -12010,6 +12010,14 @@ at 1 (`Saved\Sweeps\rev_fix3`, the suite's 434 on each of `push_walk` with `push
 (`bph_0860`, `Saved\Sweeps\bph_fix3`) the same hashes, 7beff2d8 and ff3e6ac1. No run of today's reaches what was mended; the films and
 the decisions' verdicts stand.
 
+A third reader of the mends (`83e968fa`, 03:52 to 03:55) found nothing at 0 and, at 1, that the contact's hit was spared by its size:
+a shove of 30 N*s and a blow of 25 from the side within it would sum to 39 and leave 9, under the 20 that drops a lead. The hit the
+contact had brought is kept as a vector now (`PushWalkContactNs`), what the contact brings beyond it its difference; the stepper's log
+line names the swing's pass as it is. Measured (`Saved\Sweeps\rev_fix4`, 04:09; `Saved\Checks\mends4`): at 0 the suite 434 of 434,
+every hash as `rev587`'s, the matrix's 160 and the stand's 150 unchanged, the knockdowns 8 of 8, 128 tests; at 1 one scenario moved
+on each of the two push settings, `effector_shove_knockdown_gets_up`, whose lead is dropped 0.011 s sooner (a hit of 20.1 N*s for
+22.0, the shove's own way turning as it goes), its states and verdict the same; 18 and 24 failing as before.
+
 ## The three switches that wait for a yes, together (12 December 2026, 01:24)
 
 Decisions 588, 589 and 591 at their proposed values at once (`balance.arm_blend_by_lift` 1, `behaviour.breath_still_s` 0.5,

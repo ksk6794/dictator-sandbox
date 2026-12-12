@@ -200,7 +200,7 @@ void FSandboxBodyFeel::Frame(double DeltaTime)
 		// Only while that walk leads: once it ended, by its stop or otherwise, a lead begun in the same contact is spared nothing.
 		const bool bWalksThisContact = Body.PushWalkContactS >= 0.0 && EventBeganS == Body.PushWalkContactS && Body.PullWalker &&
 			Body.PullWalker->State().bActive && Body.PullWalker->State().bPushWalk;
-		const double LeadHitNs = bWalksThisContact ? EventHitNs.Size() - Body.PushWalkContactNs : EventHitNs.Size();
+		const double LeadHitNs = bWalksThisContact ? (EventHitNs - Body.PushWalkContactNs).Size() : EventHitNs.Size();
 		if (Body.IsClipLed() && LeadHitNs >= Body.Tuning.Balance.ClipLeadDropNs && (EventHitNs | Felt) > 0.0)
 		{
 			// Decision 274 (balance.clip_lead_finish): the step the clip has under way is finished first, by what the hit leaves of the lead

@@ -1009,7 +1009,7 @@ void FSandboxStepper::StartSwing(const FSandboxStepRecord& Plan, const TArray<FV
 	UE_LOG(LogSandbox, Display, TEXT("Body controller: step %d with %s at %.3f s, %.1f cm toward (%.1f, %.1f)%s%s"),
 		Record.Number, *Record.Foot.ToString(), Body.ElapsedS, (Record.Target - Record.From).Size2D(), Record.Target.X, Record.Target.Y,
 		Record.bReachLimited ? TEXT(", cut to the reach") : TEXT(""),
-		Record.Pass > 0 ? TEXT(", round the other foot in front") : Record.Pass < 0 ? TEXT(", round the other foot behind")
+		Body.Swing.Pass > 0 ? TEXT(", round the other foot in front") : Body.Swing.Pass < 0 ? TEXT(", round the other foot behind")
 			: Record.Cross != 0 ? TEXT(", on the far side") : Record.bWidthLimited ? TEXT(", kept to its side") : TEXT(""));
 }
 

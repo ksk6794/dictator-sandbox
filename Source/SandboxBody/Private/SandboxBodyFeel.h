@@ -24,7 +24,7 @@ public:
 	/** When the contact that is going on (felt within the flinch's window) began, s; -1 with none going on. */
 	double ContactUnderWayBeganS() const;
 	/** What the contact that is going on has brought as hits so far, N*s. */
-	double ContactUnderWayHitNs() const { return EventHitNs.Size(); }
+	FVector ContactUnderWayHitNs() const { return EventHitNs; }
 
 private:
 	double FrameSlowNs = 0.0;

@@ -1585,8 +1585,9 @@ private:
 	bool bOwnLead = false;
 	/** balance.push_walk: when the contact whose blow the push walk under way walks off began (FSandboxBodyFeel::ContactUnderWayBeganS), s; -1 otherwise. */
 	double PushWalkContactS = -1.0;
-	/** The hit that contact had brought when the walk began (FSandboxBodyFeel::ContactUnderWayHitNs), N*s. */
-	double PushWalkContactNs = 0.0;
+	/** The hit that contact had brought when the walk began (FSandboxBodyFeel::ContactUnderWayHitNs), N*s, as a vector: a blow from
+	 *  another way within the same contact is not hidden by the shove's size. */
+	FVector PushWalkContactNs = FVector::ZeroVector;
 	/** While the controller itself asks for a clip's pose (a pull's walk, a chain's next clip): SetClipPose called otherwise is an ask from outside, which ends a pull's walk. */
 	bool bLaysOwnClip = false;
 	/** While the pull walk (FSandboxPullWalk::Update) lays its clip (SetClipPose): the facing the clip is laid by, in place of the body's; zero otherwise. */
