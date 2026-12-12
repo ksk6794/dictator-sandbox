@@ -12008,7 +12008,7 @@ setter and the README row are gone; every joint-blended arm takes a near half tu
 lines and the stand's 150 falls every hash as `natural_full590`'s (`Saved\Checks\d593`); decision 588's film's scenario at 1 the same
 hashes as its film.
 
-## AQ-24's table of the README, as it stands (12 December 2026, 02:20)
+## AQ-24's table of the README, as it stands (12 December 2026, 02:09)
 
 Decision 549 put the table of `Config/Tuning/README.md` made from the declarations after AQ-31's documents; AQ-31 was built
 (decision 556) and the table was not. Counted on `a30b5f49`: 911 values declared by `SANDBOX_VALUE` in `SandboxBodyValues.inl` and
