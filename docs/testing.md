@@ -11855,6 +11855,14 @@ as at 0 on the three seeds, the floor last stood on is not what holds it; the ca
 suite (`Saved\Suites\checks_shu1`) and none of the stand's 150 falls on three seeds, with decision 591 at 0 or at 1
 (`natural_full590`, `checks_shu1`), ends with its pelvis over 110 cm, that is on the table.
 
+**On the files' values (12 December, 01:20).** Every run above kept the deleted scenario's own console line (`getup.roll_way` 0,
+`roll_staged` 0, `roll_s` 2, `getup.rate` 0.75, `life.fall_step` 0); without it, on the files as they are (`Saved\Sweeps\fr63f40`, 40 s,
+seeds 0 to 2) the same blow lays the body over the chair and the table's edge, and its get-ups roll it onto its front there and
+are given up, the pelvis 40 to 53 cm from the clip's: seed 0 stands at its third attempt (28.2 s), seed 1 is still at its fifth
+at 40 s, seed 2 lies after ten (and gains 46 J). On the film (`Saved\Films\fr63f_s1`) the body rolls back and forth over the chair
+and half onto the tabletop for half a minute: the worst of what the stand's furniture holds, and the case FR-63's get-up has to
+answer (decision 185, the hands on the furniture).
+
 ## The full scorecard on the files, 12 December 2026: the 14 rows outside, each with its account
 
 `Tools\natural.ps1 -Label full590` on the files at `03770256` (the whole suite read from its run of the same revision, 434 of 434,
