@@ -11833,35 +11833,6 @@ The motion library holds walks and get-ups and no step that catches a shove: a w
 for a push is recorded steps of a body caught off balance (one step, the trunk going ahead of it), which the owner's to give (recorded,
 bought, or made as the neighbouring session makes its five motions). Left at 0, its code kept for such clips.
 
-## The night's code read by a reader who did not write it (12 December 2026, 00:20 to 01:00)
-
-The diff of the night (`bc202f0e^` to `4e484652`: decisions 588 to 591 and the stepper's two reads through the sense frame) was read
-by a fresh agent given the code: at 0 nothing differs from before in any of the five switches; at 1 it found four things, and one
-robustness note. Each with what was done:
-
-- **`balance.push_walk`: the contact that brought the blow ended the walk it began.** Confirmed in `Saved\Suites\checks_push1`'s logs: a
-  hand's shove is walked off and its own next frames (`clip_lead_yield`, the lead dropped by a hit of 20 N*s or more) drop the lead
-  0.011 s later (`effector_push_chest_steps`, `effector_shove_knockdown_gets_up`, `getup_carried_stands` and others); an impulse, as the
-  matrix and the film give it, was not touched. Mended: the contact under way when the walk begins
-  (`FSandboxBodyFeel::ContactUnderWayBeganS`) ends it only by what it brings beyond the hit it had brought then; a heavier shove fells
-  as before. A first version that spared that contact whole left five shoves that should fell standing (`Saved\Sweeps\rev_fix_first`).
-- **`balance.push_walk`: a blow on the face could be walked off too.** The step a blow asks for now keeps where it landed
-  (`FChosenStep::Place`) and only the upper trunk's is walked off; the README row says that the walk needs `balance.pull_walk` 1.
-- **`balance.arm_blend_by_lift`: its condition was read when the pose was applied, not every tick,** so a lying body rolled over kept the
-  side it lay on first. It is read every tick now (`FSandboxBodyPose::UpdatePoseTurns`).
-- **`balance.support_height_upright`: the state it reads is the last tick's.** A foot that lands on a seat in the very tick a stagger
-  turns to a fall would still set the floor; and a body that starts lying keeps the floor it was put on. Left as it is: one tick of 11
-  ms, and the scenarios put a body on the floor; the measures of decision 591 stand.
-- **The stepper:** where a foot had no body its pass point fell back to the world's origin; it is now left as it was (a foot always has
-  its body, so nothing runs differently).
-
-Measured after the mends (`Saved\Sweeps\rev_fix2`, the suite's 434 on three settings): the files, every hash as `rev587`'s (and
-`Tools\suite.ps1 -Baseline rev587` after the first mend, 434 the same); `push_walk` with `push_walk_first_step` 18 failing as before,
-two others in place of two (`legs_face_20_half_step` and `prop_bat_two_hands_chest` pass, the face's and a bat's blows no longer walked
-off; `life_felled_from_behind`, its head struck in a fall that a lead of 0.022 s began, and `replay_demo_hands`, a hand's impulse over
-its limit, fail); the whole walk 24. `arm_blend_by_lift` 1: no failure, every hash as before the mend (`Saved\Checks\lift2`). The films
-of decisions 588 and 590 run again with the same hashes. Decision 590's verdict stands.
-
 ## FR-63's case today: the body off the table head first, its legs on the chair (11 December 2026; nothing kept)
 
 <!-- removed: getup.legs_down -->
@@ -11899,15 +11870,15 @@ the last full scorecard on the files (`files_full`, 11 December 03:37) one verdi
 | C9 | 0.000 s | The reflex has no delay in the files (`reactions.reflex_delay_s` 0; decisions 113, 126, 451) |
 | C10 | lift 0.03 to 0.12 s | A measure, not a bound on this body's step (decision 126) |
 | C18 | 1.0 s at most (one fall at 1.03 s) | Decision 589 built at 0 brings it to 0 for every fall; waits for the owner's film |
-| C19 | 3.0 s; 12% given up | Below |
+| C19 | 3.0 s; 12% given up | Below; decision 591 built at 0 brings the share to 6.7%, the 3.0 s stays; waits for the owner's film |
 | C21 | 5.6 s | A measure since decision 445 |
 | C22 | 17.6 mm/s | The owner's eye: the stance natural as it is (decision 95) |
 | C32 | the standing throw no further with the swing's speed | A hand's 300 N (decision 46, under a delegation, put to the owner, decisions-today, Open): the hands lag a faster swing; as on 11 December |
 | C41 | within 1 cm for 0.00 s | Kept so by the owner's word (decision 511); as on 11 December |
-| C43 | the trunk's palm 4.95 cm for 3; the head's cover's elbows 45.5 cm apart for 45 | The rising body's palm on its trunk, which is chance on five nudges since AQ-20 (decision 582); within on 11 December at 2.7 and 45.0 (the elbows a hair over, one cover of the head) |
+| C43 | the trunk's palm 4.95 cm for 3; the head's cover's elbows 45.5 cm apart for 45 | The rising body's palm on its trunk, which is chance on five nudges since AQ-20 (decision 582); within on 11 December at 2.7 and 44.7 (the elbows a hair over, one cover of the head) |
 | C49 | the hand 2.98 m/s at the 90th for 2.6 | Every lever of the clip's start tried on 7 December, none offered ("C49: the clip waits for a body that lags it", above); decision 460 |
 
-**C19, read again.** Its 3.0 s is no pose held by choice: in four table falls (seed 1 trials 42 and 44, seed 2 trial 36, seed 3
+**C19, read again.** Its 3.0 s is no pose held by choice: in four falls at the furniture (seed 1 trials 42 and 44, seed 2 trial 36, seed 3
 trial 45) the clip stands at its end waiting for a body the table's edge holds back, and the attempt is given up after
 `getup.stall_s`, 3 s, the bound decisions 14, 31 and 388 set; bringing it to C19's 1 s would change those decisions, the owner's.
 Its 12% (21 of 173 attempts; 8% of 164 at `bench_hashes_aq27b`, 11 December 16:01) is one fall more than then: seed 2 trial 43, at the
@@ -11921,14 +11892,13 @@ for the first six attempts the floor last stood on, `LastSupportHeightCm`, was 9
 -93): a foot thrown onto the furniture in the fall pushed up hard enough to count as standing, and the height stayed until a
 foot touched the floor again (the series' `com_height_cm` reads -50 and then 45 for the same body). The clip's floor did not take it
 (the sweep under the pelvis wins), but the other readers of that height do (`IsOverSurface`'s floor when no surface is found, the
-moments of a push about the support): a defect to look into with FR-63, not measured further. Which change of 585 to 587 moved
+moments of a push about the support): taken up by decision 591 (below), which leaves the floor to an upright body's feet. Which change of 585 to 587 moved
 trial 43 was not run down: one trial on one seed (the chair's stand alone, `-Only chair`, draws other blows: on the files
 and with `fall.blend` 0 its eight falls all stand, `Saved\Matrix\getup_seeds\t43_files`, `t43_blend0`).
 
-## The cooked game again (12 December 2026)
+## The cooked game again (11 December 2026, 23:45)
 
-`Tools\stage.ps1 -SkipCook` on `6000f400` (the executable rebuilt, the loose files copied, the cooked content of 11 December, no
-asset changed since), then `Tools\pack-check.ps1`: **PACK OK**, 30 of 31 of the smoke tier pass in the cooked Development game, none
+`Tools\pack-check.ps1` on `6000f400` (its build, a cook of 2 min and the stage, the loose files copied): **PACK OK**, 30 of 31 of the smoke tier pass in the cooked Development game, none
 with the editor's hashes (as ever), two outcomes moved, each moved by a nudge of 0.001 cm in the editor too. `strike_punch_forearm`,
 14 steps in the game on 11 December morning, passes (its pelvis's end drift the moved outcome). `drop_passive` fails there: the
 passive body comes to rest at 5.8 s for its limit of 5 (the editor 4.4 s), a passive settling a nudge moves as far. The weekly
@@ -11950,10 +11920,40 @@ scorecard (`shu1q`): its own rows as the files'. Film (`Saved\Films\shu_chair43\
 «новое»): now the legs are thrown up onto the chair at every attempt and the body lies on; new, the legs come down by 17 s and it
 stands by 23 s. At 0 nothing moves. Waits for the owner's yes on the film.
 
-**What is left at the furniture with it at 1** (`Saved\Matrix\getup_seeds\checks_shu1`, the 14 attempts over the first): two kinds,
+**What is left at the furniture with it at 1** (`Saved\Matrix\getup_seeds\checks_shu1`, the 14 attempts over the first: 11 given up, of two kinds; the other 3, seed 3
+trials 38, 42 and 45, a second get-up after the body had stood):
 each a get-up beside or over a piece of furniture that today's clips on the floor do not reach. A clip laid on the floor under a
 pelvis the furniture holds 40 to 61 cm up, given up at once (seed 2 trials 35 and 40 at the table, 43 at the chair); and a clip run
 to its end (2.61 s) with one foot caught on the furniture, 36 to 85 cm from its place and carrying nothing from the floor, waited
 for 3 s and given up (seed 1 trials 42 and 44, seed 2 trial 36, seed 3 trial 45): in seed 2 trial 36 the left foot is off the
 floor through the whole rise while the world's carry pulls 1.3 to 2.2 body weights. Both are FR-63's, a get-up that frees a foot
 and pushes off the furniture with the hands, the owner's to shape (decision 185).
+
+## The night's code read by a reader who did not write it (12 December 2026, 00:20 to 01:00)
+
+The diff of the night (`bc202f0e^` to `4e484652`: decisions 588 to 591 and the stepper's two reads through the sense frame) was read
+by a fresh agent given the code: at 0 nothing differs from before in any of the five switches; at 1 it found four things, and one
+robustness note. Each with what was done:
+
+- **`balance.push_walk`: the contact that brought the blow ended the walk it began.** Confirmed in `Saved\Suites\checks_push1`'s logs: a
+  hand's shove is walked off and its own next frames (`clip_lead_yield`, the lead dropped by a hit of 20 N*s or more) drop the lead
+  0.011 s later (`effector_push_chest_steps`, `effector_shove_knockdown_gets_up`, `getup_carried_stands` and others); an impulse, as the
+  matrix and the film give it, was not touched. Mended: the contact under way when the walk begins
+  (`FSandboxBodyFeel::ContactUnderWayBeganS`) ends it only by what it brings beyond the hit it had brought then; a heavier shove fells
+  as before. A first version that spared that contact whole left five shoves that should fell standing (`Saved\Sweeps\rev_fix_first`).
+- **`balance.push_walk`: a blow on the face could be walked off too.** The step a blow asks for now keeps where it landed
+  (`FChosenStep::Place`) and only the upper trunk's is walked off; the README row says that the walk needs `balance.pull_walk` 1.
+- **`balance.arm_blend_by_lift`: its condition was read when the pose was applied, not every tick,** so a lying body rolled over kept the
+  side it lay on first. It is read every tick now (`FSandboxBodyPose::UpdatePoseTurns`).
+- **`balance.support_height_upright`: the state it reads is the last tick's.** A foot that lands on a seat in the very tick a stagger
+  turns to a fall would still set the floor; and a body that starts lying keeps the floor it was put on. Left as it is: one tick of 11
+  ms, and the scenarios put a body on the floor; the measures of decision 591 stand.
+- **The stepper:** where a foot had no body its pass point fell back to the world's origin; it is now left as it was (a foot always has
+  its body, so nothing runs differently).
+
+Measured after the mends (`Saved\Sweeps\rev_fix2`, the suite's 434 on three settings): the files, every hash as `rev587`'s (and
+`Tools\suite.ps1 -Baseline rev587` after the first mend, 434 the same); `push_walk` with `push_walk_first_step` 18 failing as before,
+two others in place of two (`legs_face_20_half_step` and `prop_bat_two_hands_chest` pass, the face's and a bat's blows no longer walked
+off; `life_felled_from_behind`, its head struck in a fall that a lead of 0.022 s began, and `replay_demo_hands`, a hand's impulse over
+its limit, fail); the whole walk 24. `arm_blend_by_lift` 1: no failure, every hash as before the mend (`Saved\Checks\lift2`). The films
+of decisions 588 and 590 run again with the same hashes. Decision 590's verdict stands.
